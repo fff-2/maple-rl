@@ -59,6 +59,16 @@ class Notebook:
             mine[at] = torch.as_tensor(new, device=mine.device).to(mine.dtype)
         self.added += n
 
+    def save(self, path: Path) -> None:
+        """다른 신경망에게 가르치거나 비교할 때 다시 쓴다."""
+        n = len(self)
+        rows = {"obs": self.obs, "mask": self.mask, "answer": self.answer, "weight": self.weight}
+        torch.save({k: v[:n].cpu().clone() for k, v in rows.items()}, path)
+
+    def load(self, path: Path) -> None:
+        rows = torch.load(path)
+        self.add(*(rows[k] for k in ("obs", "mask", "answer", "weight")))
+
     def draw(self, n: int):
         i = torch.randint(len(self), (n,), device=self.obs.device)
         return self.obs[i].float(), self.mask[i], self.answer[i], self.weight[i]
@@ -117,6 +127,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--name", required=True)
     p.add_argument("--guide", required=True, help="미리 해 볼 때 따를 모델 zip")
+    p.add_argument("--notes", nargs="+", default=[], help="같은 길잡이로 모아 둔 장면(notes.pt)")
     p.add_argument("--start", help="이어서 가르칠 모델 zip. 비우면 아무것도 모르는 정책")
     p.add_argument("--net", type=int, nargs="+", default=[512, 512, 512])
     p.add_argument("--job", default="basic")
@@ -180,6 +191,8 @@ def main() -> None:
     rng = np.random.default_rng(args.seed)
     size, actions = env.observation_space.shape[0], env.action_space.n
     notes = Notebook(args.room, size, actions, args.device)
+    for path in args.notes:
+        notes.load(path)
     env.reset()
     obs, mask = env.sim.reset_batch(None)
     best, start = (-1.0, -1.0), time.perf_counter()
@@ -193,6 +206,7 @@ def main() -> None:
             with (run / "eval.jsonl").open("a") as f:
                 f.write(json.dumps({"round": r, "minutes": took, **result}) + "\n")
             model.save(run / "last.zip")
+            notes.save(run / "notes.pt")
             if score(result) > best:
                 best = score(result)
                 model.save(run / "best.zip")

@@ -18,7 +18,7 @@ def test_the_guide_is_followed_unless_something_is_clearly_better():
     assert np.allclose(weight, [0.7, 0.225, 1.7])
 
 
-def test_old_notes_are_overwritten():
+def test_old_notes_are_overwritten(tmp_path):
     notes = expert.Notebook(4, 2, 3, "cpu")
     for k in range(3):
         notes.add(np.full((2, 2), k), np.ones((2, 3), bool), np.full(2, k), np.ones(2))
@@ -26,6 +26,11 @@ def test_old_notes_are_overwritten():
     assert sorted(set(notes.answer.tolist())) == [1, 2]
     obs, _, answer, _ = notes.draw(50)
     assert torch.equal(obs[:, 0], answer.float())
+    notes.save(tmp_path / "notes.pt")
+    again = expert.Notebook(10, 2, 3, "cpu")
+    again.load(tmp_path / "notes.pt")
+    assert len(again) == 4
+    assert torch.equal(again.obs[:4], notes.obs)
 
 
 def test_an_older_model_plays_the_same_after_moving():
