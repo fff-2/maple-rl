@@ -14,20 +14,82 @@ from sb3_contrib.common.maskable.policies import MaskableActorCriticPolicy
 from stable_baselines3.common.torch_layers import MlpExtractor
 from torch import nn
 
+# 물체마다 관측에서 차지하는 자리: 앞쪽 가까운 것, 뒤쪽 나머지, 물체 하나의 칸 수. 첫 칸은 존재 여부다
+OBJECTS = {
+    "threads": ("threads", "threads_far", 4),
+    "zones": ("zones", "zones_far", 6),
+    "minions": ("minions_more", None, 13),
+    "projectiles": ("projectiles", "projectiles_far", 5),
+    "mists": ("mists", "mists_far", 4),
+}
+
+
+def object_slots(layout) -> dict[str, list[list[int]]]:
+    """`maple_sim.obs_layout()`에서 물체마다 읽을 칸의 번호를 만든다."""
+    at = {name: range(start, start + size) for name, start, size in layout}
+    out = {}
+    for kind, (near, far, size) in OBJECTS.items():
+        cells = [*at[near], *(at[far] if far else [])]
+        out[kind] = [cells[i : i + size] for i in range(0, len(cells), size)]
+    return out
+
+
+class ObjectView(nn.Module):
+    """실, 공격 범위, 소환수, 투사체, 안개를 하나씩의 대상으로 보는 작은 트랜스포머. 순서가 바뀌어도 결과가 같다."""
+
+    HEADS = 4
+
+    def __init__(self, inputs: int, size: int, layers: int, slots: dict) -> None:
+        super().__init__()
+        self.kinds = list(slots)
+        for kind, cells in slots.items():
+            self.register_buffer(f"at_{kind}", torch.tensor(cells), persistent=False)
+        # 거리는 맵 폭으로 나눈 값이라 작다. 가까운 차이를 키운 값을 함께 넣는다
+        self.embed = nn.ModuleDict({k: nn.Linear(2 * len(c[0]), size) for k, c in slots.items()})
+        self.nothing = nn.Parameter(torch.zeros(size))
+        self.blocks = nn.ModuleList(
+            nn.TransformerEncoderLayer(
+                size, self.HEADS, 2 * size, dropout=0.0, batch_first=True, norm_first=True
+            )
+            for _ in range(layers)
+        )
+        self.norm = nn.LayerNorm(size)
+        self.ask = nn.Linear(inputs, size)
+        self.pick = nn.MultiheadAttention(size, self.HEADS, batch_first=True)
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        flat = obs.reshape(-1, obs.shape[-1])
+        n = len(flat)
+        tokens = [self.nothing.expand(n, 1, -1)]
+        absent = [torch.zeros(n, 1, dtype=torch.bool, device=flat.device)]
+        for kind in self.kinds:
+            x = flat[:, getattr(self, f"at_{kind}")]
+            tokens.append(self.embed[kind](torch.cat([x, torch.tanh(10 * x)], -1)))
+            absent.append(x[..., 0] == 0)
+        x, absent = torch.cat(tokens, 1), torch.cat(absent, 1)
+        for block in self.blocks:
+            x = block(x, src_key_padding_mask=absent)
+        x = self.norm(x)
+        seen = self.pick(self.ask(flat)[:, None], x, x, key_padding_mask=absent, need_weights=False)
+        return seen[0][:, 0].reshape(*obs.shape[:-1], -1)
+
 
 class MemoryPolicy(MaskableActorCriticPolicy):
     """관측을 요약하고(Tanh), GRU로 지난 일을 기억한 뒤, 요약과 기억을 함께 보고 행동과 가치를 정한다."""
 
-    def __init__(self, *args, memory: int = 256, **kwargs) -> None:
-        self.memory = memory
+    def __init__(self, *args, memory: int = 256, objects: dict | None = None, **kwargs) -> None:
+        self.memory, self.objects = memory, objects
         super().__init__(*args, **kwargs)
 
     def _get_constructor_parameters(self) -> dict:
-        return {**super()._get_constructor_parameters(), "memory": self.memory}
+        mine = {"memory": self.memory, "objects": self.objects}
+        return {**super()._get_constructor_parameters(), **mine}
 
     def _build_mlp_extractor(self) -> None:
         size = self.memory
-        self.look = nn.Sequential(nn.Linear(self.features_dim, size), nn.Tanh())
+        self.view = ObjectView(self.features_dim, **self.objects) if self.objects else None
+        inputs = self.features_dim + (self.objects["size"] if self.objects else 0)
+        self.look = nn.Sequential(nn.Linear(inputs, size), nn.Tanh())
         self.gru = nn.GRU(size, size)
         nn.init.orthogonal_(self.look[0].weight, np.sqrt(2))
         for name, p in self.gru.named_parameters():
@@ -41,7 +103,7 @@ class MemoryPolicy(MaskableActorCriticPolicy):
 
     def unroll(self, obs, state, starts):
         """`obs`는 (시간, 전투, 관측). 새 전투가 시작되는 시점(`starts`)마다 기억을 비운다."""
-        seen = self.look(obs)
+        seen = self.look(obs if self.view is None else torch.cat([obs, self.view(obs)], -1))
         # 새 전투가 없는 구간은 한 번에 계산한다
         cuts = [0, *(torch.where(starts[1:].any(1))[0] + 1).tolist(), len(obs)]
         parts = []

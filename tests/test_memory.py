@@ -1,3 +1,4 @@
+import maple_sim
 import numpy as np
 import pytest
 import torch
@@ -6,7 +7,7 @@ from stable_baselines3.common.vec_env import VecEnv
 
 from evaluate import evaluate, model_policy
 from gym_wrapper import SimVecEnv
-from memory import MemoryPolicy, MemoryPPO, advantages, load_model
+from memory import MemoryPolicy, MemoryPPO, ObjectView, advantages, load_model, object_slots
 from train_ppo import RewardScale
 
 
@@ -56,9 +57,9 @@ class Recall(VecEnv):
         return [False] * self.num_envs
 
 
-def small(env, **kwargs):
+def small(env, objects=None, **kwargs):
     base = {"n_steps": 16, "batch_size": 256, "device": "cpu", "seed": 0}
-    policy = {"memory": 32, "net_arch": {"pi": [32], "vf": [32]}}
+    policy = {"objects": objects, "memory": 32, "net_arch": {"pi": [32], "vf": [32]}}
     return MemoryPPO(MemoryPolicy, env, policy_kwargs=policy, **{**base, **kwargs})
 
 
@@ -110,12 +111,45 @@ def test_advantages_stop_at_the_end_of_a_battle():
     assert out[0].item() == pytest.approx(1 + 0.9 * 0.4 - 0.5 + 0.9 * 0.8 * 1.6)
 
 
-def test_battles_train_save_and_load(tmp_path):
+@pytest.mark.parametrize("objects", [False, True])
+def test_battles_train_save_and_load(tmp_path, objects):
     env = RewardScale(SimVecEnv(16, seed=1, damage_mult=3.0, threads=2), 0.999)
-    model = small(env)
+    extra = {}
+    if objects:
+        slots = object_slots(maple_sim.obs_layout())
+        extra["objects"] = {"size": 16, "layers": 1, "slots": slots}
+    model = small(env, **extra)
     model.learn(512)
     model.save(tmp_path / "m.zip")
     same = load_model(tmp_path / "m.zip", device="cpu")
     assert isinstance(same, MemoryPPO)
     kw = {"episodes": 8, "damage_mult": 3.0}
     assert evaluate(model_policy(model), **kw) == evaluate(model_policy(same), **kw)
+
+
+def test_object_order_does_not_matter():
+    slots = object_slots(maple_sim.obs_layout())
+    assert {k: (len(v), len(v[0])) for k, v in slots.items()} == {
+        "threads": (24, 4),
+        "zones": (6, 6),
+        "minions": (4, 13),
+        "projectiles": (16, 5),
+        "mists": (4, 4),
+    }
+    torch.manual_seed(0)
+    view = ObjectView(maple_sim.OBS_DIM, 16, 1, slots)
+    obs = torch.rand(3, maple_sim.OBS_DIM)
+    # 주변 상황은 같게 두고 물체의 자리만 바꾼다
+    ask = torch.rand(3, 16)
+    view.ask.forward = lambda _: ask
+    cells = torch.tensor(slots["threads"])
+    obs[:, cells[10:, 0]] = 0.0
+    mixed = obs.clone()
+    mixed[:, cells] = obs[:, cells[torch.randperm(24)]]
+    assert torch.allclose(view(obs), view(mixed), atol=1e-5)
+    # 없는 물체의 값은 영향을 주지 않고, 있는 물체의 값은 준다
+    ghost, moved = obs.clone(), obs.clone()
+    ghost[:, cells[15, 1]] = 0.7
+    moved[:, cells[2, 1]] = -0.7
+    assert torch.allclose(view(obs), view(ghost), atol=1e-6)
+    assert not torch.allclose(view(obs), view(moved), atol=1e-3)

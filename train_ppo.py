@@ -9,6 +9,7 @@ import time
 from collections import deque
 from pathlib import Path
 
+import maple_sim
 import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
@@ -18,7 +19,7 @@ from stable_baselines3.common.vec_env import VecNormalize
 
 from evaluate import COUNTS, evaluate, model_policy, score, show
 from gym_wrapper import SimVecEnv
-from memory import MemoryPolicy, MemoryPPO
+from memory import MemoryPolicy, MemoryPPO, object_slots
 from networks import policy_kwargs
 
 ROOT = Path(__file__).parent
@@ -287,6 +288,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--memory", type=int, metavar="칸", help="GRU 기억의 크기. 주면 기억이 있는 정책을 쓴다"
     )
+    p.add_argument(
+        "--objects",
+        type=int,
+        metavar="칸",
+        help="실, 투사체 등을 하나씩 보는 트랜스포머의 크기. --memory와 함께 쓴다",
+    )
+    p.add_argument("--object-layers", type=int, default=1)
     p.add_argument("--zoom", type=float, help="0 근처를 이 배율로 확대한 관측을 함께 넣는다")
     p.add_argument("--ent-coef", type=float, default=0.008)
     p.add_argument("--ent-end", type=float, help="엔트로피 계수를 이 값까지 일정하게 줄인다")
@@ -359,6 +367,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--eval-episodes", type=int, default=64)
     p.add_argument("--resume", help="이어서 학습할 모델 zip")
     args = p.parse_args()
+    if args.objects and not args.memory:
+        p.error("--objects에는 --memory가 필요하다")
     if args.seed and args.seed % 10 == 0:
         p.error("시드 10, 20, ...은 평가와 시험에 쓰는 전투와 겹친다")
     return args
@@ -441,6 +451,12 @@ def main() -> None:
         policy = policy_kwargs(args.net, args.zoom, args.value_net)
         if args.memory:
             policy["memory"] = args.memory
+            if args.objects:
+                policy["objects"] = {
+                    "size": args.objects,
+                    "layers": args.object_layers,
+                    "slots": object_slots(maple_sim.obs_layout()),
+                }
         name = MemoryPolicy if args.memory else "MlpPolicy"
         model = kind(name, env, policy_kwargs=policy, **hyper, **common)
     start = time.perf_counter()
