@@ -10,6 +10,8 @@ from typing import Any
 import maple_sim
 import numpy as np
 
+from memory import MemoryPPO, load_model, play
+
 # 학습은 0부터 쓰므로 겹치지 않는 시드에서 평가한다
 EVAL_SEED = 1_000_000_000
 
@@ -29,6 +31,8 @@ def random_policy(seed: int = 0) -> Policy:
 
 
 def model_policy(model, deterministic: bool = True) -> Policy:
+    if isinstance(model, MemoryPPO):
+        return play(model, deterministic)
     size = model.observation_space.shape[0]  # 새 관측은 맨 뒤에 붙으므로 예전 모델은 앞부분만 본다
     return lambda sim, obs, mask: model.predict(
         obs[:, :size], action_masks=mask, deterministic=deterministic
@@ -89,9 +93,7 @@ def main() -> None:
     show("무작위", evaluate(random_policy(), **kw))
     show("규칙 봇", evaluate(scripted, **kw))
     if args.model:
-        from sb3_contrib import MaskablePPO
-
-        show("모델", evaluate(model_policy(MaskablePPO.load(args.model, device="cpu")), **kw))
+        show("모델", evaluate(model_policy(load_model(args.model, device="cpu")), **kw))
 
 
 if __name__ == "__main__":

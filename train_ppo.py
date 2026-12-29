@@ -18,6 +18,7 @@ from stable_baselines3.common.vec_env import VecNormalize
 
 from evaluate import COUNTS, evaluate, model_policy, score, show
 from gym_wrapper import SimVecEnv
+from memory import MemoryPolicy, MemoryPPO
 from networks import policy_kwargs
 
 ROOT = Path(__file__).parent
@@ -283,6 +284,9 @@ def parse_args() -> argparse.Namespace:
         "--net", type=int, nargs="+", default=[256, 256], metavar="칸", help="은닉층 크기"
     )
     p.add_argument("--value-net", type=int, nargs="+", metavar="칸", help="가치망만 다르게 할 때")
+    p.add_argument(
+        "--memory", type=int, metavar="칸", help="GRU 기억의 크기. 주면 기억이 있는 정책을 쓴다"
+    )
     p.add_argument("--zoom", type=float, help="0 근처를 이 배율로 확대한 관측을 함께 넣는다")
     p.add_argument("--ent-coef", type=float, default=0.008)
     p.add_argument("--ent-end", type=float, help="엔트로피 계수를 이 값까지 일정하게 줄인다")
@@ -422,8 +426,9 @@ def main() -> None:
         "gae_lambda": args.gae_lambda,
     }
     common = {"tensorboard_log": str(run / "tb"), "device": args.device, "seed": args.seed}
+    kind = MemoryPPO if args.memory else MaskablePPO
     if args.resume:
-        model = MaskablePPO.load(args.resume, env=env, **hyper, **common)
+        model = kind.load(args.resume, env=env, **hyper, **common)
         # SB3는 예전에 학습한 스텝까지 합쳐서 센다
         whole = args.steps / (args.steps + model.num_timesteps)
         scale = Path(args.resume).with_name("scale.json")
@@ -434,7 +439,10 @@ def main() -> None:
         print(f"보상 크기 {np.sqrt(env.ret_rms.var):.2f}")
     else:
         policy = policy_kwargs(args.net, args.zoom, args.value_net)
-        model = MaskablePPO("MlpPolicy", env, policy_kwargs=policy, **hyper, **common)
+        if args.memory:
+            policy["memory"] = args.memory
+        name = MemoryPolicy if args.memory else "MlpPolicy"
+        model = kind(name, env, policy_kwargs=policy, **hyper, **common)
     start = time.perf_counter()
     model.learn(
         args.steps,
