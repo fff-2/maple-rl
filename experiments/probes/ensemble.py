@@ -88,15 +88,15 @@ if __name__ == "__main__":
         with open(OUT + "rows.jsonl", "a") as f:
             f.write(
                 json.dumps(
-                    dict(
-                        name=name,
-                        mode=mode,
-                        models=ms,
-                        seed=seed,
-                        n=n,
-                        mult=float(os.environ.get("MULT", "3")),
-                        rows=rows,
-                    )
+                    {
+                        "name": name,
+                        "mode": mode,
+                        "models": ms,
+                        "seed": seed,
+                        "n": n,
+                        "mult": float(os.environ.get("MULT", "3")),
+                        "rows": rows,
+                    }
                 )
                 + "\n"
             )
