@@ -51,6 +51,8 @@ class SimVecEnv(VecEnv):
             i = e["env"]
             infos[i] = {
                 "terminal_observation": e["obs"],
+                # 다시 하기를 중간에 끊은 것은 전투가 끝난 것이 아니므로 그 뒤의 가치를 이어 붙인다
+                "TimeLimit.truncated": e["truncated"],
                 # SB3가 평균 보상과 길이를 기록할 때 읽는 형식
                 "episode": {
                     "r": float(self.returns[i]),
@@ -114,7 +116,7 @@ class SimGymEnv(gym.Env):
         e = ended[0]
         # 제한시간은 게임 규칙이라 시간 초과도 terminated다
         info = {k: v for k, v in e.items() if k not in ("env", "obs")}
-        return e["obs"], float(reward[0]), True, False, info
+        return e["obs"], float(reward[0]), not e["truncated"], e["truncated"], info
 
     def action_masks(self) -> np.ndarray:
         return self.mask

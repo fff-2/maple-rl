@@ -46,12 +46,13 @@ class Curriculum(BaseCallback):
         self.sim.set_late_start(self.chance, self.min_hp, self.max_hp)
 
     def _on_step(self) -> bool:
-        # 올리기 전에 시작한 쉬운 전투와, 불리하게 시작하는 제단 연습은 세지 않는다
+        # 올리기 전에 시작한 쉬운 전투와, 불리하게 시작하는 연습(제단, 다시 하기)은 세지 않는다
         self.clears.extend(
             r["outcome"] == "clear"
             for i in self.locals["infos"]
             if (r := i.get("result"))
             and r["altar_missing"] is None
+            and r["retry"] is None
             and self.max_hp - self.STEP * 2 <= r["start_hp"] <= self.max_hp
         )
         return True
@@ -99,6 +100,32 @@ class AltarPractice(BaseCallback):
             self.sim.set_altar_start(self.chance, self.level)
 
 
+class Retry(BaseCallback):
+    """죽은 장면을 다시 하는 비율을 학습 후반에 0으로 줄인다. 마지막은 보통 전투로만 배운다."""
+
+    HOLD, END = 0.5, 0.8  # 학습의 50%까지 유지하고 80%에서 0이 된다
+
+    def __init__(self, sim, share: float) -> None:
+        super().__init__()
+        self.sim, self.share = sim, share
+
+    def now(self, done: float) -> float:
+        left = (self.END - done) / (self.END - self.HOLD)
+        return self.share * min(max(left, 0.0), 1.0)
+
+    def _on_training_start(self) -> None:
+        self.first = self.num_timesteps
+
+    def _on_step(self) -> bool:
+        return True
+
+    def _on_rollout_end(self) -> None:
+        total = self.locals["total_timesteps"] - self.first
+        share = self.now((self.num_timesteps - self.first) / total)
+        self.sim.set_retry_share(share)
+        self.logger.record("retry/share", share)
+
+
 class Progress(BaseCallback):
     """끝난 전투의 결과를 기록하고, 정해진 간격마다 평가해 모델을 저장한다."""
 
@@ -108,6 +135,7 @@ class Progress(BaseCallback):
         self.eval_every = eval_every
         self.eval_kwargs = {"episodes": episodes, **sim_kwargs}
         self.recent: deque[dict] = deque(maxlen=200)
+        self.retries: deque[dict] = deque(maxlen=1000)
         self.next_eval = eval_every
         self.best = (-1.0, -1.0)
 
@@ -116,7 +144,9 @@ class Progress(BaseCallback):
         self.next_eval = self.num_timesteps + self.eval_every
 
     def _on_step(self) -> bool:
-        self.recent.extend(i["result"] for i in self.locals["infos"] if "result" in i)
+        for i in self.locals["infos"]:
+            if r := i.get("result"):
+                (self.recent if r["retry"] is None else self.retries).append(r)
         return True
 
     def _on_rollout_end(self) -> None:
@@ -130,6 +160,9 @@ class Progress(BaseCallback):
             normal = [r["purifies"] > 0 for r in self.recent if r["altar_missing"] is None]
             if normal:
                 rec("altar/normal", np.mean(normal))
+        if self.retries:
+            self.logger.record("retry/survived", np.mean([not r["deaths"] for r in self.retries]))
+            self.logger.record("retry/back", np.mean([r["retry"] for r in self.retries]))
         if self.num_timesteps >= self.next_eval:
             self.next_eval += self.eval_every
             self.evaluate()
@@ -189,6 +222,14 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--skull-lost", type=float, help="영구히 잃은 해골 하나의 보상. 비우면 기본값")
     p.add_argument("--defeat", type=float, help="패배와 시간 초과의 보상. 비우면 기본값")
+    p.add_argument("--hp-value", type=float, help="HP 100%%의 가치. 비우면 기본값")
+    p.add_argument(
+        "--retry-share",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="죽은 장면을 5, 10, 20, 40초 전부터 다시 하는 데 쓸 스텝의 비율",
+    )
     p.add_argument(
         "--altar-start",
         type=float,
@@ -223,6 +264,8 @@ def main() -> None:
         gamma=args.gamma,
         skull_lost=args.skull_lost,
         defeat=args.defeat,
+        hp_value=args.hp_value,
+        retry_share=args.retry_share,
         heal_bonus=args.heal_bonus,
         late_start=tuple(args.late_start),
         altar_start=(args.altar_start, 0),
@@ -235,6 +278,8 @@ def main() -> None:
     ]
     if args.curriculum:
         callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum))
+    if args.retry_share:
+        callbacks.append(Retry(battles.sim, args.retry_share))
     if args.altar_start:
         callbacks.append(AltarPractice(battles.sim, args.altar_start))
     hyper = {
