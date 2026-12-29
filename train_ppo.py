@@ -1,0 +1,158 @@
+"""MaskablePPO 학습. 체크포인트, 고정 시드 평가, TensorBoard 기록을 남긴다."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import time
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+import torch
+from sb3_contrib import MaskablePPO
+from stable_baselines3.common.callbacks import BaseCallback
+from stable_baselines3.common.vec_env import VecNormalize
+
+from evaluate import COUNTS, evaluate, model_policy, score, show
+from gym_wrapper import SimVecEnv
+
+ROOT = Path(__file__).parent
+
+
+def sim_commit() -> str:
+    """어떤 시뮬레이터로 학습했는지 남긴다."""
+    cmd = ["git", "-C", str(ROOT / "sim"), "describe", "--always", "--dirty"]
+    return subprocess.run(cmd, check=False, capture_output=True, text=True).stdout.strip()
+
+
+class Progress(BaseCallback):
+    """끝난 전투의 결과를 기록하고, 정해진 간격마다 평가해 모델을 저장한다."""
+
+    def __init__(self, run: Path, eval_every: int, episodes: int, **sim_kwargs) -> None:
+        super().__init__()
+        self.run = run
+        self.eval_every = eval_every
+        self.eval_kwargs = {"episodes": episodes, **sim_kwargs}
+        self.recent: deque[dict] = deque(maxlen=200)
+        self.next_eval = eval_every
+        self.best = (-1.0, -1.0)
+
+    def _on_step(self) -> bool:
+        self.recent.extend(i["result"] for i in self.locals["infos"] if "result" in i)
+        return True
+
+    def _on_rollout_end(self) -> None:
+        if self.recent:
+            rec = self.logger.record
+            rec("battle/clear_rate", np.mean([r["outcome"] == "clear" for r in self.recent]))
+            rec("battle/damage", np.mean([1.0 - r["boss_hp"] for r in self.recent]))
+            for key in ("seconds", *COUNTS):
+                rec(f"battle/{key}", np.mean([r[key] for r in self.recent]))
+        if self.num_timesteps >= self.next_eval:
+            self.next_eval += self.eval_every
+            self.evaluate()
+
+    def _on_training_end(self) -> None:
+        self.evaluate()
+
+    def evaluate(self) -> None:
+        result = evaluate(model_policy(self.model), **self.eval_kwargs)
+        for key in ("return", "clear_rate", "damage", "seconds", *COUNTS):
+            self.logger.record(f"eval/{key}", result[key])
+        show(f"{self.num_timesteps:,}", result)
+        with (self.run / "eval.jsonl").open("a") as f:
+            f.write(json.dumps({"steps": self.num_timesteps, **result}, ensure_ascii=False) + "\n")
+        self.model.save(self.run / "last.zip")
+        if score(result) > self.best:
+            self.best = score(result)
+            self.model.save(self.run / "best.zip")
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
+    p.add_argument("--name", default=time.strftime("%m%d_%H%M%S"), help="runs/ 아래 폴더 이름")
+    p.add_argument("--steps", type=int, default=500_000)
+    p.add_argument("--n-envs", type=int, default=512)
+    p.add_argument("--n-steps", type=int, default=128, help="업데이트마다 환경당 스텝 수")
+    p.add_argument("--batch-size", type=int, default=8192)
+    p.add_argument("--epochs", type=int, default=4)
+    p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--ent-coef", type=float, default=0.008)
+    p.add_argument(
+        "--gamma", type=float, default=0.999, help="1초가 15스텝. 0.999면 46초 뒤가 절반"
+    )
+    p.add_argument("--gae-lambda", type=float, default=0.95)
+    p.add_argument("--job", default="basic", help="직업 id (basic, adele)")
+    p.add_argument("--damage-mult", type=float, default=3.0, help="높을수록 쉽다")
+    p.add_argument(
+        "--late-start",
+        type=float,
+        nargs=2,
+        default=(0.0, 1.0),
+        metavar=("비율", "최저HP"),
+        help="보스 HP가 줄어든 시점부터 시작하는 전투의 비율과 그때의 가장 낮은 HP",
+    )
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--device", default="cuda", help="환경이 적으면(32개 안팎) cpu가 나을 수 있다")
+    p.add_argument("--torch-threads", type=int, default=6)
+    p.add_argument("--eval-every", type=int, default=100_000)
+    p.add_argument("--eval-episodes", type=int, default=64)
+    p.add_argument("--resume", help="이어서 학습할 모델 zip")
+    return p.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    torch.set_num_threads(args.torch_threads)
+    run = ROOT / "runs" / args.name
+    run.mkdir(parents=True)
+    config = {**vars(args), "sim_commit": sim_commit()}
+    (run / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2))
+
+    # 관측은 이미 정규화되어 있다. 보상만 크기를 맞춰 가치망 학습을 안정시킨다.
+    env = VecNormalize(
+        SimVecEnv(
+            args.n_envs,
+            seed=args.seed * 10_000_000,
+            job=args.job,
+            damage_mult=args.damage_mult,
+            gamma=args.gamma,
+            late_start=tuple(args.late_start),
+        ),
+        norm_obs=False,
+        gamma=args.gamma,
+    )
+    hyper = {
+        "n_steps": args.n_steps,
+        "batch_size": args.batch_size,
+        "n_epochs": args.epochs,
+        "learning_rate": args.lr,
+        "ent_coef": args.ent_coef,
+        "gamma": args.gamma,
+        "gae_lambda": args.gae_lambda,
+    }
+    common = {"tensorboard_log": str(run / "tb"), "device": args.device, "seed": args.seed}
+    if args.resume:
+        model = MaskablePPO.load(args.resume, env=env, **hyper, **common)
+    else:
+        model = MaskablePPO(
+            "MlpPolicy", env, policy_kwargs={"net_arch": [256, 256]}, **hyper, **common
+        )
+    start = time.perf_counter()
+    model.learn(
+        args.steps,
+        callback=Progress(
+            run, args.eval_every, args.eval_episodes, job=args.job, damage_mult=args.damage_mult
+        ),
+        reset_num_timesteps=not args.resume,
+    )
+    took = time.perf_counter() - start
+    print(f"{args.steps:,}스텝, {took:.0f}초 ({args.steps / took:,.0f} SPS, 평가 포함) → {run}")
+
+
+if __name__ == "__main__":
+    main()
