@@ -1,0 +1,315 @@
+{
+ "mix_base": {
+  "config": {
+   "name": "mix_base",
+   "steps": 30000000,
+   "n_envs": 512,
+   "n_steps": 128,
+   "batch_size": 2048,
+   "epochs": 4,
+   "lr": 0.0003,
+   "lr_end": null,
+   "net": [
+    256,
+    256
+   ],
+   "value_net": null,
+   "zoom": null,
+   "ent_coef": 0.008,
+   "ent_end": null,
+   "gamma": 0.999,
+   "gae_lambda": 0.95,
+   "job": "basic",
+   "damage_mult": 3.0,
+   "late_start": [
+    0.8,
+    0.1
+   ],
+   "curriculum": 0.6,
+   "skull_lost": -16.0,
+   "defeat": null,
+   "hp_value": null,
+   "retry_share": 0.0,
+   "altar_start": 0.0,
+   "heal_bonus": null,
+   "seed": 5,
+   "device": "cuda",
+   "torch_threads": 2,
+   "eval_every": 5000000,
+   "eval_episodes": 128,
+   "resume": "runs/mix2_big/best.zip",
+   "commit": "87c4b76",
+   "sim_commit": "4cbed18"
+  },
+  "eval": [
+   {
+    "steps": 95092736,
+    "clear_rate": 0.203125,
+    "damage": 0.7661789051344385,
+    "seconds": 214.87877604166667,
+    "thread_hits": 2.1796875
+   },
+   {
+    "steps": 100073472,
+    "clear_rate": 0.3515625,
+    "damage": 0.8521612677868688,
+    "seconds": 233.24986979166664,
+    "thread_hits": 1.5546875
+   },
+   {
+    "steps": 105054208,
+    "clear_rate": 0.2734375,
+    "damage": 0.8164691443089396,
+    "seconds": 224.16692708333332,
+    "thread_hits": 1.921875
+   },
+   {
+    "steps": 110100480,
+    "clear_rate": 0.2734375,
+    "damage": 0.814617166617154,
+    "seconds": 235.81028645833334,
+    "thread_hits": 2.1484375
+   }
+  ]
+ },
+ "mix_ent": {
+  "config": {
+   "name": "mix_ent",
+   "steps": 30000000,
+   "n_envs": 512,
+   "n_steps": 128,
+   "batch_size": 2048,
+   "epochs": 4,
+   "lr": 0.0003,
+   "lr_end": null,
+   "net": [
+    256,
+    256
+   ],
+   "value_net": null,
+   "zoom": null,
+   "ent_coef": 0.008,
+   "ent_end": 0.001,
+   "gamma": 0.999,
+   "gae_lambda": 0.95,
+   "job": "basic",
+   "damage_mult": 3.0,
+   "late_start": [
+    0.8,
+    0.1
+   ],
+   "curriculum": 0.6,
+   "skull_lost": -16.0,
+   "defeat": null,
+   "hp_value": null,
+   "retry_share": 0.0,
+   "altar_start": 0.0,
+   "heal_bonus": null,
+   "seed": 5,
+   "device": "cuda",
+   "torch_threads": 2,
+   "eval_every": 5000000,
+   "eval_episodes": 128,
+   "resume": "runs/mix2_big/best.zip",
+   "commit": "87c4b76",
+   "sim_commit": "4cbed18"
+  },
+  "eval": [
+   {
+    "steps": 95092736,
+    "clear_rate": 0.2421875,
+    "damage": 0.8029385756308329,
+    "seconds": 217.96236979166667,
+    "thread_hits": 2.28125
+   },
+   {
+    "steps": 100073472,
+    "clear_rate": 0.265625,
+    "damage": 0.8019170940460754,
+    "seconds": 228.2734375,
+    "thread_hits": 2.1328125
+   },
+   {
+    "steps": 105054208,
+    "clear_rate": 0.3671875,
+    "damage": 0.864210072417336,
+    "seconds": 235.30455729166667,
+    "thread_hits": 1.6015625
+   },
+   {
+    "steps": 110100480,
+    "clear_rate": 0.3828125,
+    "damage": 0.8442695044286666,
+    "seconds": 236.13632812499998,
+    "thread_hits": 1.8515625
+   }
+  ]
+ },
+ "mix_data": {
+  "config": {
+   "name": "mix_data",
+   "steps": 30000000,
+   "n_envs": 2048,
+   "n_steps": 128,
+   "batch_size": 2048,
+   "epochs": 4,
+   "lr": 0.0003,
+   "lr_end": null,
+   "net": [
+    256,
+    256
+   ],
+   "value_net": null,
+   "zoom": null,
+   "ent_coef": 0.008,
+   "ent_end": null,
+   "gamma": 0.999,
+   "gae_lambda": 0.95,
+   "job": "basic",
+   "damage_mult": 3.0,
+   "late_start": [
+    0.8,
+    0.1
+   ],
+   "curriculum": 0.6,
+   "skull_lost": -16.0,
+   "defeat": null,
+   "hp_value": null,
+   "retry_share": 0.0,
+   "altar_start": 0.0,
+   "heal_bonus": null,
+   "seed": 6,
+   "device": "cuda",
+   "torch_threads": 2,
+   "eval_every": 5000000,
+   "eval_episodes": 128,
+   "resume": "runs/mix2_big/best.zip",
+   "commit": "87c4b76",
+   "sim_commit": "4cbed18"
+  },
+  "eval": [
+   {
+    "steps": 95289344,
+    "clear_rate": 0.421875,
+    "damage": 0.8451531853352208,
+    "seconds": 231.31119791666669,
+    "thread_hits": 2.0078125
+   },
+   {
+    "steps": 100270080,
+    "clear_rate": 0.453125,
+    "damage": 0.8727879232319538,
+    "seconds": 235.29817708333334,
+    "thread_hits": 1.4765625
+   },
+   {
+    "steps": 105250816,
+    "clear_rate": 0.5078125,
+    "damage": 0.8904643848800333,
+    "seconds": 238.95651041666667,
+    "thread_hits": 1.53125
+   },
+   {
+    "steps": 110231552,
+    "clear_rate": 0.5546875,
+    "damage": 0.9097307731390174,
+    "seconds": 242.48398437499998,
+    "thread_hits": 1.1328125
+   },
+   {
+    "steps": 115212288,
+    "clear_rate": 0.609375,
+    "damage": 0.9111037097682129,
+    "seconds": 237.167578125,
+    "thread_hits": 1.3125
+   },
+   {
+    "steps": 120193024,
+    "clear_rate": 0.6875,
+    "damage": 0.9387522968900157,
+    "seconds": 245.89283854166666,
+    "thread_hits": 1.234375
+   },
+   {
+    "steps": 120193024,
+    "clear_rate": 0.625,
+    "damage": 0.9124925588512269,
+    "seconds": 238.62369791666663,
+    "thread_hits": 1.28125
+   }
+  ]
+ },
+ "mix_lam": {
+  "config": {
+   "name": "mix_lam",
+   "steps": 30000000,
+   "n_envs": 512,
+   "n_steps": 128,
+   "batch_size": 2048,
+   "epochs": 4,
+   "lr": 0.0003,
+   "lr_end": null,
+   "net": [
+    256,
+    256
+   ],
+   "value_net": null,
+   "zoom": null,
+   "ent_coef": 0.008,
+   "ent_end": null,
+   "gamma": 0.999,
+   "gae_lambda": 0.98,
+   "job": "basic",
+   "damage_mult": 3.0,
+   "late_start": [
+    0.8,
+    0.1
+   ],
+   "curriculum": 0.6,
+   "skull_lost": -16.0,
+   "defeat": null,
+   "hp_value": null,
+   "retry_share": 0.0,
+   "altar_start": 0.0,
+   "heal_bonus": null,
+   "seed": 7,
+   "device": "cuda",
+   "torch_threads": 2,
+   "eval_every": 5000000,
+   "eval_episodes": 128,
+   "resume": "runs/mix2_big/best.zip",
+   "commit": "87c4b76",
+   "sim_commit": "4cbed18"
+  },
+  "eval": [
+   {
+    "steps": 95092736,
+    "clear_rate": 0.140625,
+    "damage": 0.7310900701741048,
+    "seconds": 206.9765625,
+    "thread_hits": 2.859375
+   },
+   {
+    "steps": 100073472,
+    "clear_rate": 0.1875,
+    "damage": 0.7456452157130116,
+    "seconds": 222.75013020833336,
+    "thread_hits": 2.5234375
+   },
+   {
+    "steps": 105054208,
+    "clear_rate": 0.0078125,
+    "damage": 0.42909616776159965,
+    "seconds": 164.20638020833334,
+    "thread_hits": 4.234375
+   },
+   {
+    "steps": 110100480,
+    "clear_rate": 0.0703125,
+    "damage": 0.6479319853824563,
+    "seconds": 206.30208333333334,
+    "thread_hits": 2.796875
+   }
+  ]
+ }
+}
