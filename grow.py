@@ -26,8 +26,17 @@ def heads(policy, obs, mask):
     return dist.logits, policy.predict_values(obs).squeeze(-1)
 
 
-def distill(teacher, student, env, rounds: int, n_steps: int, epochs: int, batch: int, lr: float):
-    t, s = teacher.policy, student.policy
+def teach(teachers, obs, mask):
+    """행동별 로그 확률과 가치. 여러 모델이면 행동 확률과 가치를 평균 낸다."""
+    out = [heads(t.policy, obs, mask) for t in teachers]
+    probs = torch.stack([logits.softmax(-1) for logits, _ in out]).mean(0)
+    # 막힌 행동은 새 모델과 같은 값(아주 큰 음수)으로 둔다
+    logits = torch.where(mask, probs.clamp_min(1e-12).log(), out[0][0])
+    return logits, torch.stack([v for _, v in out]).mean(0)
+
+
+def distill(teachers, student, env, rounds: int, n_steps: int, epochs: int, batch: int, lr: float):
+    s = student.policy
     opt = torch.optim.Adam(s.parameters(), lr=lr, eps=1e-5)
     device = s.device
     env.reset()
@@ -40,7 +49,7 @@ def distill(teacher, student, env, rounds: int, n_steps: int, epochs: int, batch
             for _ in range(n_steps):
                 o = torch.as_tensor(obs, device=device)
                 m = torch.as_tensor(mask, device=device)
-                logits, value = heads(t, o, m)
+                logits, value = teach(teachers, o, m)
                 own = heads(s, o, m)[0]
                 who = torch.rand(len(o), 1, device=device) < lead
                 probs = torch.where(who, logits, own).softmax(-1)
@@ -70,7 +79,9 @@ def main() -> None:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
-    p.add_argument("teacher", help="runs/ 아래 이름. best.zip을 쓴다")
+    p.add_argument(
+        "teachers", nargs="+", help="runs/ 아래 이름. best.zip을 쓰고, 여럿이면 평균 낸다"
+    )
     p.add_argument("--name", required=True, help="새 모델을 둘 runs/ 아래 이름")
     p.add_argument("--net", type=int, nargs="+", default=[512, 512, 512])
     p.add_argument("--value-net", type=int, nargs="+", help="가치망만 다르게 할 때")
@@ -96,8 +107,9 @@ def main() -> None:
         late_start=tuple(args.late_start),
         threads=3,
     )
-    source = ROOT / "runs" / args.teacher / "best.zip"
-    teacher = MaskablePPO.load(source, device="cuda")
+    teachers = [
+        MaskablePPO.load(ROOT / "runs" / t / "best.zip", device="cuda") for t in args.teachers
+    ]
     student = MaskablePPO(
         "MlpPolicy",
         env,
@@ -106,10 +118,12 @@ def main() -> None:
         device="cuda",
     )
     n = sum(x.numel() for x in student.policy.parameters())
-    print(f"{args.teacher} → {args.name}: 은닉층 {args.net}, 파라미터 {n:,}개")
-    distill(teacher, student, env, args.rounds, args.n_steps, args.epochs, args.batch_size, args.lr)
+    print(f"{' + '.join(args.teachers)} → {args.name}: 은닉층 {args.net}, 파라미터 {n:,}개")
+    distill(
+        teachers, student, env, args.rounds, args.n_steps, args.epochs, args.batch_size, args.lr
+    )
     # 이어서 학습할 때 스텝 수가 원래 모델에서 이어지게 한다
-    student.num_timesteps = teacher.num_timesteps
+    student.num_timesteps = max(t.num_timesteps for t in teachers)
     student.save(run / "best.zip")
     result = evaluate(
         model_policy(student), episodes=args.eval_episodes, damage_mult=args.damage_mult

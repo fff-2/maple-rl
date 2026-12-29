@@ -100,6 +100,30 @@ class AltarPractice(BaseCallback):
             self.sim.set_altar_start(self.chance, self.level)
 
 
+class EntropyDecay(BaseCallback):
+    """탐험을 권하는 보너스를 학습의 80%까지 일정하게 줄인다. 평가는 가장 확률이 높은 행동만 쓴다."""
+
+    END = 0.8
+
+    def __init__(self, first: float, last: float) -> None:
+        super().__init__()
+        self.start, self.last = first, last
+
+    def now(self, done: float) -> float:
+        return self.start + (self.last - self.start) * min(done / self.END, 1.0)
+
+    def _on_training_start(self) -> None:
+        self.first = self.num_timesteps
+
+    def _on_step(self) -> bool:
+        return True
+
+    def _on_rollout_end(self) -> None:
+        total = self.locals["total_timesteps"] - self.first
+        self.model.ent_coef = self.now((self.num_timesteps - self.first) / total)
+        self.logger.record("train/ent_coef", self.model.ent_coef)
+
+
 class Retry(BaseCallback):
     """죽은 장면을 다시 하는 비율을 학습 후반에 0으로 줄인다. 마지막은 보통 전투로만 배운다."""
 
@@ -201,6 +225,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--value-net", type=int, nargs="+", metavar="칸", help="가치망만 다르게 할 때")
     p.add_argument("--zoom", type=float, help="0 근처를 이 배율로 확대한 관측을 함께 넣는다")
     p.add_argument("--ent-coef", type=float, default=0.008)
+    p.add_argument("--ent-end", type=float, help="엔트로피 계수를 이 값까지 일정하게 줄인다")
     p.add_argument(
         "--gamma", type=float, default=0.999, help="1초가 15스텝. 0.999면 46초 뒤가 절반"
     )
@@ -279,6 +304,8 @@ def main() -> None:
     ]
     if args.curriculum:
         callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum))
+    if args.ent_end is not None:
+        callbacks.append(EntropyDecay(args.ent_coef, args.ent_end))
     if args.retry_share:
         callbacks.append(Retry(battles.sim, args.retry_share))
     if args.altar_start:

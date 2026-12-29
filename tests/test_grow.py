@@ -1,7 +1,7 @@
 import torch
 from sb3_contrib import MaskablePPO
 
-from grow import distill, heads
+from grow import distill, heads, teach
 from gym_wrapper import SimVecEnv
 from networks import policy_kwargs
 
@@ -25,6 +25,20 @@ def test_student_moves_toward_the_teacher():
             return float((a.softmax(-1) * (a - b)).sum(-1).mean())
 
     before = gap()
-    distill(teacher, student, env, rounds=30, n_steps=16, epochs=4, batch=128, lr=1e-3)
+    distill([teacher], student, env, rounds=30, n_steps=16, epochs=4, batch=128, lr=1e-3)
     assert before > 0.05
     assert gap() < before / 3
+
+
+def test_teachers_are_averaged_and_keep_blocked_actions_out():
+    env = SimVecEnv(4)
+    models = [
+        MaskablePPO("MlpPolicy", env, policy_kwargs=policy_kwargs([16]), device="cpu", seed=s)
+        for s in (1, 2)
+    ]
+    obs, mask = map(torch.as_tensor, env.sim.reset_batch(0))
+    with torch.no_grad():
+        both = teach(models, obs, mask)[0].softmax(-1)
+        each = [heads(m.policy, obs, mask)[0].softmax(-1) for m in models]
+    assert torch.allclose(both, (each[0] + each[1]) / 2, atol=1e-5)
+    assert float(both[~mask].max()) == 0.0

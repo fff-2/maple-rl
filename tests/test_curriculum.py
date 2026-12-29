@@ -2,7 +2,7 @@ from collections import deque
 
 import maple_sim
 
-from train_ppo import AltarPractice, Curriculum, Retry
+from train_ppo import AltarPractice, Curriculum, EntropyDecay, Retry
 
 
 class Log:
@@ -67,3 +67,11 @@ def test_retries_fade_out_before_the_end():
     assert r.now(0.0) == r.now(0.5) == 0.2
     assert 0.0 < r.now(0.65) < 0.2
     assert r.now(0.8) == r.now(1.0) == 0.0
+
+
+def test_exploration_bonus_shrinks_to_its_end_value():
+    d = EntropyDecay(0.008, 0.001)
+    assert d.now(0.0) == 0.008
+    assert 0.001 < d.now(0.4) < 0.008
+    assert abs(d.now(0.8) - 0.001) < 1e-9
+    assert abs(d.now(1.0) - 0.001) < 1e-9
