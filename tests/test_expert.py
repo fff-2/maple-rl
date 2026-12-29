@@ -10,15 +10,22 @@ from gym_wrapper import SimVecEnv
 from networks import policy_kwargs
 
 
-def test_better_actions_get_more_probability():
-    scores = torch.tensor([[1.0, 0.7, -torch.inf], [0.5, 0.5, -torch.inf]])
-    prior = torch.tensor([[0.5, 0.5, 0.0], [0.9, 0.1, 0.0]])
-    p = expert.targets(scores, prior, 0.3)
-    assert torch.all(p[:, 2] == 0.0)
-    assert torch.allclose(p.sum(1), torch.ones(2))
-    assert torch.isclose(p[0, 0] / p[0, 1], torch.tensor(np.e, dtype=torch.float32))
-    # 점수가 같으면 원래 확률을 거의 그대로 둔다
-    assert abs(p[1, 0] - 0.9) < 0.03
+def test_the_guide_is_followed_unless_something_is_clearly_better():
+    no = -np.inf
+    scores = np.array([[1.0, 0.0, no], [0.5, 0.45, no], [0.0, 3.0, no]], np.float32)
+    answer, weight = expert.answers(scores, np.array([1, 1, 0]), margin=0.1)
+    assert answer.tolist() == [0, 1, 1]
+    assert np.allclose(weight, [0.7, 0.225, 1.7])
+
+
+def test_old_notes_are_overwritten():
+    notes = expert.Notebook(4, 2, 3, "cpu")
+    for k in range(3):
+        notes.add(np.full((2, 2), k), np.ones((2, 3), bool), np.full(2, k), np.ones(2))
+    assert len(notes) == 4
+    assert sorted(set(notes.answer.tolist())) == [1, 2]
+    obs, _, answer, _ = notes.draw(50)
+    assert torch.equal(obs[:, 0], answer.float())
 
 
 def test_an_older_model_plays_the_same_after_moving():
@@ -37,7 +44,14 @@ def test_an_older_model_plays_the_same_after_moving():
 
 def test_it_runs_and_saves(tmp_path, monkeypatch):
     monkeypatch.setattr(expert, "ROOT", tmp_path)
+    env = SimVecEnv(4, seed=1, damage_mult=3.0)
+    guide = MaskablePPO("MlpPolicy", env, policy_kwargs=policy_kwargs([8]), device="cpu")
+    guide.save(tmp_path / "guide.zip")
     small = {
+        "--guide": str(tmp_path / "guide.zip"),
+        "--room": "500",
+        "--updates": "2",
+        "--lead-rounds": "1",
         "--name": "x",
         "--net": "16",
         "--rounds": "2",

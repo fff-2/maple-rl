@@ -1,5 +1,5 @@
 //! 판단할 때마다 시뮬레이터로 몇 초 앞을 미리 해 보고 고르면 얼마나 잘하는지 잰다. 이 보스전에서 가능한 성적의 어림값이다.
-//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [seen]
+//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [seen|-] [문턱]
 //! 표본마다 난수를 새로 뽑아 앞으로 나올 패턴을 모르게 한다. `seen`이면 진짜 미래를 본다(속임수, 상한).
 use sim_core::{policy_mlp::MlpPolicy, world::SimRng, ActionId, Config, EnvDef, Outcome, SimEnv};
 use std::{sync::Arc, thread};
@@ -13,6 +13,8 @@ struct Plan {
     depth: u32,
     samples: u64,
     seen: bool,
+    /// 평균이 이만큼은 나아야 원래 행동을 바꾼다
+    margin: f64,
 }
 
 fn value(env: &SimEnv, policy: &mut MlpPolicy, first: ActionId, repeat: u32, depth: u32) -> f64 {
@@ -54,7 +56,8 @@ fn choose(env: &SimEnv, policy: &mut MlpPolicy, plan: &Plan) -> ActionId {
             .map(|e| value(e, policy, a, repeat, plan.depth))
             .sum()
     };
-    let mut best = (score(usual, 1), usual);
+    let bar = plan.margin * plan.samples as f64;
+    let mut best = (score(usual, 1) + bar, usual);
     for a in ActionId::ALL.into_iter().filter(|a| mask[*a as usize]) {
         for repeat in REPEATS {
             if a == usual && repeat == 1 {
@@ -78,6 +81,7 @@ fn main() {
         depth: num(3) as u32,
         samples: num(4) as u64,
         seen: args.get(5).is_some_and(|s| s == "seen"),
+        margin: args.get(6).map_or(0.0, |s| s.parse().unwrap()),
     };
     let mut def = EnvDef {
         damage_mult: num(2),
@@ -130,11 +134,12 @@ fn main() {
     });
     let mean = |k: usize| rows.iter().map(|r| r[k]).sum::<f64>() / rows.len() as f64;
     println!(
-        "배율 {} | {}스텝 앞 × {} {} | {n}판 클리어 {:.0}% 깎은 HP {:.0}% 버틴 {:.0}초 사망 {:.1} 제단 {:.1}",
+        "배율 {} | {}스텝 앞 × {} {} 문턱 {} | {n}판 클리어 {:.0}% 깎은 HP {:.0}% 버틴 {:.0}초 사망 {:.1} 제단 {:.1}",
         args[2],
         plan.depth,
         plan.samples,
         if plan.seen { "(미래를 봄)" } else { "" },
+        plan.margin,
         100.0 * mean(0),
         100.0 * mean(1),
         mean(2),
