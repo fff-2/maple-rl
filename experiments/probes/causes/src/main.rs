@@ -1,6 +1,7 @@
 //! 무엇 때문에 지는지 잰다. 진단용이며 게임 규칙은 그대로다.
 //! causes <정책 파일> <전투 수> <배율> causes  피해 원인을 하나씩 없애고 같은 시드로 싸운다
 //! causes <정책 파일> <전투 수> <배율> mist    안개에서 나오는 규칙을 정책 위에 얹는다
+//! causes <정책 파일> <전투 수> <배율> flip    실의 배치만 좌우로 뒤집는다. 배치를 외웠는지 본다
 //! causes <정책 파일> <전투 수> <배율> threads 실에 맞기 전 1.5초를 나눠 본다
 //! causes <정책 파일> <전투 수> <배율> altar   제단이 막 생길 때부터 제단에 가는 규칙과 정책 그대로를 견준다
 use sim_core::{
@@ -406,6 +407,27 @@ fn main() {
             }
         }),
     ];
+    if args[3] == "flip" {
+        let mut c = cfg.clone();
+        if let GimmickDef::VerusHilla(g) = &mut c.boss.gimmick {
+            let w = c.boss.arena_width;
+            g.threads.hands.iter_mut().for_each(|x| *x = w - *x);
+            for set in &mut g.threads.configs {
+                for line in set.iter_mut() {
+                    line.iter_mut().for_each(|x| *x = -*x);
+                }
+            }
+        }
+        let rows = run(
+            Arc::new(c),
+            &bytes,
+            n,
+            false,
+            (Altar::Policy, Mist::Policy),
+            &at,
+        );
+        return show("실을 좌우로 뒤집음", &rows, None);
+    }
     let mut base = None;
     // 이름을 더 주면 그 원인만 잰다
     let wanted =
