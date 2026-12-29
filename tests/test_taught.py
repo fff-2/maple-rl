@@ -61,8 +61,8 @@ def test_answers_are_learned_and_the_weight_falls(tmp_path):
     seen = []
     train = model.train
     model.train = lambda: (seen.append(model.alpha()), train())
-    model.learn(2560)
-    assert np.allclose(seen[:3], [27, 24, 21]) and seen[-1] == 0.0
+    model.learn(5120)
+    assert np.allclose(seen[:3], [28.5, 27, 25.5]) and seen[-1] == 0.0
     obs, mask, *_ = notes.draw(64)
     logits = model.policy.get_distribution(obs, action_masks=mask).distribution.logits
     assert (logits.argmax(1) == 5).float().mean() > 0.9

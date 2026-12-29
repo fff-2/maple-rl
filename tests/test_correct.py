@@ -72,7 +72,8 @@ def test_gains_are_learned():
     opt = torch.optim.AdamW(net.parameters(), 3e-3)
     first = correct.learn(net, opt, scenes, 1, 256, 3.0)
     correct.learn(net, opt, scenes, 400, 256, 3.0)
-    assert correct.learn(net, opt, scenes, 50, 256, 3.0) < 0.05 < 0.5 < first
+    last = correct.learn(net, opt, scenes, 50, 256, 3.0)
+    assert last < 0.05 and first > 0.5
 
 
 def test_it_runs_and_saves(tmp_path, monkeypatch):

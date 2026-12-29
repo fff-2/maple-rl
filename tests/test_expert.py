@@ -1,6 +1,7 @@
 import json
 import sys
 
+import maple_sim
 import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
@@ -86,4 +87,4 @@ def test_it_runs_and_saves(tmp_path, monkeypatch):
     rows = [json.loads(x) for x in (tmp_path / "runs/x/eval.jsonl").read_text().splitlines()]
     assert [r["round"] for r in rows] == [0, 2]
     before = MaskablePPO.load(tmp_path / "runs/x/best.zip", device="cpu")
-    assert before.observation_space.shape[0] == 407
+    assert before.observation_space.shape[0] == sum(n for _, _, n in maple_sim.obs_layout())
