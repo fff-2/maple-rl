@@ -17,6 +17,7 @@ from stable_baselines3.common.vec_env import VecNormalize
 
 from evaluate import COUNTS, evaluate, model_policy, score, show
 from gym_wrapper import SimVecEnv
+from networks import NearZoom
 
 ROOT = Path(__file__).parent
 
@@ -160,6 +161,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--batch-size", type=int, default=8192)
     p.add_argument("--epochs", type=int, default=4)
     p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--lr-end", type=float, help="학습률을 이 값까지 일정하게 줄인다")
+    p.add_argument(
+        "--net", type=int, nargs="+", default=[256, 256], metavar="칸", help="은닉층 크기"
+    )
+    p.add_argument("--zoom", type=float, help="0 근처를 이 배율로 확대한 관측을 함께 넣는다")
     p.add_argument("--ent-coef", type=float, default=0.008)
     p.add_argument(
         "--gamma", type=float, default=0.999, help="1초가 15스텝. 0.999면 46초 뒤가 절반"
@@ -235,7 +241,9 @@ def main() -> None:
         "n_steps": args.n_steps,
         "batch_size": args.batch_size,
         "n_epochs": args.epochs,
-        "learning_rate": args.lr,
+        "learning_rate": args.lr
+        if args.lr_end is None
+        else lambda left: args.lr_end + (args.lr - args.lr_end) * left,
         "ent_coef": args.ent_coef,
         "gamma": args.gamma,
         "gae_lambda": args.gae_lambda,
@@ -244,9 +252,13 @@ def main() -> None:
     if args.resume:
         model = MaskablePPO.load(args.resume, env=env, **hyper, **common)
     else:
-        model = MaskablePPO(
-            "MlpPolicy", env, policy_kwargs={"net_arch": [256, 256]}, **hyper, **common
-        )
+        policy: dict = {"net_arch": args.net}
+        if args.zoom:
+            policy |= {
+                "features_extractor_class": NearZoom,
+                "features_extractor_kwargs": {"zoom": args.zoom},
+            }
+        model = MaskablePPO("MlpPolicy", env, policy_kwargs=policy, **hyper, **common)
     start = time.perf_counter()
     model.learn(
         args.steps,
