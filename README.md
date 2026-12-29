@@ -19,6 +19,9 @@ uv run pytest tests
 
 `--job adele`로 직업을, `--damage-mult`로 난이도를 바꾼다(높을수록 쉽다).
 
+## 실험 기록
+학습 실험의 설정, 결과, 분석은 [실험 보고서](experiments/README.md)에 있다.
+
 ## 시뮬레이터 바꾸기
 ```bash
 git submodule update --remote sim            # maple-sim의 최신 커밋으로

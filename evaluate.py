@@ -55,6 +55,8 @@ def evaluate(policy: Policy, episodes: int = 64, seed: int = EVAL_SEED, **sim_kw
         "clear_seconds": float(np.mean(clears)) if clears else None,
         "damage": float(np.mean([1.0 - r["boss_hp"] for r in rows])),
         "seconds": float(np.mean([r["seconds"] for r in rows])),
+        "damage_std": float(np.std([r["boss_hp"] for r in rows])),
+        "seconds_std": float(np.std([r["seconds"] for r in rows])),
         **mean,
         "outcomes": dict(Counter(r["outcome"] for r in rows)),
     }

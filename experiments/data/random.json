@@ -1,0 +1,23 @@
+{
+ "config": {
+  "job": "basic",
+  "damage_mult": 3.0
+ },
+ "test": {
+  "return": -45.75710502150053,
+  "clear_rate": 0.0,
+  "clear_seconds": null,
+  "damage": 0.041505832807160914,
+  "seconds": 41.78616536458333,
+  "damage_std": 0.019097151256366462,
+  "seconds_std": 11.712822116831472,
+  "thread_hits": 4.98828125,
+  "purifies": 0.0,
+  "healed": 0.0,
+  "skulls_lost": 1.267578125,
+  "deaths": 1.267578125,
+  "outcomes": {
+   "deca_out": 512
+  }
+ }
+}

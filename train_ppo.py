@@ -21,9 +21,9 @@ from gym_wrapper import SimVecEnv
 ROOT = Path(__file__).parent
 
 
-def sim_commit() -> str:
-    """어떤 시뮬레이터로 학습했는지 남긴다."""
-    cmd = ["git", "-C", str(ROOT / "sim"), "describe", "--always", "--dirty"]
+def commit(repo: Path) -> str:
+    """어떤 코드와 시뮬레이터로 학습했는지 남긴다."""
+    cmd = ["git", "-C", str(repo), "describe", "--always", "--dirty"]
     return subprocess.run(cmd, check=False, capture_output=True, text=True).stdout.strip()
 
 
@@ -155,7 +155,7 @@ def main() -> None:
     torch.set_num_threads(args.torch_threads)
     run = ROOT / "runs" / args.name
     run.mkdir(parents=True)
-    config = {**vars(args), "sim_commit": sim_commit()}
+    config = {**vars(args), "commit": commit(ROOT), "sim_commit": commit(ROOT / "sim")}
     (run / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2))
 
     # 관측은 이미 정규화되어 있다. 보상만 크기를 맞춰 가치망 학습을 안정시킨다.
