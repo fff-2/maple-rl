@@ -2,9 +2,8 @@
 
 1. 배우는 정책으로 여러 전투를 진행하며 장면을 모은다(DAgger). 처음 몇 묶음은 답대로 싸운다.
 2. 장면마다 할 수 있는 행동을 하나씩 해 보고, 그 뒤 몇 초를 길잡이 정책대로 싸워 점수를 잰다(`VecSim.look_ahead`).
-   길잡이가 고르는 행동보다 `--margin` 넘게 나은 행동이 있을 때만 그것을 답으로 삼는다.
    난수를 새로 뽑아 재므로 앞으로 나올 패턴을 정책이 미리 알게 되지는 않는다.
-3. 모은 장면 전체에서 답을 고르도록 배운다. 길잡이는 바뀌지 않으므로 답이 흔들리지 않는다.
+3. 모은 장면 전체에서 점수가 높은 행동을 고르도록 배운다. 길잡이는 바뀌지 않으므로 점수의 뜻이 흔들리지 않는다.
 
 정책이 길잡이보다 잘하게 되면, 그 모델을 `--guide`로 주어 다시 시작한다.
 """
@@ -16,6 +15,7 @@ import json
 import time
 from pathlib import Path
 
+import maple_sim
 import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
@@ -25,19 +25,23 @@ from export_actor import pack
 from grow import heads
 from gym_wrapper import SimVecEnv
 from networks import policy_kwargs
-from taught import miss
+from taught import loss_of_score
 
 ROOT = Path(__file__).resolve().parent
+HP = next(at for name, at, _ in maple_sim.obs_layout() if name == "hp_ratio")
 
 
 def answers(scores: np.ndarray, usual: np.ndarray, margin: float) -> tuple[np.ndarray, np.ndarray]:
-    """장면마다 (답, 중요도). 점수 차이가 큰 장면일수록 중요하다. 쓸 수 없는 행동의 점수는 -inf다."""
-    best = scores.argmax(1)
+    """장면마다 (답, 행동마다 길잡이의 행동 `usual`보다 나은 점수).
+
+    답은 `margin` 넘게 나은 행동이 있을 때만 길잡이와 다르다. 쓸 수 없는 행동의 점수는 -inf이고, 차이는 0으로 둔다.
+    몇 점짜리 차이(죽음, 해골)가 배우는 양을 독차지하지 않도록 차이를 자른다.
+    """
     row = np.arange(len(scores))
-    answer = np.where(scores[row, best] - scores[row, usual] > margin, best, usual)
-    usable = np.isfinite(scores)
-    mean = np.where(usable, scores, 0.0).sum(1) / usable.sum(1)
-    return answer, 0.2 + np.clip(scores[row, best] - mean, 0.0, 2.0)
+    gain = np.where(np.isfinite(scores), scores - scores[row, usual][:, None], -np.inf)
+    best = gain.argmax(1)
+    answer = np.where(gain[row, best] > margin, best, usual)
+    return answer, np.where(np.isfinite(gain), gain, 0.0).clip(-3.0, 3.0)
 
 
 class Notebook:
@@ -46,8 +50,7 @@ class Notebook:
     def __init__(self, room: int, size: int, actions: int, device) -> None:
         self.obs = torch.zeros(room, size, dtype=torch.float16, device=device)
         self.mask = torch.zeros(room, actions, dtype=torch.bool, device=device)
-        self.answer = torch.zeros(room, dtype=torch.int64, device=device)
-        self.weight = torch.zeros(room, device=device)
+        self.gain = torch.zeros(room, actions, dtype=torch.float16, device=device)
         self.added = 0
 
     def __len__(self) -> int:
@@ -56,14 +59,14 @@ class Notebook:
     def add(self, *rows) -> None:
         n = len(rows[0])
         at = torch.arange(self.added, self.added + n, device=self.obs.device) % len(self.obs)
-        for mine, new in zip((self.obs, self.mask, self.answer, self.weight), rows, strict=True):
+        for mine, new in zip((self.obs, self.mask, self.gain), rows, strict=True):
             mine[at] = torch.as_tensor(new, device=mine.device).to(mine.dtype)
         self.added += n
 
     def save(self, path: Path) -> None:
         """다른 신경망에게 가르치거나 비교할 때 다시 쓴다."""
         n = len(self)
-        rows = {"obs": self.obs, "mask": self.mask, "answer": self.answer, "weight": self.weight}
+        rows = {"obs": self.obs, "mask": self.mask, "gain": self.gain}
         torch.save({k: v[:n].cpu().clone() for k, v in rows.items()}, path)
 
     @classmethod
@@ -75,11 +78,11 @@ class Notebook:
 
     def load(self, path: Path) -> None:
         rows = torch.load(path)
-        self.add(*(rows[k] for k in ("obs", "mask", "answer", "weight")))
+        self.add(*(rows[k] for k in ("obs", "mask", "gain")))
 
     def draw(self, n: int):
         i = torch.randint(len(self), (n,), device=self.obs.device)
-        return self.obs[i].float(), self.mask[i], self.answer[i], self.weight[i]
+        return self.obs[i].float(), self.mask[i], self.gain[i].float()
 
 
 def choose(policy, obs, mask, sample: bool) -> np.ndarray:
@@ -88,6 +91,18 @@ def choose(policy, obs, mask, sample: bool) -> np.ndarray:
         logits = heads(policy, o, torch.as_tensor(mask, device=policy.device))[0]
         act = torch.multinomial(logits.softmax(-1), 1)[:, 0] if sample else logits.argmax(1)
     return act.cpu().numpy()
+
+
+def pick(free: np.ndarray, hp: np.ndarray, n: int, focus: float, rng) -> np.ndarray:
+    """점수를 잴 전투. `focus`만큼은 HP가 가장 낮은 전투, 나머지는 아무 전투나 고른다.
+
+    고칠 것이 위험한 때에 몰려 있어 같은 계산으로 더 많이 배운다. 멀쩡할 때의 실수도 있으므로 전부를 쓰지는 않는다.
+    """
+    n = min(n, len(free))
+    order = rng.permutation(free)
+    low = order[np.argsort(hp[order], kind="stable")][: round(n * focus)]
+    rest = order[~np.isin(order, low)]
+    return np.concatenate([low, rest[: n - len(low)]])
 
 
 def collect(sim, student, guide, notes, obs, mask, args, rng, seed: int, follow: float):
@@ -100,15 +115,15 @@ def collect(sim, student, guide, notes, obs, mask, args, rng, seed: int, follow:
     for t in range(args.rollout):
         # 할 수 있는 행동이 하나뿐인 장면은 배울 것이 없다
         free = np.flatnonzero(mask.sum(1) > 1)
-        picked = rng.choice(free, min(args.per_step, len(free)), replace=False)
+        picked = pick(free, obs[:, HP], args.per_step, args.focus, rng)
         scores = sim.look_ahead(file, picked, args.depth, args.samples, seed + (t << 40))
         usual = choose(guide, obs[picked], mask[picked], sample=False)
-        answer, weight = answers(scores, usual, args.margin)
+        answer, gains = answers(scores, usual, args.margin)
         mine = choose(student, obs[picked], mask[picked], sample=False)
         row = np.arange(len(picked))
         same.append(np.mean(mine == answer))
-        gain.append(np.mean(scores[row, mine] - scores[row, usual]))
-        notes.add(obs[picked], mask[picked], answer, weight)
+        gain.append(np.mean(gains[row, mine]))
+        notes.add(obs[picked], mask[picked], gains)
         act = choose(student, obs, mask, sample=True)
         lead = rng.random(len(picked)) < follow
         act[picked[lead]] = answer[lead]
@@ -117,22 +132,20 @@ def collect(sim, student, guide, notes, obs, mask, args, rng, seed: int, follow:
     return ended, obs, mask, float(np.mean(same)), float(np.mean(gain))
 
 
-def learn(policy, opt, notes, updates: int, batch: int) -> tuple[float, float]:
-    """(오차, 답과 같은 행동을 고른 비율)"""
+def learn(policy, opt, notes, updates: int, batch: int) -> float:
+    """배운 장면에서 길잡이보다 나은 점수의 평균"""
     policy.set_training_mode(True)
-    losses, same = [], []
+    losses = []
     for _ in range(updates):
-        obs, mask, answer, weight = notes.draw(batch)
-        logits = heads(policy, obs, mask)[0]
-        loss = miss(logits, answer, weight)
+        obs, mask, gain = notes.draw(batch)
+        loss = loss_of_score(heads(policy, obs, mask)[0], gain)
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
         opt.step()
         losses.append(loss.detach())
-        same.append((logits.argmax(1) == answer).float().mean())
     policy.set_training_mode(False)
-    return torch.stack(losses).mean().item(), torch.stack(same).mean().item()
+    return -torch.stack(losses).mean().item()
 
 
 def parse_args() -> argparse.Namespace:
@@ -150,6 +163,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--n-envs", type=int, default=512)
     p.add_argument("--rollout", type=int, default=128, help="한 번에 진행하는 스텝 수")
     p.add_argument("--per-step", type=int, default=128, help="스텝마다 점수를 잴 전투 수")
+    p.add_argument(
+        "--focus", type=float, default=0.0, help="그중 HP가 가장 낮은 전투에서 고를 비율"
+    )
     p.add_argument("--depth", type=int, default=45, help="내다보는 스텝 수. 15가 1초")
     p.add_argument("--samples", type=int, default=1, help="행동마다 해 보는 미래의 수")
     p.add_argument("--margin", type=float, default=0.1, help="이만큼은 나아야 길잡이와 다르게 한다")
@@ -160,7 +176,7 @@ def parse_args() -> argparse.Namespace:
         "--reuse", type=float, default=6.0, help="장면 하나를 배우는 평균 횟수. 크면 외워 버린다"
     )
     p.add_argument("--batch-size", type=int, default=4096)
-    p.add_argument("--lr", type=float, default=5e-4)
+    p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--late-start", type=float, nargs=2, default=(0.7, 0.05))
     p.add_argument("--late-wear", type=float, default=0.5)
     p.add_argument("--late-altar", type=float, default=0.2)
@@ -243,11 +259,11 @@ def main() -> None:
             follow=1.0 if early else args.follow,
         )
         updates = max(1, round((notes.added - had) * args.reuse / args.batch_size))
-        loss, same = learn(policy, opt, notes, updates, args.batch_size)
+        known = learn(policy, opt, notes, updates, args.batch_size)
         won = np.mean([e["outcome"] == "clear" for e in ended]) if ended else float("nan")
         print(
-            f"{r + 1:4d}  장면 {len(notes):,}  오차 {loss:.3f}  답과 같음 {same:.0%}"
-            f" (새 장면 {fresh:.0%}, 길잡이보다 {gain:+.3f}점)"
+            f"{r + 1:4d}  장면 {len(notes):,}  길잡이보다 {gain:+.3f}점 (배운 장면 {known:+.3f})"
+            f"  답과 같음 {fresh:.0%}"
             f"  연습 전투 클리어 {won:.0%}",
             flush=True,
         )

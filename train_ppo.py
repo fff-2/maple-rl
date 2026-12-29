@@ -373,7 +373,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--eval-episodes", type=int, default=64)
     p.add_argument("--resume", help="이어서 학습할 모델 zip")
     p.add_argument(
-        "--teach", metavar="장면", help="expert.py가 모은 notes.pt. 이 답을 배우는 항을 섞는다"
+        "--teach", metavar="장면", help="expert.py가 모은 notes.pt. 이 점수로 배우는 항을 섞는다"
     )
     p.add_argument("--teach-coef", type=float, default=1.0, help="섞는 세기 α")
     p.add_argument("--teach-end", type=float, help="α를 이 값까지 줄인다. 비우면 고정")

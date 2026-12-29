@@ -89,6 +89,16 @@
 | [Does Learning Recurrent Networks Matter in Partially Observable RL?](https://arxiv.org/abs/2610.13197) | Zekang Wang 외, 2026 | 순환 신경망을 꼭 배워야 하는지 | 요약·검색 | - |
 | [An Empirical Study on the Power of Future Prediction in Partially Observable Environments](https://arxiv.org/abs/2402.07102) | Jeongyeol Kwon 외, 2024 | 앞일 예측을 보조로 배우기 | 요약·검색 | - |
 
+## 되감기와 연습할 장면 고르기
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [Credit Assignment with Resets in Language Model Reasoning](https://arxiv.org/abs/2605.25507) | Samanta 외, 2026 | 더 나은 행동이 있는 상태에서만 되감는다. 언어 모델의 결과이고, 그 상태를 찾는 정확도가 병목이라고 한다 | 본문 일부 | 3.30 |
+| [RICE: Breaking Through the Training Bottlenecks of Reinforcement Learning with Explanation](https://arxiv.org/abs/2405.03064) | Cheng 외, 2024 | 결과를 좌우한 상태와 처음 상태를 섞어 시작한다. 비율 0.25~0.5가 좋고 0과 1은 나빴다 | 본문 일부 (비율은 요약) | 3.30 |
+| [Grounding Aleatoric Uncertainty for Unsupervised Environment Design](https://arxiv.org/abs/2207.05219) | Minqi Jiang 외, 2022 | SAMPLR. 고른 장면으로만 배우면 운의 분포가 달라져 생기는 치우침을 고친다 | 본문 일부 | 3.30 |
+| [Prioritized Level Replay](https://arxiv.org/abs/2010.03934) | Minqi Jiang 외, 2020 | TD-error(GAE 절댓값의 평균)가 큰 단계를 다시 한다. 오래 안 본 단계를 10~30% 섞는다 | 본문 일부 | - |
+| [No Regrets: Investigating and Improving Regret Approximations for Curriculum Discovery](https://arxiv.org/abs/2408.15099) | Rutherford 외, 2024 | 흔히 쓰는 점수는 배울 거리가 아니라 성공률을 따라간다. 성공률 p로 p(1-p)를 쓴다 | 본문 일부 | 3.30 |
+
 ## 게임 AI
 
 | 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |

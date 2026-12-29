@@ -1,5 +1,6 @@
 //! 판단할 때마다 시뮬레이터로 몇 초 앞을 미리 해 보고 고르면 얼마나 잘하는지 잰다. 이 보스전에서 가능한 성적의 어림값이다.
-//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [-|peek|seen] [문턱]
+//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [-|peek|seen] [문턱] [켜는 때]
+//! 켜는 때: `hp0.5`는 HP가 절반 이하일 때만, `rand0.3`은 30% 확률로 1초씩 미리 해 본다. 없으면 늘 한다.
 //! 표본마다 난수와 숨은 시각을 새로 뽑아 앞으로 나올 패턴을 모르게 한다. `seen`이면 진짜 미래를 본다(속임수, 상한).
 //! `peek`는 난수만 새로 뽑아, 다음 공격과 실이 나오는 시각은 엿본다.
 use sim_core::{policy_mlp::MlpPolicy, world::SimRng, ActionId, Config, EnvDef, Outcome, SimEnv};
@@ -18,6 +19,35 @@ struct Plan {
     peek: bool,
     /// 평균이 이만큼은 나아야 원래 행동을 바꾼다
     margin: f64,
+    gate: Gate,
+}
+
+#[derive(Clone, Copy)]
+enum Gate {
+    Always,
+    Hp(f32),
+    Random(f64),
+}
+
+impl Gate {
+    fn parse(s: Option<&String>) -> Self {
+        let Some(s) = s else { return Gate::Always };
+        match s.strip_prefix("hp") {
+            Some(v) => Gate::Hp(v.parse().unwrap()),
+            None => Gate::Random(s.strip_prefix("rand").unwrap().parse().unwrap()),
+        }
+    }
+
+    fn open(self, env: &SimEnv, seed: u64) -> bool {
+        match self {
+            Gate::Always => true,
+            Gate::Hp(h) => env.world.player.hp <= h,
+            Gate::Random(p) => {
+                let second = u64::from(env.world.frame / 60);
+                SimRng::new(seed * 100_003 + second).unit() as f64 <= p
+            }
+        }
+    }
 }
 
 fn value(env: &SimEnv, policy: &mut MlpPolicy, first: ActionId, repeat: u32, depth: u32) -> f64 {
@@ -33,7 +63,7 @@ fn value(env: &SimEnv, policy: &mut MlpPolicy, first: ActionId, repeat: u32, dep
         } else {
             policy.act(&e.obs(), &mask)
         };
-        total += e.step(a).reward as f64;
+        total += e.step(a).reward;
     }
     total
 }
@@ -89,6 +119,7 @@ fn main() {
         seen: args.get(5).is_some_and(|s| s == "seen"),
         peek: args.get(5).is_some_and(|s| s == "peek"),
         margin: args.get(6).map_or(0.0, |s| s.parse().unwrap()),
+        gate: Gate::parse(args.get(7)),
     };
     let mut def = EnvDef {
         damage_mult: num(2),
@@ -106,8 +137,12 @@ fn main() {
                     for i in (t..n).step_by(THREADS as usize) {
                         let mut env = SimEnv::new(cfg.clone(), SEED + i);
                         let (mut deaths, mut down, mut heals) = (0, false, 0);
+                        let (mut on, mut steps) = (0, 0);
                         while env.outcome == Outcome::Running {
-                            let a = if plan.depth == 0 {
+                            steps += 1;
+                            let open = plan.depth > 0 && plan.gate.open(&env, i);
+                            on += u32::from(open);
+                            let a = if !open {
                                 policy.act(&env.obs(), &env.action_mask())
                             } else {
                                 choose(&env, &mut policy, plan)
@@ -131,6 +166,7 @@ fn main() {
                             f64::from(w.frame) / 60.0,
                             f64::from(deaths),
                             f64::from(heals),
+                            f64::from(on) / f64::from(steps),
                         ]);
                     }
                     rows
@@ -141,7 +177,7 @@ fn main() {
     });
     let mean = |k: usize| rows.iter().map(|r| r[k]).sum::<f64>() / rows.len() as f64;
     println!(
-        "배율 {} | {}스텝 앞 × {} {} 문턱 {} | {n}판 클리어 {:.0}% 깎은 HP {:.0}% 버틴 {:.0}초 사망 {:.1} 제단 {:.1}",
+        "배율 {} | {}스텝 앞 × {} {} 문턱 {} | {n}판 클리어 {:.0}% 깎은 HP {:.0}% 버틴 {:.0}초 사망 {:.1} 제단 {:.1} | 켠 비율 {:.0}% ({})",
         args[2],
         plan.depth,
         plan.samples,
@@ -152,5 +188,7 @@ fn main() {
         mean(2),
         mean(3),
         mean(4),
+        100.0 * mean(5),
+        args.get(7).map_or("늘", |s| s.as_str()),
     );
 }

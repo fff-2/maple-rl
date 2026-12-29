@@ -13,19 +13,31 @@ from networks import policy_kwargs
 def test_the_guide_is_followed_unless_something_is_clearly_better():
     no = -np.inf
     scores = np.array([[1.0, 0.0, no], [0.5, 0.45, no], [0.0, 3.0, no]], np.float32)
-    answer, weight = expert.answers(scores, np.array([1, 1, 0]), margin=0.1)
+    answer, gain = expert.answers(scores, np.array([1, 1, 0]), margin=0.1)
     assert answer.tolist() == [0, 1, 1]
-    assert np.allclose(weight, [0.7, 0.225, 1.7])
+    assert np.allclose(gain, [[1, 0, 0], [0.05, 0, 0], [0, 3, 0]])
+
+
+def test_part_of_the_scenes_come_from_the_battles_in_danger():
+    rng = np.random.default_rng(0)
+    hp = np.linspace(1.0, 0.0, 100)
+    free = np.arange(0, 100, 2)
+    got = expert.pick(free, hp, 20, 0.5, rng)
+    assert len(set(got)) == 20 and set(got) <= set(free)
+    assert set(free[-10:]) <= set(got)
+    assert len(expert.pick(free, hp, 80, 0.5, rng)) == 50
+    many = np.concatenate([expert.pick(free, hp, 10, 0.0, rng) for _ in range(300)])
+    assert abs(hp[many].mean() - hp[free].mean()) < 0.03
 
 
 def test_old_notes_are_overwritten(tmp_path):
     notes = expert.Notebook(4, 2, 3, "cpu")
     for k in range(3):
-        notes.add(np.full((2, 2), k), np.ones((2, 3), bool), np.full(2, k), np.ones(2))
+        notes.add(np.full((2, 2), k), np.ones((2, 3), bool), np.full((2, 3), k))
     assert len(notes) == 4
-    assert sorted(set(notes.answer.tolist())) == [1, 2]
-    obs, _, answer, _ = notes.draw(50)
-    assert torch.equal(obs[:, 0], answer.float())
+    assert sorted(set(notes.gain[:, 0].tolist())) == [1, 2]
+    obs, _, gain = notes.draw(50)
+    assert torch.equal(obs[:, 0], gain[:, 0])
     notes.save(tmp_path / "notes.pt")
     again = expert.Notebook(10, 2, 3, "cpu")
     again.load(tmp_path / "notes.pt")

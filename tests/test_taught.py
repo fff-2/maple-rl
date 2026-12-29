@@ -23,7 +23,7 @@ def always(action: int, model):
     size, actions = model.observation_space.shape[0], model.action_space.n
     notes = Notebook(256, size, actions, "cpu")
     obs = np.random.default_rng(0).uniform(-1, 1, (256, size)).astype(np.float32)
-    notes.add(obs, np.ones((256, actions), bool), np.full(256, action), np.ones(256))
+    notes.add(obs, np.ones((256, actions), bool), np.tile(np.eye(actions)[action], (256, 1)))
     return notes
 
 
@@ -57,12 +57,12 @@ def test_answers_are_learned_and_the_weight_falls(tmp_path):
     model = make(learning_rate=3e-3)
     notes = always(5, model)
     notes.save(tmp_path / "notes.pt")
-    model.teach(Notebook.open(tmp_path / "notes.pt", "cpu"), 3.0, 0.0, 0.5, warmup=0, batch=64)
+    model.teach(Notebook.open(tmp_path / "notes.pt", "cpu"), 30.0, 0.0, 0.5, warmup=0, batch=64)
     seen = []
     train = model.train
     model.train = lambda: (seen.append(model.alpha()), train())
-    model.learn(1280)
-    assert np.allclose(seen[:3], [2.4, 1.8, 1.2]) and seen[-1] == 0.0
+    model.learn(2560)
+    assert np.allclose(seen[:3], [27, 24, 21]) and seen[-1] == 0.0
     obs, mask, *_ = notes.draw(64)
     logits = model.policy.get_distribution(obs, action_masks=mask).distribution.logits
     assert (logits.argmax(1) == 5).float().mean() > 0.9

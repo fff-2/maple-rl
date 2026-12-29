@@ -1,7 +1,6 @@
-"""PPO에 증류를 섞는다. `L = L_PPO + α · CE(답, 정책)`. 답은 `expert.py`가 모아 둔 장면(notes.pt)이다.
+"""PPO에 가르치기를 섞는다. `L = L_PPO + α · 손해`. 장면과 점수는 `expert.py`가 모아 둔 것(notes.pt)이다.
 
-답이 행동 하나라 `KL(선생님 ‖ 정책)`은 교차 엔트로피와 같다. 답은 구하는 데 오래 걸려서 PPO의 장면마다 줄 수는
-없으므로, PPO가 배울 때마다 모아 둔 장면에서 뽑아 함께 배운다.
+점수는 구하는 데 오래 걸려서 PPO의 장면마다 줄 수는 없으므로, PPO가 배울 때마다 모아 둔 장면에서 뽑아 함께 배운다.
 """
 
 from __future__ import annotations
@@ -12,10 +11,12 @@ from sb3_contrib import MaskablePPO
 from stable_baselines3.common.utils import explained_variance
 
 
-def miss(logits, answer, weight) -> torch.Tensor:
-    """중요도를 곱해 평균 낸 교차 엔트로피."""
-    each = torch.nn.functional.cross_entropy(logits, answer, reduction="none")
-    return (each * weight).sum() / weight.sum()
+def loss_of_score(logits, gain) -> torch.Tensor:
+    """정책대로 고를 때 길잡이보다 잃는 점수의 평균. `gain`은 행동마다 길잡이보다 나은 점수다.
+
+    답 하나를 맞히게 하면(교차 엔트로피) 아무래도 좋은 실수와 치명적인 실수를 똑같이 다룬다.
+    """
+    return -(logits.softmax(-1) * gain).sum(-1).mean()
 
 
 class TaughtPPO(MaskablePPO):
@@ -66,12 +67,11 @@ class TaughtPPO(MaskablePPO):
                         "clip_fraction": ((ratio - 1).abs() > clip).float().mean(),
                     }
                     if alpha > 0:
-                        obs, mask, answer, weight = self.notes.draw(self.teach_batch)
+                        obs, mask, gains = self.notes.draw(self.teach_batch)
                         logits = policy.get_distribution(obs, action_masks=mask).distribution.logits
-                        teach_loss = miss(logits, answer, weight)
+                        teach_loss = loss_of_score(logits, gains)
                         loss = loss + alpha * teach_loss
                         now["teach_loss"] = teach_loss
-                        now["teach_same"] = (logits.argmax(1) == answer).float().mean()
                 policy.optimizer.zero_grad()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(policy.parameters(), self.max_grad_norm)

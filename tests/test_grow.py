@@ -25,7 +25,7 @@ def test_student_moves_toward_the_teacher():
             return float((a.softmax(-1) * (a - b)).sum(-1).mean())
 
     before = gap()
-    distill([teacher], student, env, rounds=30, n_steps=16, epochs=4, batch=128, lr=1e-3)
+    distill([teacher], student, env, rounds=60, n_steps=16, epochs=4, batch=128, lr=1e-3)
     assert before > 0.05
     assert gap() < before / 3
 
