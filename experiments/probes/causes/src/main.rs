@@ -249,7 +249,7 @@ fn main() {
         return;
     }
     type Edit = (&'static str, fn(&mut Config));
-    let edits: [Edit; 8] = [
+    let edits: [Edit; 11] = [
         ("그대로", |_| {}),
         ("독 안개", |c| {
             c.boss.mist.as_mut().unwrap().damage_per_second = 0.0
@@ -273,9 +273,28 @@ fn main() {
                 }
             }
         }),
+        // 피해가 0이면 위험 범위가 관측에서도 사라지므로 아주 작게 남긴다
+        ("쓰러진 잔영의 몸", |c| {
+            for m in &mut c.boss.minions {
+                m.downed_touch_damage = m.downed_touch_damage.min(1e-6);
+            }
+        }),
+        ("쓰러진 잔영의 몸 2배", |c| {
+            for m in &mut c.boss.minions {
+                m.downed_touch_damage *= 2.0;
+            }
+        }),
+        ("소환수의 공격", |c| {
+            for m in &mut c.boss.minions {
+                for p in &mut m.patterns {
+                    p.damage = 0.0;
+                    p.shots.iter_mut().for_each(|s| s.damage = 0.0);
+                }
+            }
+        }),
         ("소환수", |c| {
             for m in &mut c.boss.minions {
-                m.downed_touch_damage = 0.0;
+                m.downed_touch_damage = m.downed_touch_damage.min(1e-6);
                 for p in &mut m.patterns {
                     p.damage = 0.0;
                     p.shots.iter_mut().for_each(|s| s.damage = 0.0);
@@ -294,7 +313,10 @@ fn main() {
         }),
     ];
     let mut base = None;
-    for (name, edit) in edits {
+    // 이름을 더 주면 그 원인만 잰다
+    let wanted =
+        |name: &str| args.len() == 4 || name == "그대로" || args[4..].iter().any(|a| a == name);
+    for (name, edit) in edits.into_iter().filter(|e| wanted(e.0)) {
         let mut c = cfg.clone();
         edit(&mut c);
         let rows = run(
