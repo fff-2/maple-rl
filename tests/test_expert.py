@@ -55,7 +55,7 @@ def test_it_runs_and_saves(tmp_path, monkeypatch):
     small = {
         "--guide": str(tmp_path / "guide.zip"),
         "--room": "500",
-        "--updates": "2",
+        "--reuse": "2",
         "--lead-rounds": "1",
         "--name": "x",
         "--net": "16",

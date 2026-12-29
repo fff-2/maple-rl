@@ -1,11 +1,12 @@
 //! 판단할 때마다 시뮬레이터로 몇 초 앞을 미리 해 보고 고르면 얼마나 잘하는지 잰다. 이 보스전에서 가능한 성적의 어림값이다.
-//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [seen|-] [문턱]
-//! 표본마다 난수를 새로 뽑아 앞으로 나올 패턴을 모르게 한다. `seen`이면 진짜 미래를 본다(속임수, 상한).
+//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [-|peek|seen] [문턱]
+//! 표본마다 난수와 숨은 시각을 새로 뽑아 앞으로 나올 패턴을 모르게 한다. `seen`이면 진짜 미래를 본다(속임수, 상한).
+//! `peek`는 난수만 새로 뽑아, 다음 공격과 실이 나오는 시각은 엿본다.
 use sim_core::{policy_mlp::MlpPolicy, world::SimRng, ActionId, Config, EnvDef, Outcome, SimEnv};
 use std::{sync::Arc, thread};
 
 const SEED: u64 = 3_000_000_000;
-const THREADS: u64 = 4;
+const THREADS: u64 = 9;
 /// 같은 행동을 이만큼 이어 하는 후보도 본다. 걷기는 한 번만으로는 차이가 나지 않는다
 const REPEATS: [u32; 2] = [1, 6];
 
@@ -13,6 +14,8 @@ struct Plan {
     depth: u32,
     samples: u64,
     seen: bool,
+    /// 난수만 새로 뽑고, 이미 정해진 숨은 시각(다음 공격과 다발)은 그대로 둔다
+    peek: bool,
     /// 평균이 이만큼은 나아야 원래 행동을 바꾼다
     margin: f64,
 }
@@ -44,8 +47,11 @@ fn choose(env: &SimEnv, policy: &mut MlpPolicy, plan: &Plan) -> ActionId {
     let futures: Vec<SimEnv> = (0..plan.samples)
         .map(|k| {
             let mut e = env.clone();
-            if !plan.seen {
-                e.world.rng = SimRng::new(k * 1_000_003 + u64::from(env.world.frame));
+            let seed = k * 1_000_003 + u64::from(env.world.frame);
+            if plan.peek {
+                e.world.rng = SimRng::new(seed);
+            } else if !plan.seen {
+                e.imagine(seed);
             }
             e
         })
@@ -81,6 +87,7 @@ fn main() {
         depth: num(3) as u32,
         samples: num(4) as u64,
         seen: args.get(5).is_some_and(|s| s == "seen"),
+        peek: args.get(5).is_some_and(|s| s == "peek"),
         margin: args.get(6).map_or(0.0, |s| s.parse().unwrap()),
     };
     let mut def = EnvDef {
@@ -138,7 +145,7 @@ fn main() {
         args[2],
         plan.depth,
         plan.samples,
-        if plan.seen { "(미래를 봄)" } else { "" },
+        args.get(5).map_or("-", |s| s.as_str()),
         plan.margin,
         100.0 * mean(0),
         100.0 * mean(1),

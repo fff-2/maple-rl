@@ -91,9 +91,12 @@ def choose(policy, obs, mask, sample: bool) -> np.ndarray:
 
 
 def collect(sim, student, guide, notes, obs, mask, args, rng, seed: int, follow: float):
-    """전투를 진행하면서 스텝마다 전투 몇 개를 골라 답을 구한다. 그 가운데 `follow`만큼은 답대로 싸운다."""
+    """전투를 진행하면서 스텝마다 전투 몇 개를 골라 답을 구한다. 그 가운데 `follow`만큼은 답대로 싸운다.
+
+    아직 배우지 않은 장면이므로, 배우는 정책이 외운 것이 아니라 정말 배웠는지도 여기서 잰다.
+    """
     file = pack([guide], args.job, args.damage_mult)
-    ended = []
+    ended, same, gain = [], [], []
     for t in range(args.rollout):
         # 할 수 있는 행동이 하나뿐인 장면은 배울 것이 없다
         free = np.flatnonzero(mask.sum(1) > 1)
@@ -101,13 +104,17 @@ def collect(sim, student, guide, notes, obs, mask, args, rng, seed: int, follow:
         scores = sim.look_ahead(file, picked, args.depth, args.samples, seed + (t << 40))
         usual = choose(guide, obs[picked], mask[picked], sample=False)
         answer, weight = answers(scores, usual, args.margin)
+        mine = choose(student, obs[picked], mask[picked], sample=False)
+        row = np.arange(len(picked))
+        same.append(np.mean(mine == answer))
+        gain.append(np.mean(scores[row, mine] - scores[row, usual]))
         notes.add(obs[picked], mask[picked], answer, weight)
         act = choose(student, obs, mask, sample=True)
         lead = rng.random(len(picked)) < follow
         act[picked[lead]] = answer[lead]
         obs, _, _, mask, done = sim.step_batch(act.astype(np.int64))
         ended += done
-    return ended, obs, mask
+    return ended, obs, mask, float(np.mean(same)), float(np.mean(gain))
 
 
 def learn(policy, opt, notes, updates: int, batch: int) -> tuple[float, float]:
@@ -149,7 +156,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--lead-rounds", type=int, default=5, help="답과 길잡이대로만 싸우는 묶음 수")
     p.add_argument("--follow", type=float, default=0.3, help="그 뒤로 답대로 싸우는 비율")
     p.add_argument("--room", type=int, default=3_000_000, help="기억해 둘 장면 수")
-    p.add_argument("--updates", type=int, default=200, help="묶음마다 배우는 횟수")
+    p.add_argument(
+        "--reuse", type=float, default=6.0, help="장면 하나를 배우는 평균 횟수. 크면 외워 버린다"
+    )
     p.add_argument("--batch-size", type=int, default=4096)
     p.add_argument("--lr", type=float, default=5e-4)
     p.add_argument("--late-start", type=float, nargs=2, default=(0.7, 0.05))
@@ -220,7 +229,8 @@ def main() -> None:
         if r == args.rounds:
             break
         early = r < args.lead_rounds
-        ended, obs, mask = collect(
+        had = notes.added
+        ended, obs, mask, fresh, gain = collect(
             env.sim,
             guide if early else policy,
             guide,
@@ -232,10 +242,12 @@ def main() -> None:
             (r + 1) << 52,
             follow=1.0 if early else args.follow,
         )
-        loss, same = learn(policy, opt, notes, args.updates, args.batch_size)
+        updates = max(1, round((notes.added - had) * args.reuse / args.batch_size))
+        loss, same = learn(policy, opt, notes, updates, args.batch_size)
         won = np.mean([e["outcome"] == "clear" for e in ended]) if ended else float("nan")
         print(
             f"{r + 1:4d}  장면 {len(notes):,}  오차 {loss:.3f}  답과 같음 {same:.0%}"
+            f" (새 장면 {fresh:.0%}, 길잡이보다 {gain:+.3f}점)"
             f"  연습 전투 클리어 {won:.0%}",
             flush=True,
         )
