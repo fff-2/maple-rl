@@ -45,11 +45,12 @@ class Curriculum(BaseCallback):
         self.sim.set_late_start(self.chance, self.min_hp, self.max_hp)
 
     def _on_step(self) -> bool:
-        # 올리기 전에 시작한 쉬운 전투는 세지 않는다
+        # 올리기 전에 시작한 쉬운 전투와, 불리하게 시작하는 제단 연습은 세지 않는다
         self.clears.extend(
             r["outcome"] == "clear"
             for i in self.locals["infos"]
             if (r := i.get("result"))
+            and not r["near_altar"]
             and self.max_hp - self.STEP * 2 <= r["start_hp"] <= self.max_hp
         )
         return True
@@ -88,6 +89,10 @@ class Progress(BaseCallback):
             rec("battle/damage", np.mean([1.0 - r["boss_hp"] for r in self.recent]))
             for key in ("seconds", *COUNTS):
                 rec(f"battle/{key}", np.mean([r[key] for r in self.recent]))
+            # 제단 연습에서 배운 것이 보통 전투로 옮겨 가는지 따로 본다
+            for name, near in (("practice", True), ("normal", False)):
+                if used := [r["purifies"] > 0 for r in self.recent if r["near_altar"] == near]:
+                    rec(f"altar/{name}", np.mean(used))
         if self.num_timesteps >= self.next_eval:
             self.next_eval += self.eval_every
             self.evaluate()
@@ -141,6 +146,14 @@ def parse_args() -> argparse.Namespace:
         help="후반 시작의 HP 위쪽 끝을 이 값에서 시작해, 클리어가 늘면 100%%까지 올린다",
     )
     p.add_argument("--skull-lost", type=float, help="영구히 잃은 해골 하나의 보상. 비우면 기본값")
+    p.add_argument(
+        "--altar-start",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="HP가 낮고 촛불이 거의 켜진 상태에서 시작하는 전투의 비율 (제단 연습)",
+    )
+    p.add_argument("--heal-bonus", type=float, help="제단으로 회복한 HP 100%%의 추가 보상")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda", help="환경이 적으면(32개 안팎) cpu가 나을 수 있다")
     p.add_argument("--torch-threads", type=int, default=6)
@@ -166,7 +179,9 @@ def main() -> None:
         damage_mult=args.damage_mult,
         gamma=args.gamma,
         skull_lost=args.skull_lost,
+        heal_bonus=args.heal_bonus,
         late_start=tuple(args.late_start),
+        altar_start=args.altar_start,
     )
     env = VecNormalize(battles, norm_obs=False, gamma=args.gamma)
     callbacks: list[BaseCallback] = [

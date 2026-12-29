@@ -29,6 +29,8 @@ CURVES = (
     "battle/seconds",
     "battle/purifies",
     "battle/skulls_lost",
+    "altar/practice",
+    "altar/normal",
     "curriculum/max_hp",
     "train/approx_kl",
     "train/entropy_loss",
