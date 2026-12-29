@@ -293,6 +293,20 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--job", default="basic", help="직업 id (basic, adele)")
     p.add_argument("--damage-mult", type=float, default=3.0, help="높을수록 쉽다")
     p.add_argument(
+        "--late-wear",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="후반 시작 가운데 해골, HP, 남은 시간도 싸워 온 것처럼 줄여 놓을 비율",
+    )
+    p.add_argument(
+        "--late-altar",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="--late-wear로 줄여 놓은 전투 가운데 빨간 해골과 촛불을 채워 곧 제단이 생기게 할 비율",
+    )
+    p.add_argument(
         "--late-start",
         type=float,
         nargs=2,
@@ -368,6 +382,8 @@ def main() -> None:
         heal_bonus=args.heal_bonus,
         survive=args.survive,
         late_start=tuple(args.late_start),
+        late_wear=args.late_wear,
+        late_altar=args.late_altar,
         altar_start=(args.altar_start, 0),
     )
     env = RewardScale(battles, args.gamma)
