@@ -13,6 +13,7 @@ import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
 from stable_baselines3.common.callbacks import BaseCallback
+from stable_baselines3.common.running_mean_std import RunningMeanStd
 from stable_baselines3.common.vec_env import VecNormalize
 
 from evaluate import COUNTS, evaluate, model_policy, score, show
@@ -26,6 +27,35 @@ def commit(repo: Path) -> str:
     """어떤 코드와 시뮬레이터로 학습했는지 남긴다."""
     cmd = ["git", "-C", str(repo), "describe", "--always", "--dirty"]
     return subprocess.run(cmd, check=False, capture_output=True, text=True).stdout.strip()
+
+
+class RewardScale(VecNormalize):
+    """보상을 할인 합계의 표준편차로 나눈다. 크기를 모델 옆에 저장해, 이어서 학습할 때 처음부터 다시 재지 않는다."""
+
+    # 기본값 10은 클리어 보상(약 80점)을 약 66점으로 자른다. 자르지 않도록 넉넉히 둔다
+    CLIP = 100.0
+
+    def __init__(self, env, gamma: float) -> None:
+        super().__init__(env, norm_obs=False, gamma=gamma, clip_reward=self.CLIP)
+
+    def save_scale(self, path: Path) -> None:
+        r = self.ret_rms
+        path.write_text(json.dumps({"mean": float(r.mean), "var": float(r.var), "count": r.count}))
+
+    def load_scale(self, path: Path) -> None:
+        for key, value in json.loads(path.read_text()).items():
+            setattr(self.ret_rms, key, np.float64(value))
+
+    def measure_scale(self, model, warm: int = 1000, steps: int = 1000) -> None:
+        """저장된 크기가 없는 모델이면 직접 플레이해서 잰다. 할인 합계가 다 쌓일 때까지는 버린다."""
+        obs = self.reset()
+        for i in range(warm + steps):
+            if i == warm:
+                self.ret_rms = RunningMeanStd(shape=())
+            action, _ = model.predict(
+                obs, action_masks=np.stack(self.env_method("action_masks")), deterministic=False
+            )
+            obs = self.step(action)[0]
 
 
 class Curriculum(BaseCallback):
@@ -174,6 +204,7 @@ class Progress(BaseCallback):
         return True
 
     def _on_rollout_end(self) -> None:
+        self.logger.record("train/reward_scale", float(np.sqrt(self.training_env.ret_rms.var)))
         if self.recent:
             rec = self.logger.record
             rec("battle/clear_rate", np.mean([r["outcome"] == "clear" for r in self.recent]))
@@ -202,6 +233,7 @@ class Progress(BaseCallback):
         with (self.run / "eval.jsonl").open("a") as f:
             f.write(json.dumps({"steps": self.num_timesteps, **result}, ensure_ascii=False) + "\n")
         self.model.save(self.run / "last.zip")
+        self.training_env.save_scale(self.run / "scale.json")
         if score(result) > self.best:
             self.best = score(result)
             self.model.save(self.run / "best.zip")
@@ -270,7 +302,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--eval-every", type=int, default=100_000)
     p.add_argument("--eval-episodes", type=int, default=64)
     p.add_argument("--resume", help="이어서 학습할 모델 zip")
-    return p.parse_args()
+    args = p.parse_args()
+    if args.seed and args.seed % 10 == 0:
+        p.error("시드 10, 20, ...은 평가와 시험에 쓰는 전투와 겹친다")
+    return args
 
 
 def main() -> None:
@@ -296,7 +331,7 @@ def main() -> None:
         late_start=tuple(args.late_start),
         altar_start=(args.altar_start, 0),
     )
-    env = VecNormalize(battles, norm_obs=False, gamma=args.gamma)
+    env = RewardScale(battles, args.gamma)
     callbacks: list[BaseCallback] = [
         Progress(
             run, args.eval_every, args.eval_episodes, job=args.job, damage_mult=args.damage_mult
@@ -310,13 +345,16 @@ def main() -> None:
         callbacks.append(Retry(battles.sim, args.retry_share))
     if args.altar_start:
         callbacks.append(AltarPractice(battles.sim, args.altar_start))
+    whole = 1.0  # 이번 학습을 시작할 때 SB3가 알려 주는 '남은 비율'
+
+    def falling_rate(left: float) -> float:
+        return args.lr_end + (args.lr - args.lr_end) * min(left / whole, 1.0)
+
     hyper = {
         "n_steps": args.n_steps,
         "batch_size": args.batch_size,
         "n_epochs": args.epochs,
-        "learning_rate": args.lr
-        if args.lr_end is None
-        else lambda left: args.lr_end + (args.lr - args.lr_end) * left,
+        "learning_rate": args.lr if args.lr_end is None else falling_rate,
         "ent_coef": args.ent_coef,
         "gamma": args.gamma,
         "gae_lambda": args.gae_lambda,
@@ -324,6 +362,14 @@ def main() -> None:
     common = {"tensorboard_log": str(run / "tb"), "device": args.device, "seed": args.seed}
     if args.resume:
         model = MaskablePPO.load(args.resume, env=env, **hyper, **common)
+        # SB3는 예전에 학습한 스텝까지 합쳐서 센다
+        whole = args.steps / (args.steps + model.num_timesteps)
+        scale = Path(args.resume).with_name("scale.json")
+        if scale.exists():
+            env.load_scale(scale)
+        else:
+            env.measure_scale(model)
+        print(f"보상 크기 {np.sqrt(env.ret_rms.var):.2f}")
     else:
         policy = policy_kwargs(args.net, args.zoom, args.value_net)
         model = MaskablePPO("MlpPolicy", env, policy_kwargs=policy, **hyper, **common)

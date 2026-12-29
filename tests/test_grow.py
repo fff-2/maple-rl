@@ -42,3 +42,13 @@ def test_teachers_are_averaged_and_keep_blocked_actions_out():
         each = [heads(m.policy, obs, mask)[0].softmax(-1) for m in models]
     assert torch.allclose(both, (each[0] + each[1]) / 2, atol=1e-5)
     assert float(both[~mask].max()) == 0.0
+
+
+def test_values_come_only_from_the_chosen_critics():
+    env = SimVecEnv(4)
+    models = [MaskablePPO("MlpPolicy", env, device="cpu", seed=s) for s in (1, 2)]
+    obs, mask = map(torch.as_tensor, env.sim.reset_batch(0))
+    with torch.no_grad():
+        value = teach(models, obs, mask, critics=models[1:])[1]
+        assert torch.equal(value, heads(models[1].policy, obs, mask)[1])
+        assert not torch.equal(value, teach(models, obs, mask)[1])
