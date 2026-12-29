@@ -1,6 +1,7 @@
 //! 무엇 때문에 지는지 잰다. 진단용이며 게임 규칙은 그대로다.
 //! causes <정책 파일> <전투 수> <배율> causes  피해 원인을 하나씩 없애고 같은 시드로 싸운다
 //! causes <정책 파일> <전투 수> <배율> mist    안개에서 나오는 규칙을 정책 위에 얹는다
+//! causes <정책 파일> <전투 수> <배율> threads 실에 맞기 전 1.5초를 나눠 본다
 //! causes <정책 파일> <전투 수> <배율> altar   제단이 막 생길 때부터 제단에 가는 규칙과 정책 그대로를 견준다
 use sim_core::{
     policy_mlp::MlpPolicy, ActionId, AltarStart, Config, EnvDef, GimmickDef, Outcome, SimEnv,
@@ -197,6 +198,96 @@ fn show(name: &str, rows: &[[f64; 6]], base: Option<&[[f64; 6]]>) {
     println!();
 }
 
+/// 실에 맞기 직전 1.5초(22스텝)의 장면
+#[derive(Clone, Copy, Default)]
+struct Before {
+    danger: bool,
+    /// 가장 가까운 안전한 자리까지의 칸 수(28px). 33이면 없음
+    safe: usize,
+    stunned: bool,
+    air: bool,
+    casting: bool,
+    can_dash: bool,
+}
+
+fn threads(cfg: Arc<Config>, bytes: &[u8], n: u64, danger: usize) {
+    const BACK: usize = 22;
+    let mut policy = MlpPolicy::from_bytes(bytes).unwrap();
+    let mut hits = vec![];
+    for seed in SEED..SEED + n {
+        let mut env = SimEnv::new(cfg.clone(), seed);
+        let mut past = [Before::default(); BACK];
+        while env.outcome == Outcome::Running {
+            let (obs, mask) = (env.obs(), env.action_mask());
+            let cell = |k: usize| obs[danger + k];
+            let p = &env.world.player;
+            past.rotate_left(1);
+            past[BACK - 1] = Before {
+                danger: cell(16) > 0.0,
+                safe: (0..=16)
+                    .find(|d| cell(16 + d) == 0.0 || cell(16 - d) == 0.0)
+                    .unwrap_or(33),
+                stunned: p.stun > 0,
+                air: p.y > 0.0,
+                casting: p.act.is_some(),
+                can_dash: mask[ActionId::Dash as usize],
+            };
+            env.step(policy.act(&obs, &mask));
+            if env.world.stats.reddened > 0 {
+                hits.push(past);
+            }
+        }
+    }
+    let share = |name: &str, f: &dyn Fn(&[Before; BACK]) -> bool| {
+        let c = hits.iter().filter(|h| f(h)).count();
+        println!("{name:<44} {:5.1}%", 100.0 * c as f64 / hits.len() as f64);
+    };
+    println!("{n}판에서 실에 {}번 맞음", hits.len());
+    let last = BACK - 1;
+    share("맞기 직전 묶이거나 굳어 있었다", &|h| {
+        h[last].stunned
+    });
+    share("1초 넘게 굳어 있었다", &|h| {
+        h[last - 15..].iter().all(|b| b.stunned)
+    });
+    share("굳지 않았고 공중이었다", &|h| {
+        !h[last].stunned && h[last].air
+    });
+    share("굳지 않았고 공격 중이었다", &|h| {
+        !h[last].stunned && h[last].casting
+    });
+    share(
+        "서 있던 자리에 0.5초 전부터 경고가 있었다",
+        &|h| h[last - 7].danger,
+    );
+    share("  그중 굳지 않았다", &|h| {
+        h[last - 7].danger && !h[last - 7..].iter().any(|b| b.stunned)
+    });
+    share(
+        "서 있던 자리에 맞기 직전에도 경고가 없었다",
+        &|h| !h[last].danger,
+    );
+    share(
+        "0.5초 전 안전한 자리가 2칸(56px) 안에 있었다",
+        &|h| h[last - 7].safe <= 2,
+    );
+    share(
+        "0.5초 전 안전한 자리가 5칸(140px) 밖이었다",
+        &|h| h[last - 7].safe > 5,
+    );
+    share("0.5초 전 대시를 쓸 수 있었다", &|h| {
+        h[last - 7].can_dash
+    });
+    let mean =
+        |i: usize| hits.iter().map(|h| h[i].safe.min(17) as f64).sum::<f64>() / hits.len() as f64;
+    println!(
+        "안전한 자리까지 평균 칸 수: 1초 전 {:.1}, 0.5초 전 {:.1}, 직전 {:.1}",
+        mean(last - 15),
+        mean(last - 7),
+        mean(last)
+    );
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let bytes = std::fs::read(&args[0]).expect("정책 파일");
@@ -217,6 +308,9 @@ fn main() {
         hp: find("hp_ratio"),
         red: find("red_skulls"),
     };
+    if args[3] == "threads" {
+        return threads(Arc::new(cfg), &bytes, n, find("thread_danger"));
+    }
     if args[3] == "altar" {
         let go = |altar| {
             run(
