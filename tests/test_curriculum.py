@@ -2,7 +2,7 @@ from collections import deque
 
 import maple_sim
 
-from train_ppo import Curriculum
+from train_ppo import AltarPractice, Curriculum
 
 
 class Log:
@@ -10,11 +10,11 @@ class Log:
         pass
 
 
-def run(clear: bool, start_hp: float, rounds: int, near_altar: bool = False) -> Curriculum:
+def run(clear: bool, start_hp: float, rounds: int, missing: int | None = None) -> Curriculum:
     c = Curriculum(maple_sim.VecSim(1), 0.8, 0.1, 0.3)
     c.model = type("M", (), {"logger": Log()})()
     outcome = "clear" if clear else "deca_out"
-    info = {"result": {"outcome": outcome, "start_hp": start_hp, "near_altar": near_altar}}
+    info = {"result": {"outcome": outcome, "start_hp": start_hp, "altar_missing": missing}}
     for _ in range(rounds):
         c.locals = {"infos": [info] * Curriculum.BATTLES + [{}]}
         c._on_step()
@@ -28,6 +28,23 @@ def test_start_hp_rises_only_with_clears():
 
 
 def test_easy_full_or_practice_battles_do_not_count():
-    for hp, near in ((0.12, False), (1.0, False), (0.3, True)):
-        c = run(True, hp, 3, near)
+    for hp, missing in ((0.12, None), (1.0, None), (0.3, 0)):
+        c = run(True, hp, 3, missing)
         assert c.max_hp == 0.3 and c.clears == deque()
+
+
+def practice(purifies: int, missing: int, rounds: int) -> AltarPractice:
+    c = AltarPractice(maple_sim.VecSim(1), 0.3)
+    c.model = type("M", (), {"logger": Log()})()
+    info = {"result": {"purifies": purifies, "altar_missing": missing}}
+    for _ in range(rounds):
+        c.locals = {"infos": [info] * AltarPractice.BATTLES + [{}]}
+        c._on_step()
+        c._on_rollout_end()
+    return c
+
+
+def test_altar_practice_moves_on_only_when_the_current_level_is_solved():
+    assert practice(1, 0, 1).level == 1
+    assert practice(0, 0, 3).level == 0
+    assert practice(1, 0, 5).level == 1  # 쉬운 단계만 잘해서는 더 올라가지 않는다

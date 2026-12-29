@@ -50,7 +50,7 @@ class Curriculum(BaseCallback):
             r["outcome"] == "clear"
             for i in self.locals["infos"]
             if (r := i.get("result"))
-            and not r["near_altar"]
+            and r["altar_missing"] is None
             and self.max_hp - self.STEP * 2 <= r["start_hp"] <= self.max_hp
         )
         return True
@@ -64,6 +64,38 @@ class Curriculum(BaseCallback):
             self.max_hp = min(self.max_hp + self.STEP, 1.0)
             self.clears.clear()
             self.apply()
+
+
+class AltarPractice(BaseCallback):
+    """제단 연습에서 모자란 촛불 수를 0개부터 3개까지, 해제에 성공할 때마다 하나씩 늘린다."""
+
+    LAST = 3
+    TARGET = 0.4  # 지금 단계에서 제단을 해제한 비율이 이 이상이면 올린다
+    BATTLES = 400
+
+    def __init__(self, sim, chance: float) -> None:
+        super().__init__()
+        self.sim, self.chance, self.level = sim, chance, 0
+        self.solved: deque[bool] = deque(maxlen=self.BATTLES)
+        self.sim.set_altar_start(self.chance, self.level)
+
+    def _on_step(self) -> bool:
+        self.solved.extend(
+            r["purifies"] > 0
+            for i in self.locals["infos"]
+            if (r := i.get("result")) and r["altar_missing"] == self.level
+        )
+        return True
+
+    def _on_rollout_end(self) -> None:
+        self.logger.record("altar/level", self.level)
+        if self.solved:
+            self.logger.record("altar/solved", np.mean(self.solved))
+        full = len(self.solved) == self.BATTLES
+        if full and np.mean(self.solved) >= self.TARGET and self.level < self.LAST:
+            self.level += 1
+            self.solved.clear()
+            self.sim.set_altar_start(self.chance, self.level)
 
 
 class Progress(BaseCallback):
@@ -90,9 +122,9 @@ class Progress(BaseCallback):
             for key in ("seconds", *COUNTS):
                 rec(f"battle/{key}", np.mean([r[key] for r in self.recent]))
             # 제단 연습에서 배운 것이 보통 전투로 옮겨 가는지 따로 본다
-            for name, near in (("practice", True), ("normal", False)):
-                if used := [r["purifies"] > 0 for r in self.recent if r["near_altar"] == near]:
-                    rec(f"altar/{name}", np.mean(used))
+            normal = [r["purifies"] > 0 for r in self.recent if r["altar_missing"] is None]
+            if normal:
+                rec("altar/normal", np.mean(normal))
         if self.num_timesteps >= self.next_eval:
             self.next_eval += self.eval_every
             self.evaluate()
@@ -151,7 +183,7 @@ def parse_args() -> argparse.Namespace:
         type=float,
         default=0.0,
         metavar="비율",
-        help="HP가 낮고 촛불이 거의 켜진 상태에서 시작하는 전투의 비율 (제단 연습)",
+        help="HP가 낮은 상태에서 시작하는 제단 연습 전투의 비율. 모자란 촛불 수를 점점 늘린다",
     )
     p.add_argument("--heal-bonus", type=float, help="제단으로 회복한 HP 100%%의 추가 보상")
     p.add_argument("--seed", type=int, default=0)
@@ -181,7 +213,7 @@ def main() -> None:
         skull_lost=args.skull_lost,
         heal_bonus=args.heal_bonus,
         late_start=tuple(args.late_start),
-        altar_start=args.altar_start,
+        altar_start=(args.altar_start, 0),
     )
     env = VecNormalize(battles, norm_obs=False, gamma=args.gamma)
     callbacks: list[BaseCallback] = [
@@ -191,6 +223,8 @@ def main() -> None:
     ]
     if args.curriculum:
         callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum))
+    if args.altar_start:
+        callbacks.append(AltarPractice(battles.sim, args.altar_start))
     hyper = {
         "n_steps": args.n_steps,
         "batch_size": args.batch_size,

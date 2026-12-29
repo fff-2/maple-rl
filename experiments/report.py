@@ -29,6 +29,8 @@ CURVES = (
     "battle/seconds",
     "battle/purifies",
     "battle/skulls_lost",
+    "altar/level",
+    "altar/solved",
     "altar/practice",
     "altar/normal",
     "curriculum/max_hp",

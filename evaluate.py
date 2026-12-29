@@ -29,8 +29,9 @@ def random_policy(seed: int = 0) -> Policy:
 
 
 def model_policy(model, deterministic: bool = True) -> Policy:
+    size = model.observation_space.shape[0]  # 새 관측은 맨 뒤에 붙으므로 예전 모델은 앞부분만 본다
     return lambda sim, obs, mask: model.predict(
-        obs, action_masks=mask, deterministic=deterministic
+        obs[:, :size], action_masks=mask, deterministic=deterministic
     )[0]
 
 

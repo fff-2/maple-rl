@@ -13,7 +13,7 @@ from sb3_contrib import MaskablePPO
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from evaluate import evaluate, show
+from evaluate import evaluate, model_policy, show
 
 LEFT, RIGHT, DASH, INTERACT = 1, 2, 6, 9
 AT = {name: start for name, start, _ in maple_sim.obs_layout()}
@@ -24,7 +24,7 @@ def with_rule(model, altar_hp: float, thread_hp: float):
         def get(name, k=0):
             return obs[:, AT[name] + k]
 
-        a = np.array(model.predict(obs, action_masks=mask, deterministic=True)[0])
+        a = np.array(model_policy(model)(sim, obs, mask))
         up, rel, hp = get("altar_active") > 0.5, get("altar_rel_x"), get("hp_ratio")
         go = up & (hp < altar_hp)
         ahead = np.sign(get("player_facing")) == np.sign(rel)
