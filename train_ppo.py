@@ -110,6 +110,10 @@ class Progress(BaseCallback):
         self.next_eval = eval_every
         self.best = (-1.0, -1.0)
 
+    def _on_training_start(self) -> None:
+        # 이어서 학습하면 스텝 수가 0부터 시작하지 않는다
+        self.next_eval = self.num_timesteps + self.eval_every
+
     def _on_step(self) -> bool:
         self.recent.extend(i["result"] for i in self.locals["infos"] if "result" in i)
         return True
@@ -178,6 +182,7 @@ def parse_args() -> argparse.Namespace:
         help="후반 시작의 HP 위쪽 끝을 이 값에서 시작해, 클리어가 늘면 100%%까지 올린다",
     )
     p.add_argument("--skull-lost", type=float, help="영구히 잃은 해골 하나의 보상. 비우면 기본값")
+    p.add_argument("--defeat", type=float, help="패배와 시간 초과의 보상. 비우면 기본값")
     p.add_argument(
         "--altar-start",
         type=float,
@@ -211,6 +216,7 @@ def main() -> None:
         damage_mult=args.damage_mult,
         gamma=args.gamma,
         skull_lost=args.skull_lost,
+        defeat=args.defeat,
         heal_bonus=args.heal_bonus,
         late_start=tuple(args.late_start),
         altar_start=(args.altar_start, 0),
