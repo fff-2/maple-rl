@@ -1,8 +1,9 @@
 from collections import deque
 
 import maple_sim
+import numpy as np
 
-from train_ppo import AltarPractice, Curriculum, EntropyDecay, Retry
+from train_ppo import AltarPractice, Curriculum, EntropyDecay, HealBonus, Retry
 
 
 class Log:
@@ -75,3 +76,9 @@ def test_exploration_bonus_shrinks_to_its_end_value():
     assert 0.001 < d.now(0.4) < 0.008
     assert abs(d.now(0.8) - 0.001) < 1e-9
     assert abs(d.now(1.0) - 0.001) < 1e-9
+
+
+def test_heal_bonus_fades_to_zero():
+    bonus = HealBonus(maple_sim.VecSim(1), 16.0)
+    now = [bonus.now(x) for x in (0.0, 0.4, 0.6, 0.8, 1.0)]
+    assert np.allclose(now, [16.0, 16.0, 8.0, 0.0, 0.0])

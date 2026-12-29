@@ -154,6 +154,31 @@ class EntropyDecay(BaseCallback):
         self.logger.record("train/ent_coef", self.model.ent_coef)
 
 
+class HealBonus(BaseCallback):
+    """제단 회복의 추가 보상을 학습 후반에 0으로 줄인다. 일부러 다치고 회복하기만 반복하는 버릇이 남지 않게 한다."""
+
+    HOLD, END = 0.4, 0.8  # 학습의 40%까지 유지하고 80%에서 0이 된다
+
+    def __init__(self, sim, bonus: float) -> None:
+        super().__init__()
+        self.sim, self.bonus = sim, bonus
+
+    def now(self, done: float) -> float:
+        return self.bonus * float(np.clip((self.END - done) / (self.END - self.HOLD), 0.0, 1.0))
+
+    def _on_training_start(self) -> None:
+        self.first = self.num_timesteps
+
+    def _on_step(self) -> bool:
+        return True
+
+    def _on_rollout_end(self) -> None:
+        total = self.locals["total_timesteps"] - self.first
+        bonus = self.now((self.num_timesteps - self.first) / total)
+        self.sim.set_heal_bonus(bonus)
+        self.logger.record("altar/bonus", bonus)
+
+
 class Retry(BaseCallback):
     """죽은 장면을 다시 하는 비율을 학습 후반에 0으로 줄인다. 마지막은 보통 전투로만 배운다."""
 
@@ -183,9 +208,11 @@ class Retry(BaseCallback):
 class Progress(BaseCallback):
     """끝난 전투의 결과를 기록하고, 정해진 간격마다 평가해 모델을 저장한다."""
 
-    def __init__(self, run: Path, eval_every: int, episodes: int, **sim_kwargs) -> None:
+    def __init__(
+        self, run: Path, eval_every: int, episodes: int, survive=False, **sim_kwargs
+    ) -> None:
         super().__init__()
-        self.run = run
+        self.run, self.survive = run, survive
         self.eval_every = eval_every
         self.eval_kwargs = {"episodes": episodes, **sim_kwargs}
         self.recent: deque[dict] = deque(maxlen=200)
@@ -234,8 +261,9 @@ class Progress(BaseCallback):
             f.write(json.dumps({"steps": self.num_timesteps, **result}, ensure_ascii=False) + "\n")
         self.model.save(self.run / "last.zip")
         self.training_env.save_scale(self.run / "scale.json")
-        if score(result) > self.best:
-            self.best = score(result)
+        now = (result["seconds"], result["damage"]) if self.survive else score(result)
+        if now > self.best:
+            self.best = now
             self.model.save(self.run / "best.zip")
 
 
@@ -295,7 +323,17 @@ def parse_args() -> argparse.Namespace:
         metavar="비율",
         help="HP가 낮은 상태에서 시작하는 제단 연습 전투의 비율. 모자란 촛불 수를 점점 늘린다",
     )
-    p.add_argument("--heal-bonus", type=float, help="제단으로 회복한 HP 100%%의 추가 보상")
+    p.add_argument(
+        "--survive",
+        type=float,
+        metavar="점수",
+        help="살아 있는 시간만 점수로 준다. 제한시간을 다 버티면 이 점수. 가장 오래 버틴 모델을 고른다",
+    )
+    p.add_argument(
+        "--heal-bonus",
+        type=float,
+        help="제단으로 회복한 HP 100%%의 추가 보상. 학습의 80%%에서 0이 되게 줄인다",
+    )
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda", help="환경이 적으면(32개 안팎) cpu가 나을 수 있다")
     p.add_argument("--torch-threads", type=int, default=6)
@@ -328,19 +366,27 @@ def main() -> None:
         hp_value=args.hp_value,
         retry_share=args.retry_share,
         heal_bonus=args.heal_bonus,
+        survive=args.survive,
         late_start=tuple(args.late_start),
         altar_start=(args.altar_start, 0),
     )
     env = RewardScale(battles, args.gamma)
     callbacks: list[BaseCallback] = [
         Progress(
-            run, args.eval_every, args.eval_episodes, job=args.job, damage_mult=args.damage_mult
+            run,
+            args.eval_every,
+            args.eval_episodes,
+            survive=bool(args.survive),
+            job=args.job,
+            damage_mult=args.damage_mult,
         )
     ]
     if args.curriculum:
         callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum))
     if args.ent_end is not None:
         callbacks.append(EntropyDecay(args.ent_coef, args.ent_end))
+    if args.heal_bonus:
+        callbacks.append(HealBonus(battles.sim, args.heal_bonus))
     if args.retry_share:
         callbacks.append(Retry(battles.sim, args.retry_share))
     if args.altar_start:
