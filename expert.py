@@ -3,9 +3,10 @@
 1. 배우는 정책으로 여러 전투를 진행하며 장면을 모은다(DAgger). 처음 몇 묶음은 답대로 싸운다.
 2. 장면마다 할 수 있는 행동을 하나씩 해 보고, 그 뒤 몇 초를 길잡이 정책대로 싸워 점수를 잰다(`VecSim.look_ahead`).
    난수를 새로 뽑아 재므로 앞으로 나올 패턴을 정책이 미리 알게 되지는 않는다.
-3. 모은 장면 전체에서 점수가 높은 행동을 고르도록 배운다. 길잡이는 바뀌지 않으므로 점수의 뜻이 흔들리지 않는다.
+3. 모은 장면 전체에서 점수가 높은 행동을 고르도록 배운다.
 
-정책이 길잡이보다 잘하게 되면, 그 모델을 `--guide`로 주어 다시 시작한다.
+길잡이는 `--guide`로 고정하거나, `--live-guide`로 배우는 정책 자신을 쓴다. 자신을 쓰면 점수가 지금 실력을 그대로
+반영하지만 예전 장면의 점수는 낡으므로 `--room`을 줄여 최근 것만 배운다.
 """
 
 from __future__ import annotations
@@ -32,16 +33,16 @@ HP = next(at for name, at, _ in maple_sim.obs_layout() if name == "hp_ratio")
 
 
 def answers(scores: np.ndarray, usual: np.ndarray, margin: float) -> tuple[np.ndarray, np.ndarray]:
-    """장면마다 (답, 행동마다 길잡이의 행동 `usual`보다 나은 점수).
+    """장면마다 (답, 행동마다 길잡이의 행동 `usual`보다 나은 점수에서 `margin`을 뺀 것).
 
     답은 `margin` 넘게 나은 행동이 있을 때만 길잡이와 다르다. 쓸 수 없는 행동의 점수는 -inf이고, 차이는 0으로 둔다.
-    몇 점짜리 차이(죽음, 해골)가 배우는 양을 독차지하지 않도록 차이를 자른다.
     """
     row = np.arange(len(scores))
-    gain = np.where(np.isfinite(scores), scores - scores[row, usual][:, None], -np.inf)
+    gain = np.where(np.isfinite(scores), scores - scores[row, usual][:, None] - margin, -np.inf)
+    gain[row, usual] = 0.0
     best = gain.argmax(1)
-    answer = np.where(gain[row, best] > margin, best, usual)
-    return answer, np.where(np.isfinite(gain), gain, 0.0).clip(-3.0, 3.0)
+    answer = np.where(gain[row, best] > 0.0, best, usual)
+    return answer, np.where(np.isfinite(gain), gain, 0.0)
 
 
 class Notebook:
@@ -154,6 +155,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--name", required=True)
     p.add_argument("--guide", required=True, help="미리 해 볼 때 따를 모델 zip")
+    p.add_argument("--live-guide", action="store_true", help="배우는 정책 자신을 길잡이로 쓴다")
     p.add_argument("--notes", nargs="+", default=[], help="같은 길잡이로 모아 둔 장면(notes.pt)")
     p.add_argument("--start", help="이어서 가르칠 모델 zip. 비우면 아무것도 모르는 정책")
     p.add_argument("--net", type=int, nargs="+", default=[512, 512, 512])
@@ -168,7 +170,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--depth", type=int, default=45, help="내다보는 스텝 수. 15가 1초")
     p.add_argument("--samples", type=int, default=1, help="행동마다 해 보는 미래의 수")
-    p.add_argument("--margin", type=float, default=0.1, help="이만큼은 나아야 길잡이와 다르게 한다")
+    p.add_argument("--margin", type=float, default=0.0, help="이만큼은 나아야 길잡이와 다르게 한다")
     p.add_argument("--lead-rounds", type=int, default=5, help="답과 길잡이대로만 싸우는 묶음 수")
     p.add_argument("--follow", type=float, default=0.3, help="그 뒤로 답대로 싸우는 비율")
     p.add_argument("--room", type=int, default=3_000_000, help="기억해 둘 장면 수")
@@ -249,7 +251,7 @@ def main() -> None:
         ended, obs, mask, fresh, gain = collect(
             env.sim,
             guide if early else policy,
-            guide,
+            policy if args.live_guide else guide,
             notes,
             obs,
             mask,

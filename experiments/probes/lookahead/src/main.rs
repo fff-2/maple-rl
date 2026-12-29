@@ -1,6 +1,7 @@
 //! 판단할 때마다 시뮬레이터로 몇 초 앞을 미리 해 보고 고르면 얼마나 잘하는지 잰다. 이 보스전에서 가능한 성적의 어림값이다.
-//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [-|peek|seen] [문턱] [켜는 때]
-//! 켜는 때: `hp0.5`는 HP가 절반 이하일 때만, `rand0.3`은 30% 확률로 1초씩 미리 해 본다. 없으면 늘 한다.
+//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [-|peek|seen] [문턱] [켜는 때] [이어 하기]
+//! 켜는 때: `hp0.5`는 HP가 절반 이하일 때만, `rand0.3`은 30% 확률로 1초씩 미리 해 본다. `hp1`이면 늘 한다.
+//! 이어 하기: `1`이면 행동을 한 번만 해 본다. 없으면 한 번과 6번 가운데 좋은 쪽을 고른다.
 //! 표본마다 난수와 숨은 시각을 새로 뽑아 앞으로 나올 패턴을 모르게 한다. `seen`이면 진짜 미래를 본다(속임수, 상한).
 //! `peek`는 난수만 새로 뽑아, 다음 공격과 실이 나오는 시각은 엿본다.
 use sim_core::{policy_mlp::MlpPolicy, world::SimRng, ActionId, Config, EnvDef, Outcome, SimEnv};
@@ -20,6 +21,7 @@ struct Plan {
     /// 평균이 이만큼은 나아야 원래 행동을 바꾼다
     margin: f64,
     gate: Gate,
+    repeats: &'static [u32],
 }
 
 #[derive(Clone, Copy)]
@@ -95,7 +97,7 @@ fn choose(env: &SimEnv, policy: &mut MlpPolicy, plan: &Plan) -> ActionId {
     let bar = plan.margin * plan.samples as f64;
     let mut best = (score(usual, 1) + bar, usual);
     for a in ActionId::ALL.into_iter().filter(|a| mask[*a as usize]) {
-        for repeat in REPEATS {
+        for &repeat in plan.repeats {
             if a == usual && repeat == 1 {
                 continue;
             }
@@ -120,6 +122,11 @@ fn main() {
         peek: args.get(5).is_some_and(|s| s == "peek"),
         margin: args.get(6).map_or(0.0, |s| s.parse().unwrap()),
         gate: Gate::parse(args.get(7)),
+        repeats: if args.get(8).is_some() {
+            &REPEATS[..1]
+        } else {
+            &REPEATS
+        },
     };
     let mut def = EnvDef {
         damage_mult: num(2),
@@ -189,6 +196,6 @@ fn main() {
         mean(3),
         mean(4),
         100.0 * mean(5),
-        args.get(7).map_or("늘", |s| s.as_str()),
+        args[7.min(args.len())..].join(" "),
     );
 }

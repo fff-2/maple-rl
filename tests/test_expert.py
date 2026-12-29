@@ -15,7 +15,7 @@ def test_the_guide_is_followed_unless_something_is_clearly_better():
     scores = np.array([[1.0, 0.0, no], [0.5, 0.45, no], [0.0, 3.0, no]], np.float32)
     answer, gain = expert.answers(scores, np.array([1, 1, 0]), margin=0.1)
     assert answer.tolist() == [0, 1, 1]
-    assert np.allclose(gain, [[1, 0, 0], [0.05, 0, 0], [0, 3, 0]])
+    assert np.allclose(gain, [[0.9, 0, 0], [-0.05, 0, 0], [0, 2.9, 0]])
 
 
 def test_part_of_the_scenes_come_from_the_battles_in_danger():
