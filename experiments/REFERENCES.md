@@ -109,6 +109,13 @@
 | [For How Long Should We Be Punching? Learning Action Duration in Fighting Games](https://arxiv.org/abs/2605.20911) | Hoang Hai Nguyen 외, 2026 | 격투 게임의 행동 길이. 고정 간격보다 낫지 않음 | 본문 일부 | 3.9 |
 | [Creating Pro-Level AI for a Real-Time Fighting Game Using Deep Reinforcement Learning](https://arxiv.org/abs/1904.03821) | Inseok Oh 외, 2019 | 실시간 격투 게임에서 프로 수준의 AI | 요약·검색 | - |
 | [PufferLib: Making Reinforcement Learning Libraries and Environments Play Nice](https://arxiv.org/abs/2406.12905) | Joseph Suarez, 2024 | PufferLib. 빠른 학습 환경 | 요약·검색 | - |
+| [Proximal Curriculum with Task Correlations for Deep Reinforcement Learning](https://arxiv.org/abs/2405.02481) | Tzannetos 외, 2024 | 목표 난이도를 향해 중간 난이도를 고르면 목표만 배우기나 고르게 섞기보다 나았다 | 본문(요약 도구) | 3.34 |
+| [On the Benefit of Optimal Transport for Curriculum Reinforcement Learning](https://arxiv.org/abs/2309.14091) | Klink 외, 2023 | 난이도를 점진적으로 옮기면 여러 시드에서 꾸준히 성공 | 본문 일부(요약 도구) | 3.34 |
+| [Learning Montezuma's Revenge from a Single Demonstration](https://arxiv.org/abs/1812.03381) | Salimans 외, 2018 | 시연의 끝에서 시작해 성공률이 오르면 시작점을 앞으로 옮긴다 | 초록 | 3.34 |
+| [RUDDER: Return Decomposition for Delayed Rewards](https://arxiv.org/abs/1806.07857) | Arjona-Medina 외, 2018 | 늦은 보상을 원인 행동으로 나눠 준다 | 초록·검색 | 3.34 |
+| [What Can Grokking Teach Us About Learning Under Nonstationarity?](https://arxiv.org/abs/2507.20057) | Lyle 외, 2025 | 학습률을 올렸다 내리면 대체로 최종 점수가 높다(DQN 계열) | 본문 일부 | 3.34 |
+| [A Study of Plasticity Loss in On-Policy Deep Reinforcement Learning](https://arxiv.org/abs/2405.19153) | Juliani 외, 2024 | PPO도 분포가 바뀌면 배우는 힘이 줄어든다 | 본문(요약 도구) | 3.34 |
+| [Fast TRAC](https://arxiv.org/abs/2405.16642) | 첫 저자 미확인, 2024 | Adam을 쓴 PPO가 분포 변화 뒤 회복하지 못한 사례 | 검색 | 3.34 |
 
 ## arXiv 밖의 자료
 
