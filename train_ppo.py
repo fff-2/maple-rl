@@ -27,6 +27,44 @@ def sim_commit() -> str:
     return subprocess.run(cmd, check=False, capture_output=True, text=True).stdout.strip()
 
 
+class Curriculum(BaseCallback):
+    """보스 HP가 적은 시점에서 시작해, 클리어가 늘면 시작 HP의 위쪽 끝을 100%까지 올린다."""
+
+    STEP = 0.05
+    TARGET = 0.5  # 후반 시작 전투의 클리어율이 이 이상이면 올린다
+    BATTLES = 400  # 한 번 올린 뒤 이만큼 새로 보고 판단한다
+
+    def __init__(self, sim, chance: float, min_hp: float, max_hp: float) -> None:
+        super().__init__()
+        self.sim = sim
+        self.chance, self.min_hp, self.max_hp = chance, min_hp, max_hp
+        self.clears: deque[bool] = deque(maxlen=self.BATTLES)
+        self.apply()
+
+    def apply(self) -> None:
+        self.sim.set_late_start(self.chance, self.min_hp, self.max_hp)
+
+    def _on_step(self) -> bool:
+        # 올리기 전에 시작한 쉬운 전투는 세지 않는다
+        self.clears.extend(
+            r["outcome"] == "clear"
+            for i in self.locals["infos"]
+            if (r := i.get("result"))
+            and self.max_hp - self.STEP * 2 <= r["start_hp"] <= self.max_hp
+        )
+        return True
+
+    def _on_rollout_end(self) -> None:
+        self.logger.record("curriculum/max_hp", self.max_hp)
+        if self.clears:
+            self.logger.record("curriculum/clear_rate", np.mean(self.clears))
+        full = len(self.clears) == self.BATTLES
+        if full and np.mean(self.clears) >= self.TARGET and self.max_hp < 1.0:
+            self.max_hp = min(self.max_hp + self.STEP, 1.0)
+            self.clears.clear()
+            self.apply()
+
+
 class Progress(BaseCallback):
     """끝난 전투의 결과를 기록하고, 정해진 간격마다 평가해 모델을 저장한다."""
 
@@ -96,6 +134,13 @@ def parse_args() -> argparse.Namespace:
         metavar=("비율", "최저HP"),
         help="보스 HP가 줄어든 시점부터 시작하는 전투의 비율과 그때의 가장 낮은 HP",
     )
+    p.add_argument(
+        "--curriculum",
+        type=float,
+        metavar="최고HP",
+        help="후반 시작의 HP 위쪽 끝을 이 값에서 시작해, 클리어가 늘면 100%%까지 올린다",
+    )
+    p.add_argument("--skull-lost", type=float, help="영구히 잃은 해골 하나의 보상. 비우면 기본값")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda", help="환경이 적으면(32개 안팎) cpu가 나을 수 있다")
     p.add_argument("--torch-threads", type=int, default=6)
@@ -114,18 +159,23 @@ def main() -> None:
     (run / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2))
 
     # 관측은 이미 정규화되어 있다. 보상만 크기를 맞춰 가치망 학습을 안정시킨다.
-    env = VecNormalize(
-        SimVecEnv(
-            args.n_envs,
-            seed=args.seed * 10_000_000,
-            job=args.job,
-            damage_mult=args.damage_mult,
-            gamma=args.gamma,
-            late_start=tuple(args.late_start),
-        ),
-        norm_obs=False,
+    battles = SimVecEnv(
+        args.n_envs,
+        seed=args.seed * 100_000_000,
+        job=args.job,
+        damage_mult=args.damage_mult,
         gamma=args.gamma,
+        skull_lost=args.skull_lost,
+        late_start=tuple(args.late_start),
     )
+    env = VecNormalize(battles, norm_obs=False, gamma=args.gamma)
+    callbacks: list[BaseCallback] = [
+        Progress(
+            run, args.eval_every, args.eval_episodes, job=args.job, damage_mult=args.damage_mult
+        )
+    ]
+    if args.curriculum:
+        callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum))
     hyper = {
         "n_steps": args.n_steps,
         "batch_size": args.batch_size,
@@ -145,9 +195,7 @@ def main() -> None:
     start = time.perf_counter()
     model.learn(
         args.steps,
-        callback=Progress(
-            run, args.eval_every, args.eval_episodes, job=args.job, damage_mult=args.damage_mult
-        ),
+        callback=callbacks,
         reset_num_timesteps=not args.resume,
     )
     took = time.perf_counter() - start
