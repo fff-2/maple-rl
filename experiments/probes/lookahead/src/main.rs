@@ -1,0 +1,144 @@
+//! 판단할 때마다 시뮬레이터로 몇 초 앞을 미리 해 보고 고르면 얼마나 잘하는지 잰다. 이 보스전에서 가능한 성적의 어림값이다.
+//! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [seen]
+//! 표본마다 난수를 새로 뽑아 앞으로 나올 패턴을 모르게 한다. `seen`이면 진짜 미래를 본다(속임수, 상한).
+use sim_core::{policy_mlp::MlpPolicy, world::SimRng, ActionId, Config, EnvDef, Outcome, SimEnv};
+use std::{sync::Arc, thread};
+
+const SEED: u64 = 3_000_000_000;
+const THREADS: u64 = 4;
+/// 같은 행동을 이만큼 이어 하는 후보도 본다. 걷기는 한 번만으로는 차이가 나지 않는다
+const REPEATS: [u32; 2] = [1, 6];
+
+struct Plan {
+    depth: u32,
+    samples: u64,
+    seen: bool,
+}
+
+fn value(env: &SimEnv, policy: &mut MlpPolicy, first: ActionId, repeat: u32, depth: u32) -> f64 {
+    let mut e = env.clone();
+    let mut total = 0.0;
+    for t in 0..depth {
+        if e.outcome != Outcome::Running {
+            break;
+        }
+        let mask = e.action_mask();
+        let a = if t < repeat && mask[first as usize] {
+            first
+        } else {
+            policy.act(&e.obs(), &mask)
+        };
+        total += e.step(a).reward as f64;
+    }
+    total
+}
+
+fn choose(env: &SimEnv, policy: &mut MlpPolicy, plan: &Plan) -> ActionId {
+    let mask = env.action_mask();
+    let usual = policy.act(&env.obs(), &mask);
+    if mask.iter().filter(|ok| **ok).count() < 2 {
+        return usual;
+    }
+    let futures: Vec<SimEnv> = (0..plan.samples)
+        .map(|k| {
+            let mut e = env.clone();
+            if !plan.seen {
+                e.world.rng = SimRng::new(k * 1_000_003 + u64::from(env.world.frame));
+            }
+            e
+        })
+        .collect();
+    let mut score = |a, repeat| -> f64 {
+        futures
+            .iter()
+            .map(|e| value(e, policy, a, repeat, plan.depth))
+            .sum()
+    };
+    let mut best = (score(usual, 1), usual);
+    for a in ActionId::ALL.into_iter().filter(|a| mask[*a as usize]) {
+        for repeat in REPEATS {
+            if a == usual && repeat == 1 {
+                continue;
+            }
+            let v = score(a, repeat);
+            if v > best.0 + 1e-6 {
+                best = (v, a);
+            }
+        }
+    }
+    best.1
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let bytes = std::fs::read(&args[0]).unwrap();
+    let num = |i: usize| args[i].parse::<f64>().unwrap();
+    let n = num(1) as u64;
+    let plan = Plan {
+        depth: num(3) as u32,
+        samples: num(4) as u64,
+        seen: args.get(5).is_some_and(|s| s == "seen"),
+    };
+    let mut def = EnvDef {
+        damage_mult: num(2),
+        ..EnvDef::default()
+    };
+    def.reward.skull_lost = -16.0;
+    let cfg = Arc::new(Config::builtin("basic", None, def).unwrap());
+    let rows: Vec<_> = thread::scope(|s| {
+        let work: Vec<_> = (0..THREADS)
+            .map(|t| {
+                let (cfg, bytes, plan) = (&cfg, &bytes, &plan);
+                s.spawn(move || {
+                    let mut policy = MlpPolicy::from_bytes(bytes).unwrap();
+                    let mut rows = Vec::new();
+                    for i in (t..n).step_by(THREADS as usize) {
+                        let mut env = SimEnv::new(cfg.clone(), SEED + i);
+                        let (mut deaths, mut down, mut heals) = (0, false, 0);
+                        while env.outcome == Outcome::Running {
+                            let a = if plan.depth == 0 {
+                                policy.act(&env.obs(), &env.action_mask())
+                            } else {
+                                choose(&env, &mut policy, plan)
+                            };
+                            env.step(a);
+                            let now = env.world.player.respawn > 0;
+                            deaths += u32::from(now && !down);
+                            heals += u32::from(env.world.stats.healed > 0.0);
+                            down = now;
+                        }
+                        let w = &env.world;
+                        eprintln!(
+                            "{i}: {:?} {:.0}초 보스 HP {:.0}%",
+                            env.outcome,
+                            f64::from(w.frame) / 60.0,
+                            100.0 * w.boss.hp.max(0.0) / cfg.boss.hp
+                        );
+                        rows.push([
+                            f64::from(env.outcome == Outcome::Clear),
+                            1.0 - w.boss.hp.max(0.0) / cfg.boss.hp,
+                            f64::from(w.frame) / 60.0,
+                            f64::from(deaths),
+                            f64::from(heals),
+                        ]);
+                    }
+                    rows
+                })
+            })
+            .collect();
+        work.into_iter().flat_map(|w| w.join().unwrap()).collect()
+    });
+    let mean = |k: usize| rows.iter().map(|r| r[k]).sum::<f64>() / rows.len() as f64;
+    println!(
+        "배율 {} | {}스텝 앞 × {} {} | {n}판 클리어 {:.0}% 깎은 HP {:.0}% 버틴 {:.0}초 사망 {:.1} 제단 {:.1}",
+        args[2],
+        plan.depth,
+        plan.samples,
+        if plan.seen { "(미래를 봄)" } else { "" },
+        100.0 * mean(0),
+        100.0 * mean(1),
+        mean(2),
+        mean(3),
+        mean(4),
+    );
+}
