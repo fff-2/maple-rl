@@ -18,3 +18,14 @@ class NearZoom(BaseFeaturesExtractor):
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
         return torch.cat([obs, torch.tanh(self.zoom * obs)], dim=1)
+
+
+def policy_kwargs(net: list[int], zoom: float | None = None) -> dict:
+    """정책망과 가치망의 은닉층 크기, 관측 확대를 Stable-Baselines3 형식으로 만든다."""
+    kwargs: dict = {"net_arch": list(net)}
+    if zoom:
+        kwargs |= {
+            "features_extractor_class": NearZoom,
+            "features_extractor_kwargs": {"zoom": zoom},
+        }
+    return kwargs

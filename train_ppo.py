@@ -17,7 +17,7 @@ from stable_baselines3.common.vec_env import VecNormalize
 
 from evaluate import COUNTS, evaluate, model_policy, score, show
 from gym_wrapper import SimVecEnv
-from networks import NearZoom
+from networks import policy_kwargs
 
 ROOT = Path(__file__).parent
 
@@ -297,12 +297,7 @@ def main() -> None:
     if args.resume:
         model = MaskablePPO.load(args.resume, env=env, **hyper, **common)
     else:
-        policy: dict = {"net_arch": args.net}
-        if args.zoom:
-            policy |= {
-                "features_extractor_class": NearZoom,
-                "features_extractor_kwargs": {"zoom": args.zoom},
-            }
+        policy = policy_kwargs(args.net, args.zoom)
         model = MaskablePPO("MlpPolicy", env, policy_kwargs=policy, **hyper, **common)
     start = time.perf_counter()
     model.learn(
