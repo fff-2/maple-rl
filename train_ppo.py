@@ -19,7 +19,7 @@ from stable_baselines3.common.vec_env import VecNormalize
 
 from evaluate import COUNTS, evaluate, model_policy, score, show
 from gym_wrapper import SimVecEnv
-from memory import MemoryPolicy, MemoryPPO, object_slots
+from memory import MemoryPolicy, MemoryPPO, object_slots, play
 from networks import policy_kwargs
 
 ROOT = Path(__file__).parent
@@ -51,13 +51,17 @@ class RewardScale(VecNormalize):
     def measure_scale(self, model, warm: int = 1000, steps: int = 1000) -> None:
         """저장된 크기가 없는 모델이면 직접 플레이해서 잰다. 할인 합계가 다 쌓일 때까지는 버린다."""
         obs = self.reset()
+        done = np.ones(self.num_envs, bool)
+        remember = play(model, deterministic=False) if isinstance(model, MemoryPPO) else None
         for i in range(warm + steps):
             if i == warm:
                 self.ret_rms = RunningMeanStd(shape=())
-            action, _ = model.predict(
-                obs, action_masks=np.stack(self.env_method("action_masks")), deterministic=False
-            )
-            obs = self.step(action)[0]
+            mask = np.stack(self.env_method("action_masks"))
+            if remember:
+                action = remember(None, obs, mask, done)
+            else:
+                action, _ = model.predict(obs, action_masks=mask, deterministic=False)
+            obs, _, done, _ = self.step(action)
 
 
 class Curriculum(BaseCallback):
@@ -369,6 +373,8 @@ def parse_args() -> argparse.Namespace:
     args = p.parse_args()
     if args.objects and not args.memory:
         p.error("--objects에는 --memory가 필요하다")
+    if args.zoom and args.memory:
+        p.error("--zoom은 --memory와 함께 쓸 수 없다")
     if args.seed and args.seed % 10 == 0:
         p.error("시드 10, 20, ...은 평가와 시험에 쓰는 전투와 겹친다")
     return args

@@ -127,6 +127,8 @@ class MemoryPPO(MaskablePPO):
         super()._setup_model()
         if self.batch_size % self.n_steps:
             raise ValueError("batch_size는 n_steps의 배수여야 한다")
+        if self.target_kl is not None or self.clip_range_vf is not None:
+            raise ValueError("target_kl과 clip_range_vf는 지원하지 않는다")
         self.state = None
 
     def collect_rollouts(
@@ -252,11 +254,11 @@ def advantages(rewards, values, starts, after, ended, gamma: float, lam: float) 
 
 
 def play(model: MemoryPPO, deterministic: bool = True):
-    """평가용. 전투마다 기억을 이어 간다. 끝난 전투의 다음 판은 세지 않으므로 기억을 비우지 않는다."""
+    """전투마다 기억을 이어 간다. `starts`를 주지 않으면 기억을 비우지 않는다(평가는 한 판씩만 센다)."""
     policy, state = model.policy, None
     size = model.observation_space.shape[0]
 
-    def act(sim, obs, mask):
+    def act(sim, obs, mask, starts=None):
         nonlocal state
         if state is None:
             policy.set_training_mode(False)
@@ -264,8 +266,9 @@ def play(model: MemoryPPO, deterministic: bool = True):
         o = torch.as_tensor(np.ascontiguousarray(obs[:, :size]), device=policy.device)[None]
         m = torch.as_tensor(np.ascontiguousarray(mask), device=policy.device)
         with torch.no_grad():
-            starts = torch.zeros(1, len(obs), dtype=torch.bool, device=policy.device)
-            logits, _, state = policy.unroll(o, state, starts)
+            fresh = np.zeros(len(obs), bool) if starts is None else starts
+            fresh = torch.as_tensor(fresh, device=policy.device)[None]
+            logits, _, state = policy.unroll(o, state, fresh)
             lp = log_probs(logits[0], m)
             a = lp.argmax(1) if deterministic else torch.multinomial(lp.exp(), 1)[:, 0]
         return a.cpu().numpy()

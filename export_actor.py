@@ -20,6 +20,8 @@ MAGIC = b"MLP1"
 
 def layers(policy) -> list[torch.nn.Linear]:
     """은닉층과 출력층. Rust 쪽은 Tanh만 계산하므로 다른 구조면 멈춘다."""
+    if hasattr(policy, "gru"):
+        raise ValueError("기억(--memory)이 있는 모델은 아직 뽑을 수 없다")
     if type(policy.features_extractor).__name__ != "FlattenExtractor":
         raise ValueError("관측을 바꾸는 층(--zoom)이 있는 모델은 뽑을 수 없다")
     net = list(policy.mlp_extractor.policy_net)

@@ -6,6 +6,7 @@ from gymnasium import spaces
 from stable_baselines3.common.vec_env import VecEnv
 
 from evaluate import evaluate, model_policy
+from export_actor import pack
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO, ObjectView, advantages, load_model, object_slots
 from train_ppo import RewardScale
@@ -153,3 +154,19 @@ def test_object_order_does_not_matter():
     moved[:, cells[2, 1]] = -0.7
     assert torch.allclose(view(obs), view(ghost), atol=1e-6)
     assert not torch.allclose(view(obs), view(moved), atol=1e-3)
+
+
+def test_reward_scale_is_measured_by_playing():
+    """크기가 저장되지 않은 모델을 이어서 학습할 때 쓴다."""
+    env = RewardScale(SimVecEnv(16, seed=1, damage_mult=3.0), 0.999)
+    model = small(env)
+    env.measure_scale(model, warm=5, steps=20)
+    assert env.ret_rms.count > 100
+
+
+def test_unsupported_settings_are_refused():
+    env = Recall()
+    with pytest.raises(ValueError):
+        small(env, target_kl=0.01)
+    with pytest.raises(ValueError):
+        pack([small(env).policy], "basic", 3.0)
