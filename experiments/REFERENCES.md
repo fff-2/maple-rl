@@ -1,0 +1,113 @@
+# 참고 문헌
+
+논문으로 옮길 때 쓰려고 모은 목록이다. 새 자료를 참고할 때마다 여기에 더하고, 본문에는 쓴 절에서 짧게 가리킨다. 제목, 첫 저자, 연도(처음 올라온 해)는 arXiv에서 가져왔다.
+
+**읽은 정도**
+- **본문 일부:** 관련 부분이나 표를 원문에서 확인했다.
+- **요약·검색:** 초록이나 검색 요약만 봤다. 수치를 인용하기 전에 원문을 확인한다.
+- **출처:** 쓰는 방법의 원래 논문. 원문을 이번 작업에서 따로 읽지는 않았다.
+
+'쓴 곳'은 [보고서](README.md)의 절 번호다. `-`는 조사 때 찾았지만 본문에 쓰지 않은 것이다.
+
+## 지금 쓰는 방법의 원래 논문
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) | John Schulman 외, 2017 | PPO. 학습 알고리즘 | 출처 | 전체 |
+| [A Closer Look at Invalid Action Masking in Policy Gradient Algorithms](https://arxiv.org/abs/2006.14171) | Shengyi Huang 외, 2020 | 할 수 없는 행동 막기(MaskablePPO) | 출처 | 전체 |
+| [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438) | John Schulman 외, 2015 | GAE. 이득 계산 | 출처 | 전체 |
+| [Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation](https://arxiv.org/abs/1406.1078) | Kyunghyun Cho 외, 2014 | GRU. `memory.py` | 출처 | 3.25 |
+| [A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning](https://arxiv.org/abs/1011.0686) | Stephane Ross 외, 2010 | DAgger. 배우는 정책이 만난 장면에서 답을 배운다. `grow.py`, `expert.py` | 출처 | 3.12, 3.28 |
+| [Thinking Fast and Slow with Deep Learning and Tree Search](https://arxiv.org/abs/1705.08439) | Thomas Anthony 외, 2017 | Expert iteration. 미리 해 본 답을 가르치고 되풀이한다. `expert.py` | 출처 | 3.28 |
+| [Maximum a Posteriori Policy Optimisation](https://arxiv.org/abs/1806.06920) | Abbas Abdolmaleki 외, 2018 | MPO. 실패한 두 번째 방식(`x_a_drift`)의 식과 비슷한 방법 | 출처 | 3.28 |
+
+## 가르치기와 이어 학습
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [Kickstarting Deep Reinforcement Learning](https://arxiv.org/abs/1803.03835) | Simon Schmitt 외, 2018 | Kickstarting. RL 손실에 선생님을 따라 하는 항을 섞고 줄인다. 약 10배 적은 스텝, 최종 42% 높음 | 요약·검색 | 3.29 |
+| [PIRLNav: Pretraining with Imitation and RL Finetuning for ObjectNav](https://arxiv.org/abs/2301.07302) | Ram Ramrakhya 외, 2023 | PIRLNav. 모방 뒤 PPO에 KL 항을 넣고 줄인다 | 요약·검색 | 3.29 |
+| [Fine-tuning Reinforcement Learning Models is Secretly a Forgetting Mitigation Problem](https://arxiv.org/abs/2402.02868) | Maciej Wołczyk 외, 2024 | 이어 학습할 때 잊는 문제. NetHack에서 5천 점대 → 1만 점대 | 요약·검색 | 3.29 |
+| [Proximal Policy Distillation](https://arxiv.org/abs/2407.15134) | Giacomo Spigler, 2024 | Proximal Policy Distillation. 큰 학생은 선생님의 1.04~1.10배 | 본문 일부 | 3.11 |
+| [Reincarnating Reinforcement Learning: Reusing Prior Computation to Accelerate Progress](https://arxiv.org/abs/2206.01626) | Rishabh Agarwal 외, 2022 | 예전 모델을 다시 쓰는 강화학습(Reincarnating RL) | 요약·검색 | - |
+| [Net2Net: Accelerating Learning via Knowledge Transfer](https://arxiv.org/abs/1511.05641) | Tianqi Chen 외, 2015 | Net2Net. 실력을 유지하며 신경망 키우기 | 요약·검색 | - |
+| [Growing with Experience: Growing Neural Networks in Deep Reinforcement Learning](https://arxiv.org/abs/2506.11706) | Lukas Fehring 외, 2025 | 학습 도중 신경망 키우기 | 요약·검색 | - |
+
+## PPO가 멈추는 이유와 설정
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [Preventing Learning Stagnation in PPO by Scaling to 1 Million Parallel Environments](https://arxiv.org/abs/2603.06009) | Michael Beukman 외, 2026 | 멈추는 까닭은 자료의 잡음에 비해 정책이 크게 바뀌는 것. 환경 수를 늘리라고 권함 | 본문 일부 | 3.9, 3.11 |
+| [Beyond the Boundaries of Proximal Policy Optimization](https://arxiv.org/abs/2411.00666) | Charlie B. Tan 외, 2024 | 업데이트에 배율을 곱함. 5~10% 나아진 환경이 있음 | 본문 일부 | 3.9 |
+| [Stop Regressing: Training Value Functions via Classification for Scalable Deep RL](https://arxiv.org/abs/2403.03950) | Jesse Farebrother 외, 2024 | 가치를 회귀 대신 분류로 배움 | 본문 일부 | 3.9 |
+| [What Matters In On-Policy Reinforcement Learning? A Large-Scale Empirical Study](https://arxiv.org/abs/2006.05990) | Marcin Andrychowicz 외, 2020 | PPO 설정을 크게 비교 | 요약·검색 | - |
+| [The Impact of On-Policy Parallelized Data Collection on Deep Reinforcement Learning Networks](https://arxiv.org/abs/2506.03404) | Walter Mayor 외, 2025 | 병렬 환경 수의 영향 | 요약·검색 | - |
+| [Reward Scale Robustness for Proximal Policy Optimization via DreamerV3 Tricks](https://arxiv.org/abs/2310.17805) | Ryan Sullivan 외, 2023 | 보상 크기에 덜 민감한 PPO | 요약·검색 | - |
+
+## 신경망의 크기와 구조
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [SimBa: Simplicity Bias for Scaling Up Parameters in Deep Reinforcement Learning](https://arxiv.org/abs/2410.09754) | Hojoon Lee 외, 2024 | SimBa. LayerNorm의 효과가 큼 | 본문 일부 | 3.11 |
+| [Craftax: A Lightning-Fast Benchmark for Open-Ended Reinforcement Learning](https://arxiv.org/abs/2402.16801) | Michael Matthews 외, 2024 | Craftax. PPO 기준선 512×4 | 본문 일부 | 3.11 |
+| [Bigger, Regularized, Optimistic: scaling for compute and sample-efficient continuous control](https://arxiv.org/abs/2405.16158) | Michal Nauman 외, 2024 | 가치망 키우기(BRO) | 요약·검색 | - |
+| [Hyperspherical Normalization for Scalable Deep Reinforcement Learning](https://arxiv.org/abs/2502.15280) | Hojoon Lee 외, 2025 | SimBa의 다음 방법 | 요약·검색 | - |
+| [1000 Layer Networks for Self-Supervised RL: Scaling Depth Can Enable New Goal-Reaching Capabilities](https://arxiv.org/abs/2503.14858) | Kevin Wang 외, 2025 | 아주 깊은 신경망 | 요약·검색 | - |
+
+## 여러 모델의 평균과 다양성
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [Towards Applicable Reinforcement Learning: Improving the Generalization and Sample Efficiency with Policy Ensemble](https://arxiv.org/abs/2205.09284) | Zhengyu Yang 외, 2022 | EPPO. PPO 앙상블에 다양성 항 | 요약·검색 | 3.12 |
+| [The Curse of Diversity in Ensemble-Based Exploration](https://arxiv.org/abs/2405.04342) | Zhixuan Lin 외, 2024 | 자료를 나눠 배우면 각자는 약해질 수 있음 | 요약·검색 | 3.12 |
+| [Rethinking Policy Diversity in Ensemble Policy Gradient in Large-Scale Reinforcement Learning](https://arxiv.org/abs/2603.01741) | Naoki Shitanda 외, 2026 | 다양성이 지나치면 해로움 | 요약·검색 | 3.12 |
+| [Effective Diversity in Population Based Reinforcement Learning](https://arxiv.org/abs/2002.00632) | Jack Parker-Holder 외, 2020 | 집단 학습의 다양성 | 요약·검색 | - |
+
+## 보상 설계
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [Policy Invariance Is Not Learning Invariance: Potential-Based Reward Shaping for Navigation with a Limited View](https://arxiv.org/abs/2611.30492) | Nodirjon Khabibullaev 외, 2026 | PBRS를 PPO에 쓰면 배우는 방향이 거의 바뀌지 않음(Remark 1). PBRS가 아닌 보너스는 20번 모두 실패 | 본문 일부 | 3.18 |
+| [Bootstrapped Reward Shaping](https://arxiv.org/abs/2501.00989) | Jacob Adamczyk 외, 2025 | BSRS. 배우는 중인 가치를 상태 점수로 씀 | 요약·검색 | 3.18 |
+| [Improving the Effectiveness of Potential-Based Reward Shaping in Reinforcement Learning](https://arxiv.org/abs/2502.01307) | Henrik Müller 외, 2025 | PBRS를 더 잘 쓰는 법 | 요약·검색 | - |
+| [A Unified Framework for Dynamic Reward Shaping in Reinforcement Learning](https://arxiv.org/abs/2608.08158) | Fouad Bahrpeyma, 2026 | 동적 보상 설계의 정리 | 요약·검색 | - |
+
+## 기억
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [POPGym: Benchmarking Partially Observable Reinforcement Learning](https://arxiv.org/abs/2303.01859) | Steven Morad 외, 2023 | POPGym. 기억 방식 13가지 가운데 GRU가 평균 가장 높음(0.349) | 본문 일부 | 3.26 |
+| [RLBenchNet: The Right Network for the Right Reinforcement Learning Task](https://arxiv.org/abs/2505.15040) | Ivan Smirnov 외, 2025 | RLBenchNet. 긴 기억 과제에서는 트랜스포머와 Mamba-2가 GRU보다 나음 | 본문 일부 | 3.26 |
+| [Memory Gym: Towards Endless Tasks to Benchmark Memory Capabilities of Agents](https://arxiv.org/abs/2309.17207) | Marco Pleines 외, 2023 | Memory Gym. 끝없는 과제에서는 GRU가 트랜스포머보다 나음 | 본문 일부 | 3.26 |
+| [When Do Transformers Shine in RL? Decoupling Memory from Credit Assignment](https://arxiv.org/abs/2307.03864) | Tianwei Ni 외, 2023 | 트랜스포머는 오래 기억하지만 먼 보상을 잇는 힘은 늘지 않음 | 본문 일부 | 3.26 |
+| [Structured State Space Models for In-Context Reinforcement Learning](https://arxiv.org/abs/2303.03982) | Chris Lu 외, 2023 | S5 기반 기억. GRU와 비슷하고 5~6배 빠름 | 본문 일부 | 3.26 |
+| [Recurrent Model-Free RL Can Be a Strong Baseline for Many POMDPs](https://arxiv.org/abs/2110.05038) | Tianwei Ni 외, 2021 | 순환 신경망의 길이는 과제마다 다름. 정책과 가치를 나누는 편이 나음 | 본문 일부 | 3.26 |
+| [Generalization, Mayhems and Limits in Recurrent Proximal Policy Optimization](https://arxiv.org/abs/2205.11104) | Marco Pleines 외, 2022 | 순환 PPO. 낡은 기억 상태를 다시 계산해도 이득이 거의 없음 | 본문 일부 | 3.26 |
+| [Recurrent Reinforcement Learning with Memoroids](https://arxiv.org/abs/2402.09900) | Steven Morad 외, 2024 | 나눠 배우는 구간이 길수록 나음 | 본문 일부 | 3.26 |
+| [Unbiased Asymmetric Reinforcement Learning under Partial Observability](https://arxiv.org/abs/2105.11674) | Andrea Baisero 외, 2021 | 학습 때만 숨은 상태를 보는 가치망의 치우침 | 본문 일부 | 3.26 |
+| [Informed Asymmetric Actor-Critic: Leveraging Privileged Signals Beyond Full-State Access](https://arxiv.org/abs/2509.26000) | Daniel Ebi 외, 2025 | 숨은 정보를 일부만 쓰는 가치망 | 요약·검색 | - |
+| [Does Learning Recurrent Networks Matter in Partially Observable RL?](https://arxiv.org/abs/2610.13197) | Zekang Wang 외, 2026 | 순환 신경망을 꼭 배워야 하는지 | 요약·검색 | - |
+| [An Empirical Study on the Power of Future Prediction in Partially Observable Environments](https://arxiv.org/abs/2402.07102) | Jeongyeol Kwon 외, 2024 | 앞일 예측을 보조로 배우기 | 요약·검색 | - |
+
+## 게임 AI
+
+| 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|---|
+| [Dota 2 with Large Scale Deep Reinforcement Learning](https://arxiv.org/abs/1912.06680) | OpenAI 외, 2019 | OpenAI Five. LSTM 4096칸, 16스텝씩 나눠 배움 | 본문 일부 | 3.26 |
+| [Zero-Search Reinforcement Learning for Slay the Spire 2 with Failure-Driven Restarts](https://arxiv.org/abs/2611.12088) | Xiangqin Chen 외, 2026 | Slay the Spire 2. 진 곳에서 다시 시작하는 연습 | 본문 일부 | 3.9, 3.11 |
+| [DSLE: A Learning Environment for Dark Souls Boss Encounters](https://arxiv.org/abs/2608.09902) | Derin Gezgin 외, 2026 | DSLE. 다크 소울 보스전 환경 | 요약·검색 | - |
+| [For How Long Should We Be Punching? Learning Action Duration in Fighting Games](https://arxiv.org/abs/2605.20911) | Hoang Hai Nguyen 외, 2026 | 격투 게임의 행동 길이. 고정 간격보다 낫지 않음 | 본문 일부 | 3.9 |
+| [Creating Pro-Level AI for a Real-Time Fighting Game Using Deep Reinforcement Learning](https://arxiv.org/abs/1904.03821) | Inseok Oh 외, 2019 | 실시간 격투 게임에서 프로 수준의 AI | 요약·검색 | - |
+| [PufferLib: Making Reinforcement Learning Libraries and Environments Play Nice](https://arxiv.org/abs/2406.12905) | Joseph Suarez, 2024 | PufferLib. 빠른 학습 환경 | 요약·검색 | - |
+
+## arXiv 밖의 자료
+
+| 자료 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
+|---|---|---|---|
+| Ng, Harada, Russell, Policy Invariance Under Reward Transformations, ICML 1999 | PBRS의 원래 논문 | 출처 | 3.18 |
+| Grześ, Reward Shaping in Episodic Reinforcement Learning, AAMAS 2017 | 전투가 끝날 때 상태 점수는 0이어야 한다 | 출처 | 3.18 |
+| [Recurrent Experience Replay in Distributed RL (R2D2)](https://openreview.net/references/pdf?id=Hy7PKCFCQ) | 저장한 기억 상태와 앞부분 다시 돌리기 | 본문 일부 | 3.26 |
+| [The 37 Implementation Details of PPO](https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details) | 순환 PPO의 구현 규칙 | 본문 일부 | 3.26 |
+| [tscmoo/pluto](https://github.com/tscmoo/pluto) | 스타크래프트 AI의 공식 저장소(실행 파일과 설명) | 전체 | 3.24 |
+| [hwkim3330/pluto-re](https://github.com/hwkim3330/pluto-re) | Pluto를 제3자가 분석한 기록. 개발자가 확인한 것이 아니다 | 본문 일부 | 3.24, 3.26 |
+| [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3), [sb3-contrib](https://github.com/Stable-Baselines-Team/stable-baselines3-contrib) | 학습에 쓰는 라이브러리 | 사용 중 | 전체 |
