@@ -73,6 +73,7 @@ def main() -> None:
     p.add_argument("teacher", help="runs/ 아래 이름. best.zip을 쓴다")
     p.add_argument("--name", required=True, help="새 모델을 둘 runs/ 아래 이름")
     p.add_argument("--net", type=int, nargs="+", default=[512, 512, 512])
+    p.add_argument("--value-net", type=int, nargs="+", help="가치망만 다르게 할 때")
     p.add_argument("--zoom", type=float)
     p.add_argument("--rounds", type=int, default=240)
     p.add_argument("--n-steps", type=int, default=32)
@@ -100,7 +101,7 @@ def main() -> None:
     student = MaskablePPO(
         "MlpPolicy",
         env,
-        policy_kwargs=policy_kwargs(args.net, args.zoom),
+        policy_kwargs=policy_kwargs(args.net, args.zoom, args.value_net),
         seed=args.seed,
         device="cuda",
     )

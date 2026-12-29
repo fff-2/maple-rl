@@ -198,6 +198,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--net", type=int, nargs="+", default=[256, 256], metavar="칸", help="은닉층 크기"
     )
+    p.add_argument("--value-net", type=int, nargs="+", metavar="칸", help="가치망만 다르게 할 때")
     p.add_argument("--zoom", type=float, help="0 근처를 이 배율로 확대한 관측을 함께 넣는다")
     p.add_argument("--ent-coef", type=float, default=0.008)
     p.add_argument(
@@ -297,7 +298,7 @@ def main() -> None:
     if args.resume:
         model = MaskablePPO.load(args.resume, env=env, **hyper, **common)
     else:
-        policy = policy_kwargs(args.net, args.zoom)
+        policy = policy_kwargs(args.net, args.zoom, args.value_net)
         model = MaskablePPO("MlpPolicy", env, policy_kwargs=policy, **hyper, **common)
     start = time.perf_counter()
     model.learn(
