@@ -25,6 +25,7 @@ from export_actor import pack
 from grow import heads
 from gym_wrapper import SimVecEnv
 from networks import policy_kwargs
+from taught import miss
 
 ROOT = Path(__file__).resolve().parent
 
@@ -64,6 +65,13 @@ class Notebook:
         n = len(self)
         rows = {"obs": self.obs, "mask": self.mask, "answer": self.answer, "weight": self.weight}
         torch.save({k: v[:n].cpu().clone() for k, v in rows.items()}, path)
+
+    @classmethod
+    def open(cls, path: Path, device) -> Notebook:
+        rows = torch.load(path)
+        notes = cls(*rows["obs"].shape, rows["mask"].shape[1], device)
+        notes.load(path)
+        return notes
 
     def load(self, path: Path) -> None:
         rows = torch.load(path)
@@ -109,8 +117,7 @@ def learn(policy, opt, notes, updates: int, batch: int) -> tuple[float, float]:
     for _ in range(updates):
         obs, mask, answer, weight = notes.draw(batch)
         logits = heads(policy, obs, mask)[0]
-        miss = torch.nn.functional.cross_entropy(logits, answer, reduction="none")
-        loss = (miss * weight).sum() / weight.sum()
+        loss = miss(logits, answer, weight)
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)

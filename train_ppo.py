@@ -18,9 +18,11 @@ from stable_baselines3.common.running_mean_std import RunningMeanStd
 from stable_baselines3.common.vec_env import VecNormalize
 
 from evaluate import COUNTS, evaluate, model_policy, score, show
+from expert import Notebook
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO, object_slots, play
 from networks import policy_kwargs
+from taught import TaughtPPO
 
 ROOT = Path(__file__).parent
 
@@ -370,9 +372,19 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--eval-every", type=int, default=100_000)
     p.add_argument("--eval-episodes", type=int, default=64)
     p.add_argument("--resume", help="이어서 학습할 모델 zip")
+    p.add_argument(
+        "--teach", metavar="장면", help="expert.py가 모은 notes.pt. 이 답을 배우는 항을 섞는다"
+    )
+    p.add_argument("--teach-coef", type=float, default=1.0, help="섞는 세기 α")
+    p.add_argument("--teach-end", type=float, help="α를 이 값까지 줄인다. 비우면 고정")
+    p.add_argument("--teach-until", type=float, default=0.7, help="학습의 이 지점까지 줄인다")
+    p.add_argument("--teach-batch", type=int, default=2048)
+    p.add_argument("--value-warmup", type=int, default=0, help="처음 이만큼은 가치망만 배운다")
     args = p.parse_args()
     if args.objects and not args.memory:
         p.error("--objects에는 --memory가 필요하다")
+    if args.teach and (args.memory or not args.resume):
+        p.error("--teach는 --resume과 함께, --memory 없이 쓴다")
     if args.zoom and args.memory:
         p.error("--zoom은 --memory와 함께 쓸 수 없다")
     if args.seed and args.seed % 10 == 0:
@@ -442,7 +454,7 @@ def main() -> None:
         "gae_lambda": args.gae_lambda,
     }
     common = {"tensorboard_log": str(run / "tb"), "device": args.device, "seed": args.seed}
-    kind = MemoryPPO if args.memory else MaskablePPO
+    kind = MemoryPPO if args.memory else TaughtPPO if args.teach else MaskablePPO
     if args.resume:
         model = kind.load(args.resume, env=env, **hyper, **common)
         # SB3는 예전에 학습한 스텝까지 합쳐서 센다
@@ -453,6 +465,18 @@ def main() -> None:
         else:
             env.measure_scale(model)
         print(f"보상 크기 {np.sqrt(env.ret_rms.var):.2f}")
+        if args.teach:
+            end = args.teach_coef if args.teach_end is None else args.teach_end
+            notes = Notebook.open(args.teach, args.device)
+            model.teach(
+                notes,
+                args.teach_coef,
+                end,
+                args.teach_until,
+                args.value_warmup,
+                args.teach_batch,
+            )
+            print(f"답이 있는 장면 {len(notes):,}개")
     else:
         policy = policy_kwargs(args.net, args.zoom, args.value_net)
         if args.memory:
