@@ -96,3 +96,21 @@ def test_places_change_sides(name):
     m, (obs, _) = Mirror(SIZE), scenes(20)
     at = AT[name][0]
     assert torch.equal(m.obs(obs)[:, at], -obs[:, at])
+
+
+def test_guessing_never_lets_the_policy_see_the_answer():
+    model = make(MirrorPPO)
+    first = model.policy.mlp_extractor.policy_net[0]
+    at = AT["after_thread"][0]
+    with torch.no_grad():
+        first.weight[:, at:] = 0.0
+    model.use_mirror()
+    model.use_guess(0.5)
+    before = weights(model)
+    model.learn(512)
+    after = weights(model)
+    assert not first.weight[:, at:].any()
+    assert not torch.equal(
+        after["mlp_extractor.policy_net.0.weight"], before["mlp_extractor.policy_net.0.weight"]
+    )
+    assert model.guess.head.weight.any()

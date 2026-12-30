@@ -675,6 +675,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--torch-threads", type=int, default=6)
     p.add_argument("--eval-every", type=int, default=100_000)
     p.add_argument("--eval-episodes", type=int, default=64)
+    p.add_argument(
+        "--guess",
+        type=float,
+        default=0.0,
+        help="정책망에 after_* 칸을 감추고 그 값을 맞히는 보조 과제를 이 비중으로 함께 배운다",
+    )
     p.add_argument("--resume", help="이어서 학습할 모델 zip")
     p.add_argument(
         "--teach", metavar="장면", help="expert.py가 모은 notes.pt. 이 점수로 배우는 항을 섞는다"
@@ -706,6 +712,8 @@ def parse_args() -> argparse.Namespace:
         p.error("--focus-*는 --memory와 함께 쓸 수 없다")
     if args.mirror and (args.random_threads < 1.0 or args.random_start < 1.0):
         p.error("--mirror는 --random-threads 1 --random-start 1과 함께 쓴다")
+    if args.guess and not (args.mirror and args.resume):
+        p.error("--guess는 --mirror, --resume과 함께 쓴다")
     if args.mirror and (args.memory or args.teach or args.guide):
         p.error("--mirror는 --memory, --teach, --guide와 함께 쓸 수 없다")
     if (args.lr_cosine or args.lr_hold) and args.lr_end is None:
@@ -900,6 +908,8 @@ def main() -> None:
         model = kind(name, env, policy_kwargs=policy, **hyper, **common)
     if args.mirror:
         model.use_mirror()
+    if args.guess:
+        model.use_guess(args.guess)
     start = time.perf_counter()
     model.learn(
         args.steps,

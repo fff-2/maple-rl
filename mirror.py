@@ -77,13 +77,46 @@ class Mirror:
         return self.moves[action]
 
 
+class Guess:
+    """정책망에는 `after_*` 칸을 감추고, 대신 그 값을 스스로 맞히게 한다. 싸울 때는 이 칸이 필요 없다.
+
+    가치망은 학습할 때만 쓰므로 그대로 본다. 가려진 칸의 가중치가 0에서 시작해야 한다(`widen.py`로 넓힌 모델).
+    """
+
+    def __init__(self, policy, coef: float):
+        spans = [(at, n) for name, at, n in maple_sim.obs_layout() if name in LOOKS]
+        self.at, self.coef = spans[0][0], coef
+        self.first = policy.mlp_extractor.policy_net[0]
+        if self.first.weight[:, self.at :].any():
+            raise ValueError("정책망이 이미 after_* 칸을 쓰고 있다")
+        self.head = torch.nn.Linear(policy.action_net.in_features, len(LOOKS) * spans[0][1])
+        torch.nn.init.zeros_(self.head.weight)  # 처음에는 정책망을 흔들지 않는다
+        torch.nn.init.zeros_(self.head.bias)
+        self.head.to(policy.device)
+        self.optimizer = torch.optim.Adam(self.head.parameters(), lr=1e-3)
+
+    def loss(self, policy, obs: torch.Tensor) -> torch.Tensor:
+        want = obs[:, self.at :]
+        got = self.head(policy.mlp_extractor.forward_actor(obs))
+        can = torch.ones_like(want)
+        can[:, : want.shape[1] // len(LOOKS)] = want[:, : want.shape[1] // len(LOOKS)] >= 0
+        return ((got - want).square() * can).sum() / can.sum()
+
+    def hide(self) -> None:
+        self.first.weight.grad[:, self.at :] = 0.0
+
+
 class MirrorPPO(MaskablePPO):
     """`use_mirror`를 부르기 전에는 보통의 PPO와 같다."""
 
     mirror = None
+    guess = None
 
     def use_mirror(self) -> None:
         self.mirror = Mirror(self.observation_space.shape[0], self.device)
+
+    def use_guess(self, coef: float) -> None:
+        self.guess = Guess(self.policy, coef)
 
     def train(self) -> None:
         if self.mirror is None:
@@ -100,8 +133,9 @@ class MirrorPPO(MaskablePPO):
                     b.action_masks.reshape(len(b.actions), -1),
                 )
                 n = len(actions)
+                both = torch.cat([b.observations, m.obs(b.observations)])
                 values, logp, entropy = policy.evaluate_actions(
-                    torch.cat([b.observations, m.obs(b.observations)]),
+                    both,
                     torch.cat([actions, m.action(actions)]),
                     action_masks=torch.cat([masks, m.by_action(masks)]),
                 )
@@ -113,7 +147,15 @@ class MirrorPPO(MaskablePPO):
                 value_loss = (b.returns.repeat(2) - values.flatten()).square().mean()
                 loss = self.vf_coef * value_loss - gain - self.ent_coef * entropy.mean()
                 policy.optimizer.zero_grad()
+                if self.guess:
+                    self.guess.optimizer.zero_grad()
+                    wrong = self.guess.loss(policy, both)
+                    logs.setdefault("guess_loss", []).append(wrong.detach())
+                    loss = loss + self.guess.coef * wrong
                 loss.backward()
+                if self.guess:
+                    self.guess.hide()
+                    self.guess.optimizer.step()
                 torch.nn.utils.clip_grad_norm_(policy.parameters(), self.max_grad_norm)
                 policy.optimizer.step()
                 kl, out = ratio - 1 - change, ((ratio - 1).abs() > clip).float()
@@ -137,4 +179,4 @@ class MirrorPPO(MaskablePPO):
         self.logger.record("train/n_updates", self._n_updates, exclude="tensorboard")
 
     def _excluded_save_params(self) -> list[str]:
-        return [*super()._excluded_save_params(), "mirror"]
+        return [*super()._excluded_save_params(), "mirror", "guess"]
