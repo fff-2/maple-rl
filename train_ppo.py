@@ -499,6 +499,9 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--skull-lost", type=float, help="영구히 잃은 해골 하나의 보상. 비우면 기본값")
     p.add_argument("--killed", type=float, help="죽을 때마다 --skull-lost에 더하는 보상")
+    p.add_argument(
+        "--damage-reward", type=float, help="보스 HP 100%%를 깎는 데 주는 보상. 비우면 기본값 100"
+    )
     p.add_argument("--defeat", type=float, help="패배와 시간 초과의 보상. 비우면 기본값")
     p.add_argument("--hp-value", type=float, help="HP 100%%의 가치. 비우면 기본값")
     p.add_argument(
@@ -709,6 +712,7 @@ def main() -> None:
         block_altar=args.block_altar,
         mist_damage=args.tough[0],
         downed_damage=args.tough[1],
+        damage_reward=args.damage_reward,
     )
     env = RewardScale(battles, args.gamma)
     rank = (
