@@ -38,10 +38,10 @@
 | [Reincarnating Reinforcement Learning: Reusing Prior Computation to Accelerate Progress](https://arxiv.org/abs/2206.01626) | Rishabh Agarwal 외, 2022 | 예전 모델을 다시 쓰는 강화학습(Reincarnating RL) | 요약·검색 | - |
 | [Net2Net: Accelerating Learning via Knowledge Transfer](https://arxiv.org/abs/1511.05641) | Tianqi Chen 외, 2015 | Net2Net. 실력을 유지하며 신경망 키우기 | 요약·검색 | - |
 | [Growing with Experience: Growing Neural Networks in Deep Reinforcement Learning](https://arxiv.org/abs/2506.11706) | Lukas Fehring 외, 2025 | 학습 도중 신경망 키우기 | 요약·검색 | - |
-| [Phasic Policy Gradient](https://arxiv.org/abs/2009.04416) | PPO 단계와 보조 단계를 나누고, 보조 단계에서는 원래 정책과의 KL로 묶음. 너무 자주 하면 나빠짐 | 본문 일부 |
-| [Policy improvement by planning with Gumbel (Gumbel MuZero)](https://object.cloud.sdsc.edu/v1/AUTH_da4962d3368042ac8337e2dfdd3e7bf3/ml-papers-txt/ICLR/2022/policy_improvement_by_planning_with_gumbel__15d5fc26.txt) | 적은 탐색으로도 정책이 나아지게 하는 부드러운 목표식 | 본문 일부 |
-| [Guided Policy Optimization under Partial Observability](https://arxiv.org/abs/2505.15418) | 볼 수 없는 정보를 쓰는 선생님을 따라 하면 나빠질 수 있어 KL로 묶음 | 본문 일부 |
-| [Rollout Sampling Approximate Policy Iteration](https://arxiv.org/abs/0805.2015) | 이어 해 보기의 표본을 필요한 장면에 몰아 쓰기 | 초록만 |
+| [Phasic Policy Gradient](https://arxiv.org/abs/2009.04416) | Karl Cobbe 외, 2020 | PPO 단계와 보조 단계를 나누고, 보조 단계에서는 원래 정책과의 KL로 묶음. 너무 자주 하면 나빠짐 | 본문 일부 | 3.52절 |
+| [Policy improvement by planning with Gumbel (Gumbel MuZero)](https://object.cloud.sdsc.edu/v1/AUTH_da4962d3368042ac8337e2dfdd3e7bf3/ml-papers-txt/ICLR/2022/policy_improvement_by_planning_with_gumbel__15d5fc26.txt) | Ivo Danihelka 외, 2022 | 적은 탐색으로도 정책이 나아지게 하는 부드러운 목표식 | 본문 일부 | 3.52절 |
+| [Guided Policy Optimization under Partial Observability](https://arxiv.org/abs/2505.15418) | 2025 | 볼 수 없는 정보를 쓰는 선생님을 따라 하면 나빠질 수 있어 KL로 묶음 | 본문 일부 | 3.52절 |
+| [Rollout Sampling Approximate Policy Iteration](https://arxiv.org/abs/0805.2015) | Christos Dimitrakakis 외, 2008 | 이어 해 보기의 표본을 필요한 장면에 몰아 쓰기 | 초록만 | 3.52절 |
 
 ## PPO가 멈추는 이유와 설정
 
