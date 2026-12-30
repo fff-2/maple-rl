@@ -20,6 +20,7 @@ from stable_baselines3.common.vec_env import VecNormalize
 from altar_rule import AltarRule
 from evaluate import COUNTS, clean_score, evaluate, lives_score, model_policy, score, show
 from expert import Notebook
+from focus import Focus
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO, object_slots, play
 from networks import policy_kwargs
@@ -418,6 +419,21 @@ def parse_args() -> argparse.Namespace:
         help="죽은 장면을 5, 10, 20, 40초 전부터 다시 하는 데 쓸 스텝의 비율",
     )
     p.add_argument(
+        "--focus-scenes",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="TD-error로 고른, 예상보다 크게 나빠진 장면을 다시 하는 데 쓸 스텝의 비율",
+    )
+    p.add_argument(
+        "--focus-starts",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="TD-error가 큰 시작 조건(해골 수, 보스 HP)에서 시작할 전투의 비율. 나머지는 보스 HP 100%%에서 "
+        "--two-lives의 비율만큼 해골 2개로 시작한다. 후반 시작과 단계 조절을 대신한다",
+    )
+    p.add_argument(
         "--altar-start",
         type=float,
         default=0.0,
@@ -495,6 +511,14 @@ def parse_args() -> argparse.Namespace:
         p.error("--teach는 --resume과 함께, --memory 없이 쓴다")
     if args.guide and (args.memory or args.teach or not args.resume):
         p.error("--guide는 --resume과 함께, --memory와 --teach 없이 쓴다")
+    if (args.focus_scenes or args.focus_starts) and args.memory:
+        p.error("--focus-*는 --memory와 함께 쓸 수 없다")
+    if args.focus_starts and (
+        args.curriculum or args.late_start[0] or args.altar_start or args.few_lives
+    ):
+        p.error(
+            "--focus-starts는 --late-start, --curriculum, --altar-start, --few-lives를 대신한다"
+        )
     if args.zoom and args.memory:
         p.error("--zoom은 --memory와 함께 쓸 수 없다")
     if args.seed and args.seed % 10 == 0:
@@ -561,6 +585,9 @@ def main() -> None:
         callbacks.append(HealBonus(battles.sim, args.heal_bonus))
     if args.retry_share:
         callbacks.append(Retry(battles.sim, args.retry_share))
+    if args.focus_scenes or args.focus_starts:
+        goal = {2: args.two_lives, 5: 1.0 - args.two_lives}
+        callbacks.append(Focus(battles.sim, args.focus_scenes, args.focus_starts, goal))
     if args.altar_start:
         callbacks.append(AltarPractice(battles.sim, args.altar_start))
     if args.few_lives:
@@ -604,7 +631,6 @@ def main() -> None:
         if args.guide:
             rule = AltarRule(
                 go_hp=2.0,
-                keep_hp=0.4,
                 hit_below=args.guide_hit,
                 free_hit=False,
                 seek=8 if args.guide_hit else -1,

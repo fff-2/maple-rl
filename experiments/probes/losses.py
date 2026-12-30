@@ -50,7 +50,7 @@ def main() -> None:
             if alive[e["env"]]:
                 red = np.rint(old[e["env"], AT["red_skulls"]] * 5)
                 green = np.rint(old[e["env"], AT["green_skulls"]] * 5)
-                how = "실" if e["obs"][AT["red_skulls"]] > 0 else "HP"
+                how = "HP" if e["obs"][AT["respawn"]] > 0 else "실"
                 how = (
                     e["outcome"]
                     if e["outcome"] != "deca_out"

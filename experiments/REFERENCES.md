@@ -75,7 +75,9 @@
 |---|---|---|---|---|
 | [Policy Invariance Is Not Learning Invariance: Potential-Based Reward Shaping for Navigation with a Limited View](https://arxiv.org/abs/2611.30492) | Nodirjon Khabibullaev 외, 2026 | PBRS를 PPO에 쓰면 배우는 방향이 거의 바뀌지 않음(Remark 1). PBRS가 아닌 보너스는 20번 모두 실패 | 본문 일부 | 3.18 |
 | [Bootstrapped Reward Shaping](https://arxiv.org/abs/2501.00989) | Jacob Adamczyk 외, 2025 | BSRS. 배우는 중인 가치를 상태 점수로 씀 | 요약·검색 | 3.18 |
-| [Improving the Effectiveness of Potential-Based Reward Shaping in Reinforcement Learning](https://arxiv.org/abs/2502.01307) | Henrik Müller 외, 2025 | PBRS를 더 잘 쓰는 법 | 요약·검색 | - |
+| [Improving the Effectiveness of Potential-Based Reward Shaping in Reinforcement Learning](https://arxiv.org/abs/2502.01307) | Henrik Müller 외, 2025 | PBRS를 더 잘 쓰는 법 | 본문 일부 | 3.47 |
+| [Potential-Guided Policy Optimization](https://arxiv.org/abs/2609.02236) | 2026 (저자 확인 못 함) | PGPO. 실패의 끝 보상을 크게 깎으면 성공률이 떨어졌다는 진단 실험 | 검색 요약. 인용 전 확인 필요 | 3.47 |
+| [Incentivizing Safer Actions in Policy Optimization for Constrained RL](https://arxiv.org/abs/2509.09208) | 2025, IJCAI (저자 확인 못 함) | IP3O. 위험 회피가 지나치면 목표를 이루지 못한다. 한계에 가까울수록 커지는 벌점 | 요약 | 3.47 |
 | [A Unified Framework for Dynamic Reward Shaping in Reinforcement Learning](https://arxiv.org/abs/2608.08158) | Fouad Bahrpeyma, 2026 | 동적 보상 설계의 정리 | 요약·검색 | - |
 
 ## 기억
@@ -102,7 +104,7 @@
 | [Credit Assignment with Resets in Language Model Reasoning](https://arxiv.org/abs/2605.25507) | Samanta 외, 2026 | 더 나은 행동이 있는 상태에서만 되감는다. 언어 모델의 결과이고, 그 상태를 찾는 정확도가 병목이라고 한다 | 본문 일부 | 3.30 |
 | [RICE: Breaking Through the Training Bottlenecks of Reinforcement Learning with Explanation](https://arxiv.org/abs/2405.03064) | Cheng 외, 2024 | 결과를 좌우한 상태와 처음 상태를 섞어 시작한다. 비율 0.25~0.5가 좋고 0과 1은 나빴다 | 본문 일부 (비율은 요약) | 3.30 |
 | [Grounding Aleatoric Uncertainty for Unsupervised Environment Design](https://arxiv.org/abs/2207.05219) | Minqi Jiang 외, 2022 | SAMPLR. 고른 장면으로만 배우면 운의 분포가 달라져 생기는 치우침을 고친다 | 본문 일부 | 3.30 |
-| [Prioritized Level Replay](https://arxiv.org/abs/2010.03934) | Minqi Jiang 외, 2020 | TD-error(GAE 절댓값의 평균)가 큰 단계를 다시 한다. 오래 안 본 단계를 10~30% 섞는다 | 본문 일부 | - |
+| [Prioritized Level Replay](https://arxiv.org/abs/2010.03934) | Minqi Jiang 외, 2020 | TD-error(GAE 절댓값의 평균)가 큰 단계를 다시 한다. 오래 안 본 단계를 10~30% 섞는다 | 본문 일부 | 3.48 |
 | [No Regrets: Investigating and Improving Regret Approximations for Curriculum Discovery](https://arxiv.org/abs/2408.15099) | Rutherford 외, 2024 | 흔히 쓰는 점수는 배울 거리가 아니라 성공률을 따라간다. 성공률 p로 p(1-p)를 쓴다 | 본문 일부 | 3.30 |
 
 ## 게임 AI

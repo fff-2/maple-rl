@@ -16,7 +16,7 @@ from altar_rule import AltarRule
 from grow import heads
 
 SEED = 3_200_000_000
-RED = {n: i for n, i, _ in maple_sim.obs_layout()}["red_skulls"]
+FALLEN = {n: i for n, i, _ in maple_sim.obs_layout()}["respawn"]
 
 
 def fights(policy, rule, n: int, start: dict, seed: int = SEED, mult: float = 1.5) -> list[dict]:
@@ -45,8 +45,8 @@ def line(rows: list[dict]) -> str:
     }
     clear = np.mean([r["outcome"] == "clear" for r in rows])
     altar = np.mean([r["purifies"] > 0 for r in rows])
-    # 초록 해골이 실 때문에 없어졌으면 빨간 해골이 남아 있다
-    tied = np.mean([r["outcome"] == "deca_out" and r["obs"][RED] > 0 for r in rows])
+    # HP로 졌으면 쓰러진 상태로 끝난다
+    tied = np.mean([r["outcome"] == "deca_out" and r["obs"][FALLEN] <= 0 for r in rows])
     red = [r["thread_hits"] for r in rows]
     done = np.sum([r["purifies"] for r in rows]) / max(np.sum(red), 1)
     left = np.mean([r["boss_hp"] for r in rows])
