@@ -75,9 +75,10 @@ class Curriculum(BaseCallback):
     TARGET = 0.5  # 후반 시작 전투의 클리어율이 이 이상이면 올린다
     BATTLES = 400  # 한 번 올린 뒤 이만큼 새로 보고 판단한다
 
-    def __init__(self, sim, chance: float, min_hp: float, max_hp: float) -> None:
+    def __init__(self, sim, chance: float, min_hp: float, max_hp: float, skulls: int = 5) -> None:
         super().__init__()
         self.sim = sim
+        self.skulls = skulls  # 이 해골 수로 시작한 전투만 센다
         self.chance, self.min_hp, self.max_hp = chance, min_hp, max_hp
         self.clears: deque[bool] = deque(maxlen=self.BATTLES)
         self.apply()
@@ -94,7 +95,7 @@ class Curriculum(BaseCallback):
             and r["altar_missing"] is None
             and r["few_skulls"] is None
             and r["retry"] is None
-            and r["skulls"] == 5
+            and r["skulls"] == self.skulls
             and self.max_hp - self.STEP * 2 <= r["start_hp"] <= self.max_hp
         )
         return True
@@ -601,7 +602,8 @@ def main() -> None:
         )
     ]
     if args.curriculum:
-        callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum))
+        skulls = 2 if args.two_lives == 1 else 5
+        callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum, skulls))
     if args.ent_end is not None:
         callbacks.append(EntropyDecay(args.ent_coef, args.ent_end))
     if args.heal_bonus:

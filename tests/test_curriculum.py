@@ -12,9 +12,9 @@ class Log:
 
 
 def run(
-    clear: bool, start_hp: float, rounds: int, missing=None, retry=None, few=None, skulls=5
+    clear: bool, start_hp: float, rounds: int, missing=None, retry=None, few=None, skulls=5, count=5
 ) -> Curriculum:
-    c = Curriculum(maple_sim.VecSim(1), 0.8, 0.1, 0.3)
+    c = Curriculum(maple_sim.VecSim(1), 0.8, 0.1, 0.3, count)
     c.model = type("M", (), {"logger": Log()})()
     outcome = "clear" if clear else "deca_out"
     info = {
@@ -37,6 +37,12 @@ def run(
 def test_start_hp_rises_only_with_clears():
     assert run(True, 0.3, 1).max_hp == 0.35
     assert run(False, 0.3, 3).max_hp == 0.3
+
+
+def test_two_skull_training_counts_two_skull_battles():
+    assert run(True, 0.3, 1, skulls=2, count=2).max_hp == 0.35
+    assert run(True, 0.3, 1, skulls=2).max_hp == 0.3
+    assert run(True, 0.3, 1, skulls=5, count=2).max_hp == 0.3
 
 
 def test_easy_full_or_practice_battles_do_not_count():
