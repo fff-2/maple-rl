@@ -1,0 +1,1855 @@
+{
+ "final_test": {
+  "model": "o15_s15",
+  "sim_commit": "7c3ae93",
+  "seed": 4000000000,
+  "battles": 2048,
+  "damage_mult": 1.5,
+  "deterministic": true,
+  "clear_rate": 0.968,
+  "damage": 0.996,
+  "seconds": 480,
+  "deaths": 2.17,
+  "thread_hits": 0.51,
+  "purifies": 0.01
+ },
+ "runs": {
+  "f_mlp": {
+   "config": {
+    "name": "f_mlp",
+    "steps": 90000000,
+    "n_envs": 512,
+    "n_steps": 128,
+    "batch_size": 2048,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": null,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.999,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 3.0,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 8,
+    "device": "cuda",
+    "torch_threads": 2,
+    "eval_every": 5000000,
+    "eval_episodes": 256,
+    "resume": null,
+    "commit": "7c4c764",
+    "sim_commit": "e67465a"
+   },
+   "eval": [
+    {
+     "steps": 5046272,
+     "clear_rate": 0.0,
+     "damage": 0.24487384932581335,
+     "seconds": 138.19290364583333,
+     "deaths": 2.46875,
+     "thread_hits": 6.3359375,
+     "purifies": 1.0234375
+    },
+    {
+     "steps": 10027008,
+     "clear_rate": 0.0,
+     "damage": 0.2728213920490816,
+     "seconds": 171.22773437499998,
+     "deaths": 2.70703125,
+     "thread_hits": 6.96484375,
+     "purifies": 1.40625
+    },
+    {
+     "steps": 15007744,
+     "clear_rate": 0.0,
+     "damage": 0.3617136643733829,
+     "seconds": 182.9990234375,
+     "deaths": 3.203125,
+     "thread_hits": 6.21484375,
+     "purifies": 1.28515625
+    },
+    {
+     "steps": 20054016,
+     "clear_rate": 0.05078125,
+     "damage": 0.6776903627396678,
+     "seconds": 182.67701822916666,
+     "deaths": 4.3359375,
+     "thread_hits": 2.203125,
+     "purifies": 0.1796875
+    },
+    {
+     "steps": 25034752,
+     "clear_rate": 0.02734375,
+     "damage": 0.7202805011093005,
+     "seconds": 187.58984375,
+     "deaths": 4.39453125,
+     "thread_hits": 1.98828125,
+     "purifies": 0.0859375
+    },
+    {
+     "steps": 30015488,
+     "clear_rate": 0.046875,
+     "damage": 0.6821871688462124,
+     "seconds": 185.0357421875,
+     "deaths": 4.16796875,
+     "thread_hits": 2.328125,
+     "purifies": 0.15625
+    },
+    {
+     "steps": 35061760,
+     "clear_rate": 0.0546875,
+     "damage": 0.7442930136694486,
+     "seconds": 199.12584635416667,
+     "deaths": 4.3046875,
+     "thread_hits": 2.22265625,
+     "purifies": 0.19921875
+    },
+    {
+     "steps": 40042496,
+     "clear_rate": 0.046875,
+     "damage": 0.7365375303797919,
+     "seconds": 190.82473958333333,
+     "deaths": 4.26953125,
+     "thread_hits": 2.5,
+     "purifies": 0.15234375
+    }
+   ]
+  },
+  "h_gamma": {
+   "config": {
+    "name": "h_gamma",
+    "steps": 100000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 3.0,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 9,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 10000000,
+    "eval_episodes": 256,
+    "resume": "snap/f/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "87820e1",
+    "sim_commit": "843d657"
+   },
+   "eval": [
+    {
+     "steps": 10223616,
+     "clear_rate": 0.12890625,
+     "damage": 0.8073713925623451,
+     "seconds": 207.12760416666666,
+     "deaths": 4.33203125,
+     "thread_hits": 2.12890625,
+     "purifies": 0.171875
+    },
+    {
+     "steps": 20185088,
+     "clear_rate": 0.1796875,
+     "damage": 0.8225290023756315,
+     "seconds": 209.4755859375,
+     "deaths": 4.33203125,
+     "thread_hits": 1.875,
+     "purifies": 0.140625
+    },
+    {
+     "steps": 30146560,
+     "clear_rate": 0.25,
+     "damage": 0.8444145121920883,
+     "seconds": 211.60377604166666,
+     "deaths": 4.26171875,
+     "thread_hits": 1.5078125,
+     "purifies": 0.07421875
+    },
+    {
+     "steps": 40108032,
+     "clear_rate": 0.296875,
+     "damage": 0.8621525448816101,
+     "seconds": 215.4494140625,
+     "deaths": 4.15234375,
+     "thread_hits": 1.5859375,
+     "purifies": 0.05078125
+    },
+    {
+     "steps": 50069504,
+     "clear_rate": 0.375,
+     "damage": 0.8868674264685978,
+     "seconds": 222.40149739583333,
+     "deaths": 4.16015625,
+     "thread_hits": 1.5703125,
+     "purifies": 0.06640625
+    },
+    {
+     "steps": 60030976,
+     "clear_rate": 0.50390625,
+     "damage": 0.9211190513287875,
+     "seconds": 229.96536458333333,
+     "deaths": 3.86328125,
+     "thread_hits": 1.5078125,
+     "purifies": 0.0703125
+    },
+    {
+     "steps": 70254592,
+     "clear_rate": 0.6328125,
+     "damage": 0.9382060976713547,
+     "seconds": 233.47239583333334,
+     "deaths": 3.65234375,
+     "thread_hits": 1.41015625,
+     "purifies": 0.0390625
+    },
+    {
+     "steps": 80216064,
+     "clear_rate": 0.66796875,
+     "damage": 0.9488838322558877,
+     "seconds": 237.02786458333333,
+     "deaths": 3.62890625,
+     "thread_hits": 1.36328125,
+     "purifies": 0.05078125
+    },
+    {
+     "steps": 90177536,
+     "clear_rate": 0.75390625,
+     "damage": 0.9588628085712116,
+     "seconds": 237.73463541666666,
+     "deaths": 3.58984375,
+     "thread_hits": 1.28515625,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 100139008,
+     "clear_rate": 0.78515625,
+     "damage": 0.9683689687281003,
+     "seconds": 237.86386718749998,
+     "deaths": 3.390625,
+     "thread_hits": 1.14453125,
+     "purifies": 0.03515625
+    },
+    {
+     "steps": 100139008,
+     "clear_rate": 0.75,
+     "damage": 0.9546487755433191,
+     "seconds": 235.2873046875,
+     "deaths": 3.44921875,
+     "thread_hits": 1.11328125,
+     "purifies": 0.0234375
+    }
+   ]
+  },
+  "i15_gamma": {
+   "config": {
+    "name": "i15_gamma",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 11,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/h_gamma/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "02b0fe8",
+    "sim_commit": "0b23732"
+   },
+   "eval": [
+    {
+     "steps": 115343360,
+     "clear_rate": 0.015625,
+     "damage": 0.6965864575868181,
+     "seconds": 362.6413411458333,
+     "deaths": 4.50390625,
+     "thread_hits": 1.640625,
+     "purifies": 0.0703125
+    },
+    {
+     "steps": 130285568,
+     "clear_rate": 0.0625,
+     "damage": 0.7371563928427349,
+     "seconds": 388.8498697916666,
+     "deaths": 4.52734375,
+     "thread_hits": 1.20703125,
+     "purifies": 0.03515625
+    },
+    {
+     "steps": 145227776,
+     "clear_rate": 0.10546875,
+     "damage": 0.7578095557801134,
+     "seconds": 401.9076822916667,
+     "deaths": 4.44140625,
+     "thread_hits": 1.2421875,
+     "purifies": 0.05078125
+    },
+    {
+     "steps": 160169984,
+     "clear_rate": 0.12109375,
+     "damage": 0.7889361548477609,
+     "seconds": 413.4888020833333,
+     "deaths": 4.48046875,
+     "thread_hits": 0.98828125,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 175374336,
+     "clear_rate": 0.13671875,
+     "damage": 0.7915751403961622,
+     "seconds": 416.88587239583336,
+     "deaths": 4.3828125,
+     "thread_hits": 1.08203125,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 190316544,
+     "clear_rate": 0.15234375,
+     "damage": 0.8164122499911173,
+     "seconds": 428.6001302083333,
+     "deaths": 4.51171875,
+     "thread_hits": 0.92578125,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 205258752,
+     "clear_rate": 0.203125,
+     "damage": 0.8259545364398946,
+     "seconds": 432.60442708333335,
+     "deaths": 4.390625,
+     "thread_hits": 0.9609375,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 220200960,
+     "clear_rate": 0.2578125,
+     "damage": 0.8488155311051742,
+     "seconds": 439.2989583333333,
+     "deaths": 4.43359375,
+     "thread_hits": 0.83984375,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 235143168,
+     "clear_rate": 0.265625,
+     "damage": 0.8637904532060929,
+     "seconds": 443.46914062499997,
+     "deaths": 4.41015625,
+     "thread_hits": 0.69140625,
+     "purifies": 0.0078125
+    },
+    {
+     "steps": 250347520,
+     "clear_rate": 0.28125,
+     "damage": 0.8624219244065898,
+     "seconds": 441.7629557291667,
+     "deaths": 4.37109375,
+     "thread_hits": 0.90625,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 250347520,
+     "clear_rate": 0.2578125,
+     "damage": 0.8587487917830003,
+     "seconds": 440.3375651041667,
+     "deaths": 4.3203125,
+     "thread_hits": 0.9140625,
+     "purifies": 0.0234375
+    }
+   ]
+  },
+  "j15_mist": {
+   "config": {
+    "name": "j15_mist",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 11,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/h_gamma/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "ea53e66-dirty",
+    "sim_commit": "c546fd1"
+   },
+   "eval": [
+    {
+     "steps": 115343360,
+     "clear_rate": 0.11328125,
+     "damage": 0.773252487559148,
+     "seconds": 402.41184895833334,
+     "deaths": 4.234375,
+     "thread_hits": 1.66015625,
+     "purifies": 0.078125
+    },
+    {
+     "steps": 130285568,
+     "clear_rate": 0.15625,
+     "damage": 0.7862981817943364,
+     "seconds": 405.7830078125,
+     "deaths": 4.2890625,
+     "thread_hits": 1.54296875,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 145227776,
+     "clear_rate": 0.26171875,
+     "damage": 0.8501090566060157,
+     "seconds": 449.25234374999997,
+     "deaths": 4.16015625,
+     "thread_hits": 1.30859375,
+     "purifies": 0.05078125
+    },
+    {
+     "steps": 160169984,
+     "clear_rate": 0.44140625,
+     "damage": 0.8971737560423207,
+     "seconds": 460.6463541666667,
+     "deaths": 3.8984375,
+     "thread_hits": 1.25390625,
+     "purifies": 0.0546875
+    },
+    {
+     "steps": 175374336,
+     "clear_rate": 0.4296875,
+     "damage": 0.9035051859555097,
+     "seconds": 466.18821614583334,
+     "deaths": 3.92578125,
+     "thread_hits": 1.25,
+     "purifies": 0.05859375
+    },
+    {
+     "steps": 190316544,
+     "clear_rate": 0.50390625,
+     "damage": 0.9170695662796788,
+     "seconds": 470.4353515625,
+     "deaths": 3.83203125,
+     "thread_hits": 1.1796875,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 205258752,
+     "clear_rate": 0.4921875,
+     "damage": 0.907731779749156,
+     "seconds": 471.08906250000007,
+     "deaths": 3.734375,
+     "thread_hits": 1.296875,
+     "purifies": 0.04296875
+    },
+    {
+     "steps": 220200960,
+     "clear_rate": 0.58203125,
+     "damage": 0.9281010384147521,
+     "seconds": 472.27180989583337,
+     "deaths": 3.5625,
+     "thread_hits": 1.09375,
+     "purifies": 0.0390625
+    },
+    {
+     "steps": 235143168,
+     "clear_rate": 0.625,
+     "damage": 0.9381868961590953,
+     "seconds": 474.16393229166664,
+     "deaths": 3.5,
+     "thread_hits": 1.18359375,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 250347520,
+     "clear_rate": 0.6328125,
+     "damage": 0.9475958552411612,
+     "seconds": 475.91432291666666,
+     "deaths": 3.50390625,
+     "thread_hits": 0.97265625,
+     "purifies": 0.03515625
+    },
+    {
+     "steps": 250347520,
+     "clear_rate": 0.68359375,
+     "damage": 0.9494380234573327,
+     "seconds": 477.9446614583333,
+     "deaths": 3.5,
+     "thread_hits": 1.05859375,
+     "purifies": 0.05078125
+    }
+   ]
+  },
+  "k15_from_i15": {
+   "config": {
+    "name": "k15_from_i15",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 12,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/i15_gamma/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "583f862",
+    "sim_commit": "c546fd1"
+   },
+   "eval": [
+    {
+     "steps": 265551872,
+     "clear_rate": 0.48828125,
+     "damage": 0.9088226482690516,
+     "seconds": 463.0166666666667,
+     "deaths": 3.859375,
+     "thread_hits": 1.0078125,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 280494080,
+     "clear_rate": 0.5703125,
+     "damage": 0.9362802223731705,
+     "seconds": 471.46946614583334,
+     "deaths": 3.796875,
+     "thread_hits": 0.97265625,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 295436288,
+     "clear_rate": 0.5546875,
+     "damage": 0.9246970521871845,
+     "seconds": 467.9799479166667,
+     "deaths": 3.640625,
+     "thread_hits": 1.05859375,
+     "purifies": 0.0234375
+    },
+    {
+     "steps": 310378496,
+     "clear_rate": 0.62109375,
+     "damage": 0.929483348823851,
+     "seconds": 475.82552083333337,
+     "deaths": 3.52734375,
+     "thread_hits": 1.09765625,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 325582848,
+     "clear_rate": 0.6953125,
+     "damage": 0.9594782209865116,
+     "seconds": 489.04309895833336,
+     "deaths": 3.4140625,
+     "thread_hits": 0.81640625,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 340525056,
+     "clear_rate": 0.69921875,
+     "damage": 0.9564709678998042,
+     "seconds": 497.2895182291667,
+     "deaths": 3.46875,
+     "thread_hits": 0.88671875,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 355467264,
+     "clear_rate": 0.76953125,
+     "damage": 0.9653773262743925,
+     "seconds": 488.1052083333334,
+     "deaths": 3.2734375,
+     "thread_hits": 0.78125,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 370409472,
+     "clear_rate": 0.69140625,
+     "damage": 0.9566972530192288,
+     "seconds": 481.57415364583335,
+     "deaths": 3.3515625,
+     "thread_hits": 0.87890625,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 385351680,
+     "clear_rate": 0.80859375,
+     "damage": 0.9743399150247569,
+     "seconds": 493.8184895833333,
+     "deaths": 3.234375,
+     "thread_hits": 0.7109375,
+     "purifies": 0.0234375
+    },
+    {
+     "steps": 400556032,
+     "clear_rate": 0.8203125,
+     "damage": 0.9742990310605819,
+     "seconds": 486.98528645833335,
+     "deaths": 3.16796875,
+     "thread_hits": 0.77734375,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 400556032,
+     "clear_rate": 0.83203125,
+     "damage": 0.9787835608622117,
+     "seconds": 487.98125000000005,
+     "deaths": 3.1328125,
+     "thread_hits": 0.71484375,
+     "purifies": 0.02734375
+    }
+   ]
+  },
+  "k15_from_i20": {
+   "config": {
+    "name": "k15_from_i20",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 12,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/i20_gamma/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "583f862",
+    "sim_commit": "c546fd1"
+   },
+   "eval": [
+    {
+     "steps": 250347520,
+     "clear_rate": 0.46484375,
+     "damage": 0.907963380945148,
+     "seconds": 467.75677083333335,
+     "deaths": 3.83203125,
+     "thread_hits": 1.1875,
+     "purifies": 0.0390625
+    },
+    {
+     "steps": 265289728,
+     "clear_rate": 0.54296875,
+     "damage": 0.9306465251393092,
+     "seconds": 478.7241536458333,
+     "deaths": 3.75390625,
+     "thread_hits": 1.0546875,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 280231936,
+     "clear_rate": 0.55859375,
+     "damage": 0.9290726315830398,
+     "seconds": 471.29309895833336,
+     "deaths": 3.6015625,
+     "thread_hits": 1.171875,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 295174144,
+     "clear_rate": 0.6484375,
+     "damage": 0.948893635721106,
+     "seconds": 491.9151041666667,
+     "deaths": 3.57421875,
+     "thread_hits": 1.0390625,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 310378496,
+     "clear_rate": 0.65234375,
+     "damage": 0.95033445406807,
+     "seconds": 491.7914713541667,
+     "deaths": 3.484375,
+     "thread_hits": 0.96875,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 325320704,
+     "clear_rate": 0.7265625,
+     "damage": 0.9530358892297954,
+     "seconds": 489.6379557291667,
+     "deaths": 3.40625,
+     "thread_hits": 0.95703125,
+     "purifies": 0.03515625
+    },
+    {
+     "steps": 340262912,
+     "clear_rate": 0.80078125,
+     "damage": 0.9698718495219509,
+     "seconds": 494.05670572916665,
+     "deaths": 3.296875,
+     "thread_hits": 0.80859375,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 355205120,
+     "clear_rate": 0.734375,
+     "damage": 0.9608196168337599,
+     "seconds": 488.6672526041667,
+     "deaths": 3.3203125,
+     "thread_hits": 0.83984375,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 370147328,
+     "clear_rate": 0.7890625,
+     "damage": 0.9680377912118274,
+     "seconds": 484.0252604166667,
+     "deaths": 3.24609375,
+     "thread_hits": 0.79296875,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 385351680,
+     "clear_rate": 0.77734375,
+     "damage": 0.9725943216399173,
+     "seconds": 483.40846354166666,
+     "deaths": 3.18359375,
+     "thread_hits": 0.828125,
+     "purifies": 0.0234375
+    },
+    {
+     "steps": 385351680,
+     "clear_rate": 0.8203125,
+     "damage": 0.979109262689235,
+     "seconds": 486.22571614583336,
+     "deaths": 3.18359375,
+     "thread_hits": 0.75390625,
+     "purifies": 0.02734375
+    }
+   ]
+  },
+  "l15_attack": {
+   "config": {
+    "name": "l15_attack",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 12,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/i15_gamma/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "36c97f8",
+    "sim_commit": "6b34bdc"
+   },
+   "eval": [
+    {
+     "steps": 265551872,
+     "clear_rate": 0.58984375,
+     "damage": 0.9280048878881644,
+     "seconds": 472.62877604166664,
+     "deaths": 3.6875,
+     "thread_hits": 1.0625,
+     "purifies": 0.03515625
+    },
+    {
+     "steps": 280494080,
+     "clear_rate": 0.57421875,
+     "damage": 0.9270357437271741,
+     "seconds": 477.88984374999995,
+     "deaths": 3.55859375,
+     "thread_hits": 1.25390625,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 295436288,
+     "clear_rate": 0.70703125,
+     "damage": 0.9534524620521552,
+     "seconds": 491.41920572916666,
+     "deaths": 3.390625,
+     "thread_hits": 0.9296875,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 310378496,
+     "clear_rate": 0.62109375,
+     "damage": 0.9437129017715051,
+     "seconds": 479.85761718749995,
+     "deaths": 3.55859375,
+     "thread_hits": 1.02734375,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 325582848,
+     "clear_rate": 0.8203125,
+     "damage": 0.9719391854232526,
+     "seconds": 491.3272786458333,
+     "deaths": 3.2265625,
+     "thread_hits": 0.8125,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 340525056,
+     "clear_rate": 0.7421875,
+     "damage": 0.9595461828939733,
+     "seconds": 487.316015625,
+     "deaths": 3.1953125,
+     "thread_hits": 1.08203125,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 355467264,
+     "clear_rate": 0.78515625,
+     "damage": 0.9670509922689234,
+     "seconds": 479.82942708333337,
+     "deaths": 3.0546875,
+     "thread_hits": 0.8203125,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 370409472,
+     "clear_rate": 0.8515625,
+     "damage": 0.9803155758381763,
+     "seconds": 490.4461588541667,
+     "deaths": 3.00390625,
+     "thread_hits": 0.84375,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 385351680,
+     "clear_rate": 0.8671875,
+     "damage": 0.9845774173572863,
+     "seconds": 489.9520182291667,
+     "deaths": 2.921875,
+     "thread_hits": 0.73828125,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 400556032,
+     "clear_rate": 0.89453125,
+     "damage": 0.9853932286241616,
+     "seconds": 492.1037109375,
+     "deaths": 3.04296875,
+     "thread_hits": 0.63671875,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 400556032,
+     "clear_rate": 0.88671875,
+     "damage": 0.9878964745093981,
+     "seconds": 490.7149739583333,
+     "deaths": 2.8125,
+     "thread_hits": 0.69140625,
+     "purifies": 0.01953125
+    }
+   ]
+  },
+  "m15_attack": {
+   "config": {
+    "name": "m15_attack",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 13,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/j15_mist/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "36c97f8",
+    "sim_commit": "6b34bdc"
+   },
+   "eval": [
+    {
+     "steps": 265551872,
+     "clear_rate": 0.65625,
+     "damage": 0.9388906206531829,
+     "seconds": 475.96295572916665,
+     "deaths": 3.34765625,
+     "thread_hits": 1.18359375,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 280494080,
+     "clear_rate": 0.76171875,
+     "damage": 0.9609924094347662,
+     "seconds": 477.8901041666667,
+     "deaths": 3.375,
+     "thread_hits": 0.93359375,
+     "purifies": 0.04296875
+    },
+    {
+     "steps": 295436288,
+     "clear_rate": 0.65625,
+     "damage": 0.9466696643648902,
+     "seconds": 479.51152343750005,
+     "deaths": 3.35546875,
+     "thread_hits": 1.1640625,
+     "purifies": 0.046875
+    },
+    {
+     "steps": 310378496,
+     "clear_rate": 0.765625,
+     "damage": 0.9598432049897383,
+     "seconds": 483.61894531250005,
+     "deaths": 3.28515625,
+     "thread_hits": 0.93359375,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 325582848,
+     "clear_rate": 0.76171875,
+     "damage": 0.9661611052160879,
+     "seconds": 484.6166666666667,
+     "deaths": 3.171875,
+     "thread_hits": 0.92578125,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 340525056,
+     "clear_rate": 0.859375,
+     "damage": 0.9776262347950251,
+     "seconds": 486.4987630208334,
+     "deaths": 3.1875,
+     "thread_hits": 0.78515625,
+     "purifies": 0.0078125
+    },
+    {
+     "steps": 355467264,
+     "clear_rate": 0.8359375,
+     "damage": 0.9786952307877073,
+     "seconds": 489.06484375,
+     "deaths": 2.91796875,
+     "thread_hits": 0.8828125,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 370409472,
+     "clear_rate": 0.81640625,
+     "damage": 0.9758668843423948,
+     "seconds": 486.60944010416665,
+     "deaths": 2.94140625,
+     "thread_hits": 0.90625,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 385351680,
+     "clear_rate": 0.828125,
+     "damage": 0.9781240782440364,
+     "seconds": 487.4427083333333,
+     "deaths": 3.05078125,
+     "thread_hits": 0.859375,
+     "purifies": 0.0234375
+    },
+    {
+     "steps": 400556032,
+     "clear_rate": 0.89453125,
+     "damage": 0.9879352099706011,
+     "seconds": 490.0372395833333,
+     "deaths": 2.90234375,
+     "thread_hits": 0.66015625,
+     "purifies": 0.03125
+    },
+    {
+     "steps": 400556032,
+     "clear_rate": 0.8984375,
+     "damage": 0.9874147695172724,
+     "seconds": 490.61002604166663,
+     "deaths": 2.93359375,
+     "thread_hits": 0.60546875,
+     "purifies": 0.015625
+    }
+   ]
+  },
+  "n15_same": {
+   "config": {
+    "name": "n15_same",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 14,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/l15_attack/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "628efcc",
+    "sim_commit": "7c3ae93"
+   },
+   "eval": [
+    {
+     "steps": 415760384,
+     "clear_rate": 0.80859375,
+     "damage": 0.9733149395142391,
+     "seconds": 496.5914713541667,
+     "deaths": 2.97265625,
+     "thread_hits": 0.96875,
+     "purifies": 0.0390625
+    },
+    {
+     "steps": 430702592,
+     "clear_rate": 0.84765625,
+     "damage": 0.9805490865801403,
+     "seconds": 485.41855468750003,
+     "deaths": 2.984375,
+     "thread_hits": 0.796875,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 445644800,
+     "clear_rate": 0.85546875,
+     "damage": 0.9819343067028967,
+     "seconds": 490.4,
+     "deaths": 2.94140625,
+     "thread_hits": 0.87109375,
+     "purifies": 0.0234375
+    },
+    {
+     "steps": 460587008,
+     "clear_rate": 0.8671875,
+     "damage": 0.9794277272976615,
+     "seconds": 489.21940104166663,
+     "deaths": 2.73828125,
+     "thread_hits": 0.90234375,
+     "purifies": 0.0234375
+    },
+    {
+     "steps": 475791360,
+     "clear_rate": 0.8671875,
+     "damage": 0.9828041015716735,
+     "seconds": 483.29667968750005,
+     "deaths": 2.91796875,
+     "thread_hits": 0.85546875,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 490733568,
+     "clear_rate": 0.89453125,
+     "damage": 0.9816502069788839,
+     "seconds": 486.345703125,
+     "deaths": 2.6875,
+     "thread_hits": 0.8359375,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 505675776,
+     "clear_rate": 0.87890625,
+     "damage": 0.9838235645038367,
+     "seconds": 485.1357421875,
+     "deaths": 2.62109375,
+     "thread_hits": 0.85546875,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 520617984,
+     "clear_rate": 0.89453125,
+     "damage": 0.9855785318468406,
+     "seconds": 482.0688151041667,
+     "deaths": 2.69140625,
+     "thread_hits": 0.828125,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 535560192,
+     "clear_rate": 0.9375,
+     "damage": 0.9912622475385433,
+     "seconds": 485.30338541666663,
+     "deaths": 2.46484375,
+     "thread_hits": 0.62109375,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 550764544,
+     "clear_rate": 0.8984375,
+     "damage": 0.9852106630132766,
+     "seconds": 480.6524739583333,
+     "deaths": 2.421875,
+     "thread_hits": 0.82421875,
+     "purifies": 0.0078125
+    },
+    {
+     "steps": 550764544,
+     "clear_rate": 0.94140625,
+     "damage": 0.9932014316655113,
+     "seconds": 486.0750651041667,
+     "deaths": 2.58203125,
+     "thread_hits": 0.703125,
+     "purifies": 0.00390625
+    }
+   ]
+  },
+  "n15_near": {
+   "config": {
+    "name": "n15_near",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 14,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 256,
+    "resume": "snap/l15_attack/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "628efcc",
+    "sim_commit": "7c3ae93"
+   },
+   "eval": [
+    {
+     "steps": 415760384,
+     "clear_rate": 0.80859375,
+     "damage": 0.9727598214303725,
+     "seconds": 487.97421875,
+     "deaths": 2.9453125,
+     "thread_hits": 0.8359375,
+     "purifies": 0.0078125
+    },
+    {
+     "steps": 430702592,
+     "clear_rate": 0.8515625,
+     "damage": 0.9803520030854997,
+     "seconds": 495.88404947916666,
+     "deaths": 2.984375,
+     "thread_hits": 0.82421875,
+     "purifies": 0.01953125
+    },
+    {
+     "steps": 445644800,
+     "clear_rate": 0.859375,
+     "damage": 0.9827521679399069,
+     "seconds": 489.5799479166667,
+     "deaths": 2.83203125,
+     "thread_hits": 0.69921875,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 460587008,
+     "clear_rate": 0.83984375,
+     "damage": 0.9758289347391838,
+     "seconds": 485.64628906250005,
+     "deaths": 2.8359375,
+     "thread_hits": 0.80859375,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 475791360,
+     "clear_rate": 0.8828125,
+     "damage": 0.9786370176771015,
+     "seconds": 483.60247395833335,
+     "deaths": 2.77734375,
+     "thread_hits": 0.8359375,
+     "purifies": 0.00390625
+    },
+    {
+     "steps": 490733568,
+     "clear_rate": 0.89453125,
+     "damage": 0.9881806972189224,
+     "seconds": 489.828515625,
+     "deaths": 2.63671875,
+     "thread_hits": 0.6953125,
+     "purifies": 0.02734375
+    },
+    {
+     "steps": 505675776,
+     "clear_rate": 0.92578125,
+     "damage": 0.9883831523875415,
+     "seconds": 485.934375,
+     "deaths": 2.62109375,
+     "thread_hits": 0.76953125,
+     "purifies": 0.0078125
+    },
+    {
+     "steps": 520617984,
+     "clear_rate": 0.90234375,
+     "damage": 0.9887869571102783,
+     "seconds": 484.03802083333335,
+     "deaths": 2.625,
+     "thread_hits": 0.7109375,
+     "purifies": 0.0078125
+    },
+    {
+     "steps": 535560192,
+     "clear_rate": 0.94921875,
+     "damage": 0.9946840547163447,
+     "seconds": 484.8536458333333,
+     "deaths": 2.4921875,
+     "thread_hits": 0.6015625,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 550764544,
+     "clear_rate": 0.94921875,
+     "damage": 0.9940769355562225,
+     "seconds": 484.9354166666667,
+     "deaths": 2.4453125,
+     "thread_hits": 0.63671875,
+     "purifies": 0.0078125
+    },
+    {
+     "steps": 550764544,
+     "clear_rate": 0.94921875,
+     "damage": 0.9949163437704556,
+     "seconds": 484.49283854166663,
+     "deaths": 2.4609375,
+     "thread_hits": 0.59375,
+     "purifies": 0.01171875
+    }
+   ]
+  },
+  "o15_s15": {
+   "config": {
+    "name": "o15_s15",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 15,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 512,
+    "resume": "snap/n15_near/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "628efcc",
+    "sim_commit": "7c3ae93"
+   },
+   "eval": [
+    {
+     "steps": 565968896,
+     "clear_rate": 0.91015625,
+     "damage": 0.990744716721565,
+     "seconds": 485.2882486979167,
+     "deaths": 2.525390625,
+     "thread_hits": 0.79296875,
+     "purifies": 0.009765625
+    },
+    {
+     "steps": 580911104,
+     "clear_rate": 0.9296875,
+     "damage": 0.9920515699741372,
+     "seconds": 488.3954752604166,
+     "deaths": 2.529296875,
+     "thread_hits": 0.6796875,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 595853312,
+     "clear_rate": 0.947265625,
+     "damage": 0.9944336349190053,
+     "seconds": 486.01839192708337,
+     "deaths": 2.45703125,
+     "thread_hits": 0.56640625,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 610795520,
+     "clear_rate": 0.94140625,
+     "damage": 0.9939458124599696,
+     "seconds": 482.89905598958336,
+     "deaths": 2.490234375,
+     "thread_hits": 0.669921875,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 625999872,
+     "clear_rate": 0.955078125,
+     "damage": 0.9942003545438638,
+     "seconds": 485.19248046875003,
+     "deaths": 2.357421875,
+     "thread_hits": 0.541015625,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 640942080,
+     "clear_rate": 0.95703125,
+     "damage": 0.9962933808801608,
+     "seconds": 487.52838541666665,
+     "deaths": 2.28515625,
+     "thread_hits": 0.57421875,
+     "purifies": 0.005859375
+    },
+    {
+     "steps": 655884288,
+     "clear_rate": 0.958984375,
+     "damage": 0.9949443056902965,
+     "seconds": 482.7149739583333,
+     "deaths": 2.19921875,
+     "thread_hits": 0.5625,
+     "purifies": 0.009765625
+    },
+    {
+     "steps": 670826496,
+     "clear_rate": 0.9375,
+     "damage": 0.9940761128973463,
+     "seconds": 479.687890625,
+     "deaths": 2.330078125,
+     "thread_hits": 0.662109375,
+     "purifies": 0.005859375
+    },
+    {
+     "steps": 685768704,
+     "clear_rate": 0.96875,
+     "damage": 0.9947567402441564,
+     "seconds": 479.40498046874995,
+     "deaths": 2.1875,
+     "thread_hits": 0.583984375,
+     "purifies": 0.017578125
+    },
+    {
+     "steps": 700973056,
+     "clear_rate": 0.970703125,
+     "damage": 0.9966403105354402,
+     "seconds": 479.43134765624995,
+     "deaths": 2.18359375,
+     "thread_hits": 0.48828125,
+     "purifies": 0.00390625
+    },
+    {
+     "steps": 700973056,
+     "clear_rate": 0.978515625,
+     "damage": 0.9982373623402054,
+     "seconds": 479.90686848958336,
+     "deaths": 2.158203125,
+     "thread_hits": 0.53125,
+     "purifies": 0.0078125
+    }
+   ]
+  },
+  "o15_s16": {
+   "config": {
+    "name": "o15_s16",
+    "steps": 150000000,
+    "n_envs": 2048,
+    "n_steps": 128,
+    "batch_size": 8192,
+    "epochs": 4,
+    "lr": 0.0003,
+    "lr_end": 3e-05,
+    "net": [
+     256,
+     256
+    ],
+    "value_net": null,
+    "memory": null,
+    "objects": null,
+    "object_layers": 1,
+    "zoom": null,
+    "ent_coef": 0.008,
+    "ent_end": null,
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "job": "basic",
+    "damage_mult": 1.5,
+    "late_wear": 0.0,
+    "late_altar": 0.0,
+    "late_start": [
+     0.8,
+     0.1
+    ],
+    "curriculum": 0.6,
+    "skull_lost": -16.0,
+    "defeat": null,
+    "hp_value": null,
+    "retry_share": 0.0,
+    "altar_start": 0.0,
+    "survive": null,
+    "heal_bonus": null,
+    "seed": 16,
+    "device": "cuda",
+    "torch_threads": 1,
+    "eval_every": 15000000,
+    "eval_episodes": 512,
+    "resume": "snap/n15_near/best.zip",
+    "teach": null,
+    "teach_coef": 1.0,
+    "teach_end": null,
+    "teach_until": 0.7,
+    "teach_batch": 2048,
+    "value_warmup": 0,
+    "commit": "628efcc",
+    "sim_commit": "7c3ae93"
+   },
+   "eval": [
+    {
+     "steps": 565968896,
+     "clear_rate": 0.92578125,
+     "damage": 0.9901443257513165,
+     "seconds": 487.53460286458335,
+     "deaths": 2.576171875,
+     "thread_hits": 0.7578125,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 580911104,
+     "clear_rate": 0.93359375,
+     "damage": 0.9916660155995487,
+     "seconds": 488.74498697916664,
+     "deaths": 2.44921875,
+     "thread_hits": 0.76171875,
+     "purifies": 0.015625
+    },
+    {
+     "steps": 595853312,
+     "clear_rate": 0.923828125,
+     "damage": 0.9913327783651766,
+     "seconds": 488.31702473958336,
+     "deaths": 2.54296875,
+     "thread_hits": 0.763671875,
+     "purifies": 0.005859375
+    },
+    {
+     "steps": 610795520,
+     "clear_rate": 0.93359375,
+     "damage": 0.9912700684490119,
+     "seconds": 484.2322591145833,
+     "deaths": 2.392578125,
+     "thread_hits": 0.71875,
+     "purifies": 0.009765625
+    },
+    {
+     "steps": 625999872,
+     "clear_rate": 0.9453125,
+     "damage": 0.994011374054935,
+     "seconds": 486.011328125,
+     "deaths": 2.4453125,
+     "thread_hits": 0.72265625,
+     "purifies": 0.005859375
+    },
+    {
+     "steps": 640942080,
+     "clear_rate": 0.94140625,
+     "damage": 0.9946505986445118,
+     "seconds": 485.3023111979167,
+     "deaths": 2.390625,
+     "thread_hits": 0.669921875,
+     "purifies": 0.021484375
+    },
+    {
+     "steps": 655884288,
+     "clear_rate": 0.9375,
+     "damage": 0.9938679765919005,
+     "seconds": 487.83681640625,
+     "deaths": 2.341796875,
+     "thread_hits": 0.70703125,
+     "purifies": 0.01171875
+    },
+    {
+     "steps": 670826496,
+     "clear_rate": 0.978515625,
+     "damage": 0.9977269863447873,
+     "seconds": 481.04583333333335,
+     "deaths": 2.203125,
+     "thread_hits": 0.5625,
+     "purifies": 0.005859375
+    },
+    {
+     "steps": 685768704,
+     "clear_rate": 0.970703125,
+     "damage": 0.9965452831893344,
+     "seconds": 479.02086588541664,
+     "deaths": 2.21875,
+     "thread_hits": 0.51953125,
+     "purifies": 0.009765625
+    },
+    {
+     "steps": 700973056,
+     "clear_rate": 0.95703125,
+     "damage": 0.9941869414051325,
+     "seconds": 478.0696614583333,
+     "deaths": 2.162109375,
+     "thread_hits": 0.548828125,
+     "purifies": 0.001953125
+    },
+    {
+     "steps": 700973056,
+     "clear_rate": 0.970703125,
+     "damage": 0.9969280322293343,
+     "seconds": 479.5525390625,
+     "deaths": 2.21484375,
+     "thread_hits": 0.55078125,
+     "purifies": 0.005859375
+    }
+   ]
+  }
+ }
+}
