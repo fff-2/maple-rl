@@ -24,7 +24,7 @@ from focus import Focus
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO, object_slots, play
 from mirror import MirrorPPO
-from networks import policy_kwargs
+from networks import SUMMARIES, policy_kwargs
 from taught import GuidedPPO, TaughtPPO
 
 ROOT = Path(__file__).parent
@@ -366,6 +366,16 @@ def parse_args() -> argparse.Namespace:
         "--memory", type=int, metavar="칸", help="GRU 기억의 크기. 주면 기억이 있는 정책을 쓴다"
     )
     p.add_argument(
+        "--memory-apart",
+        action="store_true",
+        help="기억을 정책과 가치에 따로 두고, 은닉층에는 관측 그대로와 기억을 넣는다",
+    )
+    p.add_argument(
+        "--summary",
+        choices=list(SUMMARIES),
+        help="관측에 붙일 요약. objects는 물체를 보는 얇은 트랜스포머, picture는 앞날을 그린 그림을 보는 CNN",
+    )
+    p.add_argument(
         "--objects",
         type=int,
         metavar="칸",
@@ -540,6 +550,8 @@ def parse_args() -> argparse.Namespace:
     args = p.parse_args()
     if args.objects and not args.memory:
         p.error("--objects에는 --memory가 필요하다")
+    if args.summary and (args.memory or args.zoom):
+        p.error("--summary는 --memory, --zoom과 함께 쓸 수 없다")
     if args.teach and (args.memory or not args.resume):
         p.error("--teach는 --resume과 함께, --memory 없이 쓴다")
     if args.guide and (args.memory or args.teach or not args.resume):
@@ -692,9 +704,9 @@ def main() -> None:
             )
             print(f"답이 있는 장면 {len(notes):,}개")
     else:
-        policy = policy_kwargs(args.net, args.zoom, args.value_net)
+        policy = policy_kwargs(args.net, args.zoom, args.value_net, args.summary)
         if args.memory:
-            policy["memory"] = args.memory
+            policy |= {"memory": args.memory, "apart": args.memory_apart}
             if args.objects:
                 policy["objects"] = {
                     "size": args.objects,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import itertools
 import json
 import zipfile
@@ -75,14 +76,25 @@ class ObjectView(nn.Module):
 
 
 class MemoryPolicy(MaskableActorCriticPolicy):
-    """관측을 요약하고(Tanh), GRU로 지난 일을 기억한 뒤, 요약과 기억을 함께 보고 행동과 가치를 정한다."""
+    """관측을 요약하고(Tanh), GRU로 지난 일을 기억한 뒤, 요약과 기억을 함께 보고 행동과 가치를 정한다.
 
-    def __init__(self, *args, memory: int = 256, objects: dict | None = None, **kwargs) -> None:
-        self.memory, self.objects = memory, objects
+    `apart`면 기억이 정책과 가치에 하나씩 따로 있고, 은닉층은 요약 대신 관측 그대로와 기억을 받는다.
+    보통의 정책에 기억만 더한 모양이라, 기억이 쓸모 있는지 공정하게 견줄 수 있다.
+    """
+
+    def __init__(
+        self,
+        *args,
+        memory: int = 256,
+        objects: dict | None = None,
+        apart: bool = False,
+        **kwargs,
+    ) -> None:
+        self.memory, self.objects, self.apart = memory, objects, apart
         super().__init__(*args, **kwargs)
 
     def _get_constructor_parameters(self) -> dict:
-        mine = {"memory": self.memory, "objects": self.objects}
+        mine = {"memory": self.memory, "objects": self.objects, "apart": self.apart}
         return {**super()._get_constructor_parameters(), **mine}
 
     def _build_mlp_extractor(self) -> None:
@@ -94,26 +106,44 @@ class MemoryPolicy(MaskableActorCriticPolicy):
         nn.init.orthogonal_(self.look[0].weight, np.sqrt(2))
         for name, p in self.gru.named_parameters():
             nn.init.zeros_(p) if "bias" in name else nn.init.orthogonal_(p)
+        if self.apart:
+            self.look_value, self.gru_value = copy.deepcopy(self.look), copy.deepcopy(self.gru)
         self.mlp_extractor = MlpExtractor(
-            2 * size, net_arch=self.net_arch, activation_fn=self.activation_fn, device=self.device
+            inputs + size if self.apart else 2 * size,
+            net_arch=self.net_arch,
+            activation_fn=self.activation_fn,
+            device=self.device,
         )
 
     def blank(self, n: int) -> torch.Tensor:
-        return torch.zeros(1, n, self.memory, device=self.device)
+        return torch.zeros(1, n, (1 + self.apart) * self.memory, device=self.device)
 
     def unroll(self, obs, state, starts):
         """`obs`는 (시간, 전투, 관측). 새 전투가 시작되는 시점(`starts`)마다 기억을 비운다."""
-        seen = self.look(obs if self.view is None else torch.cat([obs, self.view(obs)], -1))
+        inputs = obs if self.view is None else torch.cat([obs, self.view(obs)], -1)
+        if self.apart:
+            mine, other = state.split(self.memory, -1)
+            pi, mine = self.remember(self.gru, self.look(inputs), mine, starts)
+            vf, other = self.remember(self.gru_value, self.look_value(inputs), other, starts)
+            pi = self.mlp_extractor.forward_actor(torch.cat([inputs, pi], -1))
+            vf = self.mlp_extractor.forward_critic(torch.cat([inputs, vf], -1))
+            state = torch.cat([mine, other], -1)
+        else:
+            seen = self.look(inputs)
+            out, state = self.remember(self.gru, seen, state, starts)
+            pi, vf = self.mlp_extractor(torch.cat([seen, out], -1))
+        return self.action_net(pi), self.value_net(vf).squeeze(-1), state
+
+    @staticmethod
+    def remember(gru, seen, state, starts):
         # 새 전투가 없는 구간은 한 번에 계산한다
-        cuts = [0, *(torch.where(starts[1:].any(1))[0] + 1).tolist(), len(obs)]
+        cuts = [0, *(torch.where(starts[1:].any(1))[0] + 1).tolist(), len(seen)]
         parts = []
         for a, b in itertools.pairwise(cuts):
             state = state * (~starts[a])[None, :, None]
-            out, state = self.gru(seen[a:b], state)
+            out, state = gru(seen[a:b], state)
             parts.append(out)
-        both = torch.cat([seen, torch.cat(parts)], -1)
-        pi, vf = self.mlp_extractor(both)
-        return self.action_net(pi), self.value_net(vf).squeeze(-1), state
+        return torch.cat(parts), state
 
 
 def log_probs(logits: torch.Tensor, masks: torch.Tensor) -> torch.Tensor:

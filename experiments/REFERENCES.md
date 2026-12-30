@@ -143,3 +143,39 @@
 | [tscmoo/pluto](https://github.com/tscmoo/pluto) | 스타크래프트 AI의 공식 저장소(실행 파일과 설명) | 전체 | 3.24 |
 | [hwkim3330/pluto-re](https://github.com/hwkim3330/pluto-re) | Pluto를 제3자가 분석한 기록. 개발자가 확인한 것이 아니다 | 본문 일부 | 3.24, 3.26 |
 | [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3), [sb3-contrib](https://github.com/Stable-Baselines-Team/stable-baselines3-contrib) | 학습에 쓰는 라이브러리 | 사용 중 | 전체 |
+
+## 신경망 구조: CNN, 물체별 처리, 크기 (3.51절)
+
+| 자료 | 무엇을 봤나 | 확인한 정도 |
+|---|---|---|
+| [CURL: Contrastive Unsupervised Representations for RL](https://arxiv.org/abs/2004.04136) | 같은 과제를 화면으로만 배우면 숫자 상태보다 크게 뒤진다 | 본문 일부 |
+| [TinyLidarNet](https://arxiv.org/abs/2410.07447) | 271~1,081칸 라이다 줄에서 1차원 CNN이 MLP보다 나음(모방 학습) | 본문 일부 |
+| [HU2NUT (보행자 사이 로봇 이동)](https://arxiv.org/abs/2612.12609) | 라이다 한 장은 MLP도 95.6%, 여섯 장을 쌓으면 CNN만 배움(PPO) | 본문 일부 |
+| [Architecture Is All You Need](https://arxiv.org/abs/2510.14947) | 11×11 높이 지도에서 CNN과 MLP가 대체로 비슷함 | 본문 일부 |
+| [Towards Optimally Decentralized Multi-Robot Collision Avoidance via Deep RL (Long 외)](https://arxiv.org/abs/1709.10082) | PPO와 1차원 CNN을 쓴 로봇 회피. MLP와의 비교는 없음 | 본문 일부 |
+| [Robot Navigation with Map-Based DRL](https://arxiv.org/abs/2002.04349) | 몸 둘레 지도와 2차원 CNN. 알고리즘도 함께 달라 비교가 섞임 | 본문 일부 |
+| [Learning Obstacle Representations for Neural Motion Planning](https://arxiv.org/abs/2008.11174) | 격자 CNN 44.5%, 점 집합 신경망 83~99.5%. 격자는 경계를 뭉갠다 | 본문 일부 |
+| [NavRep](https://arxiv.org/abs/2012.04406) | 라이다를 CNN으로 배운 쪽이 정확한 위치를 받은 쪽을 넘지 못함 | 본문 일부 |
+| [Teacher-student curriculum learning for RL](https://arxiv.org/abs/2210.17368) | 25×25 격자 PPO. CNN이 어려운 데서 낫지만 MLP가 덜 흔들림 | 본문 일부 |
+| [On the Interplay Between Sparsity and Training in Deep RL](https://arxiv.org/abs/2501.16729) | 이웃 칸만 잇는 구조가 끝까지 배우면 완전연결보다 낮음 | 본문 일부 |
+| [Decentralized Control of Quadrotor Swarms with End-to-end Deep RL](https://arxiv.org/abs/2109.07735) | 이웃을 이어 붙인 MLP는 자주 부딪히고 DeepSets와 attention은 피함 | 본문 일부 |
+| [Collision Avoidance and Navigation for a Quadrotor Swarm Using End-to-end Deep RL](https://arxiv.org/abs/2309.13285) | 장애물 목록을 몸 둘레 거리값으로 바꾸자 0.10→0.79, attention을 더하면 0.88 | 본문 일부 |
+| [Dynamic Input for Deep RL in Autonomous Driving](https://arxiv.org/abs/1907.10994) | 차선 변경에서 DeepSets가 고정 칸 MLP보다 몇 % 나음 | 본문 일부 |
+| [Social Attention for Autonomous Decision-Making in Dense Traffic](https://arxiv.org/abs/1911.12250) | 크기를 맞춘 비교에서 목록 MLP가 가장 나쁘고 attention이 가장 나음 | 본문 일부 |
+| [Policy Architectures for Compositional Generalization in Control](https://arxiv.org/abs/2203.05960) | 물체가 하나면 비슷하고 둘 이상이면 DeepSets와 attention이 빠름 | 본문 일부 |
+| [Exchangeable Input Representations for RL](https://arxiv.org/abs/2003.09022) | PPO. 늘어놓은 입력은 물체 2개를 넘으면 못 풀고 attention은 10개까지 | 본문 일부 |
+| [Entity-based RL for Autonomous Cyber Defence](https://arxiv.org/abs/2410.17647) | 칸의 뜻이 고정이면 MLP도 물체 트랜스포머와 비슷 | 본문 일부 |
+| [Collision Avoidance in Pedestrian-Rich Environments with Deep RL](https://arxiv.org/abs/1910.11689) | 정해진 칸과 LSTM의 성능이 비슷 | 본문 일부 |
+| [구슬 나르기 PPO에서 MLP와 DeepSets 비교 (arXiv 2606.01332)](https://arxiv.org/abs/2606.01332) | 처음부터 물체 5개로 배우면 MLP와 DeepSets가 비슷 | 본문 일부 |
+| [Relational Deep Reinforcement Learning](https://arxiv.org/abs/1806.01830) | 스타크래프트 미니게임 7개 중 5개에서 attention이 나음 | 본문 일부 |
+| [AlphaStar](https://www.nature.com/articles/s41586-019-1724-z) | 유닛에 트랜스포머를 씀. 뺐을 때의 수치는 확인 못 함 | 요약·검색 |
+| [Emergent Tool Use From Multi-Agent Autocurricula](https://arxiv.org/abs/1909.07528) | 숨바꼭질. 물체를 attention으로 봄 | 요약·검색 |
+| [Mind the Phase](https://arxiv.org/abs/2609.06958) | 병렬 4,096개 PPO에서 학습률을 맞추면 SimBa와 MLP가 비슷 | 본문 일부 |
+| [Stable Gradients for Stable Learning at Scale in Deep RL](https://arxiv.org/abs/2506.15544) | 기본 PPO는 망을 키우면 무너지고 잔차와 Kron 옵티마이저로 버팀 | 본문 일부 |
+| [Scaling laws for single-agent RL](https://arxiv.org/abs/2301.13442) | 폭을 키우면 학습률을 그만큼 줄여야 함 | 본문 일부 |
+| [No Representation, No Trust](https://arxiv.org/abs/2405.00662) | PPO도 특징이 무너지며 성적이 떨어질 수 있음 | 본문 일부 |
+| [When Does Muon Help Agentic RL](https://arxiv.org/abs/2607.16169) | Muon의 RL 결과는 언어 모델뿐. 게임 PPO 근거는 찾지 못함 | 요약·검색 |
+| [Pion](https://arxiv.org/abs/2605.19282) | 위와 함께 찾은 옵티마이저 자료 | 요약·검색 |
+| [탄막 게임 강화학습 (IPSJ 240726)](https://ipsj.ixsq.nii.ac.jp/records/240726) | 화면 입력 탄막 피하기에서 학습법 비교 | 초록만 |
+| [탄막 게임을 광선으로 감지한 DQN (2024)](https://doi.org/10.1145/3650215.3650381) | 입력 형태별 성적은 확인 못 함 | 요약·검색 |
+| [총알 위치와 CNN을 쓴 학부 포스터 (2019)](https://docs.lib.purdue.edu/purc/2019/Posters/59) | 입력 형태별 성적은 확인 못 함 | 요약·검색 |
