@@ -77,6 +77,21 @@ def rate(left: float, first: float, last: float, cosine: bool = False) -> float:
     return last + (first - last) * left
 
 
+class HeldRate:
+    """마지막 난도에 닿을 때까지 가장 높은 학습률을 지키고, 그 뒤 남은 학습 동안 줄인다. 늦어도 절반부터는 줄인다."""
+
+    def __init__(self, reached, first: float, last: float, cosine: bool = False) -> None:
+        self.reached, self.first, self.last, self.cosine = reached, first, last, cosine
+        self.start: float | None = None
+
+    def __call__(self, left: float) -> float:
+        if self.start is None and (left <= 0.5 or self.reached()):
+            self.start = max(left, 1e-9)
+        if self.start is None:
+            return self.first
+        return rate(min(left / self.start, 1.0), self.first, self.last, self.cosine)
+
+
 def level(text: str) -> tuple[float, float, float]:
     mult, mist, downed = map(float, text.split(":"))
     return mult, mist, downed
@@ -437,6 +452,11 @@ def parse_args() -> argparse.Namespace:
         help="--lr-end까지 코사인 곡선으로 줄인다. 처음에는 높게 머물고 끝에서 천천히 멈춘다",
     )
     p.add_argument(
+        "--lr-hold",
+        action="store_true",
+        help="--levels의 마지막 난도에 닿을 때까지(늦어도 절반까지) --lr을 지키고 그 뒤부터 줄인다",
+    )
+    p.add_argument(
         "--net", type=int, nargs="+", default=[256, 256], metavar="칸", help="은닉층 크기"
     )
     p.add_argument("--value-net", type=int, nargs="+", metavar="칸", help="가치망만 다르게 할 때")
@@ -501,6 +521,18 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--killed", type=float, help="죽을 때마다 --skull-lost에 더하는 보상")
     p.add_argument(
         "--damage-reward", type=float, help="보스 HP 100%%를 깎는 데 주는 보상. 비우면 기본값 100"
+    )
+    p.add_argument(
+        "--candle-progress",
+        type=float,
+        help="촛불을 다 켰을 때 나쁜 상태의 점수를 줄이는 비율(0~0.6). 비우면 기본값 0.6",
+    )
+    p.add_argument(
+        "--late-scythe",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="해골 2개로 후반에서 시작할 때 첫 낫까지 남은 시간도 고르게 뽑을 비율",
     )
     p.add_argument("--defeat", type=float, help="패배와 시간 초과의 보상. 비우면 기본값")
     p.add_argument("--hp-value", type=float, help="HP 100%%의 가치. 비우면 기본값")
@@ -666,8 +698,10 @@ def parse_args() -> argparse.Namespace:
         p.error("--mirror는 --random-threads 1 --random-start 1과 함께 쓴다")
     if args.mirror and (args.memory or args.teach or args.guide):
         p.error("--mirror는 --memory, --teach, --guide와 함께 쓸 수 없다")
-    if args.lr_cosine and args.lr_end is None:
-        p.error("--lr-cosine에는 --lr-end가 필요하다")
+    if (args.lr_cosine or args.lr_hold) and args.lr_end is None:
+        p.error("--lr-cosine과 --lr-hold에는 --lr-end가 필요하다")
+    if args.lr_hold and not args.levels:
+        p.error("--lr-hold는 --levels와 함께 쓴다")
     if args.levels and args.heal_bonus:
         p.error("--levels는 --heal-bonus와 함께 쓸 수 없다")
     if args.focus_starts and (args.curriculum or args.late_start[0] or args.few_lives):
@@ -713,6 +747,8 @@ def main() -> None:
         mist_damage=args.tough[0],
         downed_damage=args.tough[1],
         damage_reward=args.damage_reward,
+        candle_progress=args.candle_progress,
+        late_scythe=args.late_scythe,
     )
     env = RewardScale(battles, args.gamma)
     rank = (
@@ -741,7 +777,8 @@ def main() -> None:
     ]
     if args.levels:
         skulls = 2 if args.two_lives == 1 else 5
-        callbacks.append(Levels(battles.sim, args.levels, args.level_up, args.level_mix, skulls))
+        ladder = Levels(battles.sim, args.levels, args.level_up, args.level_mix, skulls)
+        callbacks.append(ladder)
     if args.curriculum:
         skulls = 2 if args.two_lives == 1 else 5
         callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum, skulls))
@@ -766,8 +803,14 @@ def main() -> None:
         callbacks.append(FewLives(battles.sim, args.few_lives, stages))
     whole = 1.0  # 이번 학습을 시작할 때 SB3가 알려 주는 '남은 비율'
 
+    held = None
+    if args.lr_hold:
+        top = len(args.levels) - 1
+        held = HeldRate(lambda: ladder.now == top, args.lr, args.lr_end, args.lr_cosine)
+
     def falling_rate(left: float) -> float:
-        return rate(min(left / whole, 1.0), args.lr, args.lr_end, args.lr_cosine)
+        left = min(left / whole, 1.0)
+        return held(left) if held else rate(left, args.lr, args.lr_end, args.lr_cosine)
 
     hyper = {
         "n_steps": args.n_steps,

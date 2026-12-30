@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from train_ppo import Levels, level, rate
+from train_ppo import HeldRate, Levels, level, rate
 
 
 class Sim:
@@ -57,3 +57,13 @@ def test_cosine_rate_stays_high_first_and_ends_softly():
     assert line[0] == curve[0] == 1e-3 and curve[-1] == pytest.approx(1e-4)
     assert line[2] == pytest.approx(curve[2])
     assert curve[1] > line[1] and curve[3] < line[3]
+
+
+def test_held_rate_waits_for_the_last_level_but_not_forever():
+    at_top = [False]
+    r = HeldRate(lambda: at_top[0], 1e-3, 1e-4)
+    assert r(1.0) == r(0.8) == 1e-3
+    at_top[0] = True
+    assert r(0.8) == 1e-3 and r(0.4) == pytest.approx(5.5e-4) and r(0.0) == pytest.approx(1e-4)
+    late = HeldRate(lambda: False, 1e-3, 1e-4)
+    assert late(0.6) == 1e-3 and late(0.5) == 1e-3 and late(0.25) == pytest.approx(5.5e-4)
