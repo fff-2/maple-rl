@@ -618,6 +618,12 @@ def parse_args() -> argparse.Namespace:
         help="플레이어와 보스를 무작위 자리에 놓고 시작할 비율. 한쪽 구석에 매이지 않게 한다",
     )
     p.add_argument(
+        "--hit-damage",
+        type=float,
+        default=1.0,
+        help="보스와 소환수의 공격, 투사체, 영혼 조각의 피해 배율 (웹의 익스트림은 1.5)",
+    )
+    p.add_argument(
         "--tough",
         type=float,
         nargs=2,
@@ -785,6 +791,7 @@ def main() -> None:
         block_altar=args.block_altar,
         mist_damage=args.tough[0],
         downed_damage=args.tough[1],
+        hit_damage=args.hit_damage,
         damage_reward=args.damage_reward,
         candle_progress=args.candle_progress,
         late_scythe=args.late_scythe,
@@ -812,6 +819,7 @@ def main() -> None:
             damage_mult=args.damage_mult,
             mist_damage=args.tough[0],
             downed_damage=args.tough[1],
+            hit_damage=args.hit_damage,
         )
     ]
     if args.levels:
@@ -845,6 +853,7 @@ def main() -> None:
             "damage_mult": args.damage_mult,
             "mist_damage": args.tough[0],
             "downed_damage": args.tough[1],
+            "hit_damage": args.hit_damage,
             "gamma": args.gamma,
         }
         teacher = Teacher(1280, 256, args.seed * 100_000_000 + 80_000_000, threads=4, **goal)
