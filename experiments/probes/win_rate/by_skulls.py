@@ -33,12 +33,23 @@ def main() -> None:
     p.add_argument("model")
     p.add_argument("--seed", type=int, default=3_700_000_000)
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--damage-mult", type=float, default=1.5)
+    p.add_argument(
+        "--quick", action="store_true", help="해골 4, 3, 2개만 512판씩, 제단은 막지 않음"
+    )
     args = p.parse_args()
     torch.set_num_threads(1)
     policy = MaskablePPO.load(args.model, device="cuda").policy
+    # 관측과 행동이 적던 예전 모델은 앞부분만 쓴다.
+    n_obs, n_act = policy.observation_space.shape[0], policy.action_space.n
     live = []
-    for name, n, block, rules in CASES:
-        sim = maple_sim.VecSim(n, seed=args.seed, threads=args.threads, damage_mult=1.5, **rules)
+    cases = CASES
+    if args.quick:
+        cases = [(c[0], 512, *c[2:]) for c in CASES if "skulls" in c[3] and not c[2]]
+    for name, n, block, rules in cases:
+        sim = maple_sim.VecSim(
+            n, seed=args.seed, threads=args.threads, damage_mult=args.damage_mult, **rules
+        )
         live.append([name, n, block, sim, *sim.reset_batch(args.seed), {}])
     while live:
         masks = [np.array(c[5]) for c in live]
@@ -46,8 +57,8 @@ def main() -> None:
             if c[2]:
                 mask[:, ALTAR] = False
         with torch.no_grad():
-            obs = torch.as_tensor(np.concatenate([c[4] for c in live]), device="cuda")
-            mask = torch.as_tensor(np.concatenate(masks), device="cuda")
+            obs = torch.as_tensor(np.concatenate([c[4] for c in live])[:, :n_obs], device="cuda")
+            mask = torch.as_tensor(np.concatenate(masks)[:, :n_act], device="cuda")
             acts = heads(policy, obs, mask)[0].argmax(1).cpu().numpy().astype(np.int64)
         for c, act in zip(live, np.split(acts, np.cumsum([c[1] for c in live])[:-1]), strict=True):
             c[4], _, _, c[5], done = c[3].step_batch(act)
