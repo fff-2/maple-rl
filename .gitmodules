@@ -1,3 +1,4 @@
 [submodule "sim"]
 	path = sim
 	url = https://github.com/fff-2/maple-sim.git
+	branch = main

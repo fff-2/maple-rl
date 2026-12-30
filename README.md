@@ -81,7 +81,7 @@ sim/              maple-sim (submodule)
 게임 규칙은 전부 maple-sim에 있습니다. 새 버전을 쓰려면 submodule을 올리고 다시 빌드하면 됩니다.
 
 ```bash
-git submodule update --remote sim
+git submodule update --remote --merge sim   # sim의 main을 최신으로
 uv sync
 git add sim && git commit -m "Update simulator"
 ```
