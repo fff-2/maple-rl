@@ -31,6 +31,9 @@ def main() -> None:
     p.add_argument("--n", type=int, default=1024)
     p.add_argument("--seed", type=int, default=3_660_000_000)
     p.add_argument("--bin", type=Path)
+    p.add_argument(
+        "--by-skulls", action="store_true", help="목표 난도에서 해골 2, 3, 4, 5개로 시작"
+    )
     args = p.parse_args()
     torch.set_num_threads(1)
     policy = MaskablePPO.load(args.model, device="cuda").policy
@@ -38,7 +41,12 @@ def main() -> None:
         args.bin.write_bytes(pack([policy], "basic", 1.5))
         policy.to("cuda")
     size = policy.observation_space.shape[0]
-    for name, rules in CASES.items():
+    cases = CASES
+    if args.by_skulls:
+        cases = {
+            f"목표 난도, 해골 {k}개": {"skulls": (1.0, k), **ANY, **HARD} for k in (2, 3, 4, 5)
+        }
+    for name, rules in cases.items():
         sim = maple_sim.VecSim(args.n, seed=args.seed, threads=3, damage_mult=1.5, **rules)
         obs, mask = sim.reset_batch(args.seed)
         ends = {}
@@ -52,8 +60,12 @@ def main() -> None:
         won = np.mean([e["outcome"] == "clear" for e in ends.values()])
         err = 1.96 * (won * (1 - won) / args.n) ** 0.5
         altar = np.mean([e["purifies"] for e in ends.values()])
-        time = np.mean([e["frames"] for e in ends.values()]) / 60 if "frames" in ends[0] else 0
-        print(f"{name}: {won:.1%}±{err:.1%}, 제단 {altar:.1f}번, {time:.0f}초", flush=True)
+        hits = np.mean([e["thread_hits"] for e in ends.values()])
+        late = np.mean([e["outcome"] == "timeout" for e in ends.values()])
+        print(
+            f"{name}: {won:.1%}±{err:.1%}, 제단 {altar:.1f}번, 실 {hits:.1f}번, 시간 초과 {late:.0%}",
+            flush=True,
+        )
 
 
 if __name__ == "__main__":
