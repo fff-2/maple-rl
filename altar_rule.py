@@ -29,6 +29,14 @@ class AltarRule:
     boss_above: float = (
         0.0  # 보스 HP가 이보다 많을 때만 일부러 맞는다. 거의 잡았으면 맞는 위험이 더 크다
     )
+    bank: float | None = (
+        None  # HP가 이보다 많으면 촛불이 하나만 모자랄 때까지 미리 맞아 둔다. 비우면 미리 맞지 않는다
+    )
+    bank_scythe: float = (
+        60.0  # 낫이 이보다 가까우면 미리 맞지 않는다. 빨간 해골은 낫이 오면 사라진다
+    )
+    bank_far: float = 0.0  # 보스가 이 거리(px)보다 멀 때만 미리 맞는다. HP가 4초 넘게 고정돼 있으면 거리와 HP를 보지 않는다
+    flush: float = 0.0  # 미리 맞아 둔 채 낫이 이보다 가까워지면 HP가 많아도 마지막 한 번을 맞는다
     free_hit: bool = True  # 보스가 사라졌거나 HP가 고정된 동안에는 HP와 상관없이 맞는다
     go_hp: float = 0.5  # HP가 이보다 적으면 제단으로 간다
     near: float = 0.0  # 제단이 이 거리(px) 안에 뜨면 HP가 80% 아래이기만 해도 간다
@@ -84,7 +92,14 @@ class AltarRule:
 
         locked = see("hp_lock") > 0
         away = see("boss_away") > 0
-        safe = (hp > self.hit_hp) & (hp < self.hit_below) & ~hurt[:, MID]
+        low = (hp > self.hit_hp) & (hp < self.hit_below)
+        if self.bank is not None:
+            last = (missing == 1) & (low | ((red > 0) & (scythe < self.flush)))
+            apart = see("boss_rel_x").abs() * ARENA >= self.bank_far
+            cheap = ((hp > self.bank) & apart) | (see("hp_lock") * 10 > 4)
+            early = (missing > 1) & cheap & (scythe > self.bank_scythe)
+            low = last | early
+        safe = low & ~hurt[:, MID]
         if self.free_hit:
             safe |= locked | away
         want = ~up & (missing > 0) & (green > missing) & (scythe > self.scythe) & safe & calm

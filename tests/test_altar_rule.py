@@ -93,3 +93,30 @@ def test_it_goes_to_a_thread_only_when_told_to():
     for boss, answer in ((0.5, RIGHT), (0.3, ATTACK)):
         obs[0, AT["boss_hp_ratio"]] = boss
         assert rule(obs, mask, base)[0].item() == answer
+
+
+def test_it_takes_early_hits_until_one_candle_is_missing():
+    rule = AltarRule(hit_below=0.4, free_hit=False, bank=0.7, flush=45.0)
+
+    def answer(hp, green, red, candles, scythe) -> bool:
+        obs = torch.zeros(1, maple_sim.OBS_DIM)
+        for name, v in {
+            "hp_ratio": hp,
+            "green_skulls": green / 5,
+            "red_skulls": red / 5,
+            "candle_ratio": candles,
+            "scythe_timer": scythe / 150,
+            "is_grounded": 1.0,
+            "boss_hp_ratio": 1.0,
+        }.items():
+            obs[0, AT[name]] = v
+        obs[0, AT["thread_danger"] + 18] = 0.5
+        mask = torch.ones(1, maple_sim.NUM_ACTIONS, dtype=torch.bool)
+        return rule(obs, mask, torch.tensor([ATTACK]))[0].item() == RIGHT
+
+    assert answer(0.9, 5, 0, 0, 100) and answer(0.9, 4, 1, 1 / 3, 100)  # 두 번까지 미리 맞고
+    assert not answer(0.9, 3, 2, 2 / 3, 100)  # 하나만 모자라면 HP가 떨어질 때까지 기다린다
+    assert answer(0.3, 3, 2, 2 / 3, 100)
+    assert answer(0.9, 3, 2, 2 / 3, 40)  # 낫이 오기 전에는 정화한다
+    assert not answer(0.3, 5, 0, 0, 100) and not answer(0.9, 5, 0, 0, 40)
+    assert answer(0.3, 2, 0, 0, 100) and not answer(0.9, 2, 0, 0, 100)  # 2개면 한 번으로 된다
