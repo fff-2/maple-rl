@@ -598,6 +598,13 @@ def parse_args() -> argparse.Namespace:
         help="연습이 아닌 전투 가운데 해골 3개나 4개, HP 100%%로 시작할 비율",
     )
     p.add_argument(
+        "--brink",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="빨간 해골이 쌓이고 HP가 10~40%%라, 실에 한 번 더 맞으면 제단이 생기는 상태로 시작할 비율",
+    )
+    p.add_argument(
         "--goal-skulls",
         type=int,
         default=2,
@@ -790,6 +797,7 @@ def main() -> None:
         few_skulls=(args.few_lives, 2),
         skulls=(args.two_lives, 2),
         mid_skulls=args.mid_skulls,
+        brink=args.brink,
         random_threads=args.random_threads,
         random_start=args.random_start,
         block_altar=args.block_altar,
