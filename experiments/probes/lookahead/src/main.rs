@@ -2,9 +2,12 @@
 //! 사용법: lookahead <정책 파일> <전투 수> <배율> <내다볼 스텝> <미래 표본 수> [-|peek|seen] [문턱] [켜는 때] [이어 하기]
 //! 켜는 때: `hp0.5`는 HP가 절반 이하일 때만, `rand0.3`은 30% 확률로 1초씩 미리 해 본다. `hp1`이면 늘 한다.
 //! 이어 하기: `1`이면 행동을 한 번만 해 본다. 없으면 한 번과 6번 가운데 좋은 쪽을 고른다.
+//! 환경 변수 SKULLS=2면 그 해골 수와 HP 100%로 시작하고, RANDOM=1이면 실의 배치를 무작위로 한다.
 //! 표본마다 난수와 숨은 시각을 새로 뽑아 앞으로 나올 패턴을 모르게 한다. `seen`이면 진짜 미래를 본다(속임수, 상한).
 //! `peek`는 난수만 새로 뽑아, 다음 공격과 실이 나오는 시각은 엿본다.
-use sim_core::{policy_mlp::MlpPolicy, world::SimRng, ActionId, Config, EnvDef, Outcome, SimEnv};
+use sim_core::{
+    policy_mlp::MlpPolicy, world::SimRng, ActionId, Config, EnvDef, Outcome, SimEnv, WornStart,
+};
 use std::{sync::Arc, thread};
 
 const SEED: u64 = 3_000_000_000;
@@ -110,6 +113,10 @@ fn choose(env: &SimEnv, policy: &mut MlpPolicy, plan: &Plan) -> ActionId {
     best.1
 }
 
+fn setting(name: &str) -> Option<f64> {
+    std::env::var(name).ok()?.parse().ok()
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let bytes = std::fs::read(&args[0]).unwrap();
@@ -130,9 +137,14 @@ fn main() {
     };
     let mut def = EnvDef {
         damage_mult: num(2),
+        random_threads: setting("RANDOM").unwrap_or(0.0),
         ..EnvDef::default()
     };
     def.reward.skull_lost = -16.0;
+    let skulls = setting("SKULLS").map(|v| v as u32);
+    if skulls.is_some() {
+        (def.reward.death, def.reward.timeout) = (-120.0, -120.0);
+    }
     let cfg = Arc::new(Config::builtin("basic", None, def).unwrap());
     let rows: Vec<_> = thread::scope(|s| {
         let work: Vec<_> = (0..THREADS)
@@ -143,6 +155,14 @@ fn main() {
                     let mut rows = Vec::new();
                     for i in (t..n).step_by(THREADS as usize) {
                         let mut env = SimEnv::new(cfg.clone(), SEED + i);
+                        if let Some(skulls) = skulls {
+                            env.start_worn(WornStart {
+                                player_hp: 1.0,
+                                skulls,
+                                time_left: 1.0,
+                                scythe_left: 1.0,
+                            });
+                        }
                         let (mut deaths, mut down, mut heals) = (0, false, 0);
                         let (mut on, mut steps) = (0, 0);
                         while env.outcome == Outcome::Running {

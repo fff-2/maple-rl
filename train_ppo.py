@@ -148,8 +148,9 @@ class FewLives(BaseCallback):
     TARGET = 0.3  # 지금 단계에서 제단을 해제한 비율이 이 이상이면 올린다
     BATTLES = 400
 
-    def __init__(self, sim, chance: float) -> None:
+    def __init__(self, sim, chance: float, stages: tuple[int, ...] = STAGES) -> None:
         super().__init__()
+        self.STAGES = stages
         self.sim, self.chance, self.stage = sim, chance, 0
         self.solved = {s: deque(maxlen=self.BATTLES) for s in self.STAGES}
         self.cleared = {s: deque(maxlen=self.BATTLES) for s in self.STAGES}
@@ -451,6 +452,13 @@ def parse_args() -> argparse.Namespace:
         metavar="세기",
         help="제단이 뜨면 가서 누르는 손 규칙을 처음에 섞는 세기 α",
     )
+    p.add_argument(
+        "--guide-hit",
+        type=float,
+        default=0.0,
+        metavar="HP",
+        help="규칙이 HP가 이보다 적을 때 일부러 실에 맞는 것까지 가르친다. 0이면 제단에 가는 것만",
+    )
     p.add_argument("--guide-until", type=float, default=0.2, help="α가 0이 되는 학습 지점")
     p.add_argument(
         "--clean", action="store_true", help="한 번 이하로 죽고 이긴 비율이 가장 높은 모델을 고른다"
@@ -556,7 +564,9 @@ def main() -> None:
     if args.altar_start:
         callbacks.append(AltarPractice(battles.sim, args.altar_start))
     if args.few_lives:
-        callbacks.append(FewLives(battles.sim, args.few_lives))
+        # 목숨 2개로 이기는 것이 목표면 연습도 2개에 머문다
+        stages = (2,) if args.two_lives else FewLives.STAGES
+        callbacks.append(FewLives(battles.sim, args.few_lives, stages))
     whole = 1.0  # 이번 학습을 시작할 때 SB3가 알려 주는 '남은 비율'
 
     def falling_rate(left: float) -> float:
@@ -592,7 +602,14 @@ def main() -> None:
             env.measure_scale(model)
         print(f"보상 크기 {np.sqrt(env.ret_rms.var):.2f}")
         if args.guide:
-            model.guide(AltarRule(go_hp=2.0, seek=-1), args.guide, args.guide_until)
+            rule = AltarRule(
+                go_hp=2.0,
+                keep_hp=0.4,
+                hit_below=args.guide_hit,
+                free_hit=False,
+                seek=8 if args.guide_hit else -1,
+            )
+            model.guide(rule, args.guide, args.guide_until)
         if args.teach:
             end = args.teach_coef if args.teach_end is None else args.teach_end
             notes = Notebook.open(args.teach, args.device)

@@ -25,6 +25,7 @@ class AltarRule:
     hit_below: float = 2.0  # HP가 이보다 적을 때만 일부러 맞는다
     free_hit: bool = True  # 보스가 사라졌거나 HP가 고정된 동안에는 HP와 상관없이 맞는다
     go_hp: float = 0.5  # HP가 이보다 적으면 제단으로 간다
+    keep_hp: float = 2.0  # 빨간 해골이 없으면(죽어서 정화할 것이 없으면) HP가 이보다 적을 때만 간다
     near: float = 0.0  # 제단이 이 거리(px) 안에 뜨면 HP가 80% 아래이기만 해도 간다
     seek: int = 8  # 이 칸 안에 있는 실만 맞으러 간다
     scythe: float = 25.0  # 낫이 이보다 가까우면 새로 맞지 않고, 빨간 해골이 있으면 정화하러 간다
@@ -52,6 +53,7 @@ class AltarRule:
         up = see("altar_active") > 0
         close = (rel.abs() * ARENA < self.near) & (hp < 0.8)
         go = up & ((hp < self.go_hp) | close | ((red > 0) & (scythe < self.scythe)))
+        go &= (red > 0) | (hp < self.keep_hp) | (scythe < self.scythe)
         tap = go & mask[:, INTERACT]
         side = torch.where(rel > 0, 1, -1)
         ahead = (threads[rows, MID + side] > 0) | (threads[rows, MID + 2 * side] > 0)
