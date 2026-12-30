@@ -1,5 +1,6 @@
 """altar_attempts.py <모델> <무작위 실 비율>  해골 2개 전투에서 초록 1·빨강 1이 된 뒤 정화까지의 시도가 어떻게 끝나는지 센다."""
 
+import itertools
 import sys
 from collections import Counter
 
@@ -84,7 +85,7 @@ print(
     ", ".join(f"{k} {v / tot:.0%}" for k, v in ends.most_common()),
 )
 ok = [w for w, h in W if h == "정화"]
-print("  정화까지 초: 중앙 %.1f, 90%% %.1f" % (np.median(ok) / 15, np.percentile(ok, 90) / 15))
+print(f"  정화까지 초: 중앙 {np.median(ok) / 15:.1f}, 90% {np.percentile(ok, 90) / 15:.1f}")
 for lab, X, cuts in (
     ("맞을 때 HP", HP, (0, 0.2, 0.4, 0.6, 1.01)),
     ("제단까지 px", D, (0, 300, 700, 1100, 1800)),
@@ -93,6 +94,6 @@ for lab, X, cuts in (
         "  " + lab,
         " | ".join(
             f"{lo:g}~{hi:g}: {np.mean([h == '정화' for x, h in X if lo <= x < hi]):.0%} ({sum(lo <= x < hi for x, _ in X)})"
-            for lo, hi in zip(cuts, cuts[1:])
+            for lo, hi in itertools.pairwise(cuts)
         ),
     )
