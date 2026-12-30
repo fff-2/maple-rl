@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | [Kickstarting Deep Reinforcement Learning](https://arxiv.org/abs/1803.03835) | Simon Schmitt 외, 2018 | Kickstarting. RL 손실에 선생님을 따라 하는 항을 섞고 줄인다. 약 10배 적은 스텝, 최종 42% 높음 | 요약·검색 | 3.29 |
 | [PIRLNav: Pretraining with Imitation and RL Finetuning for ObjectNav](https://arxiv.org/abs/2301.07302) | Ram Ramrakhya 외, 2023 | PIRLNav. 모방 뒤 PPO에 KL 항을 넣고 줄인다 | 요약·검색 | 3.29 |
-| [Fine-tuning Reinforcement Learning Models is Secretly a Forgetting Mitigation Problem](https://arxiv.org/abs/2402.02868) | Maciej Wołczyk 외, 2024 | 이어 학습할 때 잊는 문제. NetHack에서 5천 점대 → 1만 점대 | 요약·검색 | 3.29 |
+| [Fine-tuning Reinforcement Learning Models is Secretly a Forgetting Mitigation Problem](https://arxiv.org/abs/2402.02868) | Maciej Wołczyk 외, 2024 | 이어 학습할 때 잊는 문제. NetHack에서 5천 점대 → 1만 점대 | 요약·검색 | 3.29, 3.43 |
 | [Proximal Policy Distillation](https://arxiv.org/abs/2407.15134) | Giacomo Spigler, 2024 | Proximal Policy Distillation. 큰 학생은 선생님의 1.04~1.10배 | 본문 일부 | 3.11 |
 | [Reincarnating Reinforcement Learning: Reusing Prior Computation to Accelerate Progress](https://arxiv.org/abs/2206.01626) | Rishabh Agarwal 외, 2022 | 예전 모델을 다시 쓰는 강화학습(Reincarnating RL) | 요약·검색 | - |
 | [Net2Net: Accelerating Learning via Knowledge Transfer](https://arxiv.org/abs/1511.05641) | Tianqi Chen 외, 2015 | Net2Net. 실력을 유지하며 신경망 키우기 | 요약·검색 | - |
@@ -107,11 +107,14 @@
 | [Zero-Search Reinforcement Learning for Slay the Spire 2 with Failure-Driven Restarts](https://arxiv.org/abs/2611.12088) | Xiangqin Chen 외, 2026 | Slay the Spire 2. 진 곳에서 다시 시작하는 연습 | 본문 일부 | 3.9, 3.11 |
 | [DSLE: A Learning Environment for Dark Souls Boss Encounters](https://arxiv.org/abs/2608.09902) | Derin Gezgin 외, 2026 | DSLE. 다크 소울 보스전 환경 | 요약·검색 | - |
 | [For How Long Should We Be Punching? Learning Action Duration in Fighting Games](https://arxiv.org/abs/2605.20911) | Hoang Hai Nguyen 외, 2026 | 격투 게임의 행동 길이. 고정 간격보다 낫지 않음 | 본문 일부 | 3.9 |
-| [Creating Pro-Level AI for a Real-Time Fighting Game Using Deep Reinforcement Learning](https://arxiv.org/abs/1904.03821) | Inseok Oh 외, 2019 | 실시간 격투 게임에서 프로 수준의 AI | 요약·검색 | - |
+| [Creating Pro-Level AI for a Real-Time Fighting Game Using Deep Reinforcement Learning](https://arxiv.org/abs/1904.03821) | Inseok Oh 외, 2019 | 실시간 격투 게임에서 프로 수준의 AI | 요약·검색 | 3.43 |
 | [PufferLib: Making Reinforcement Learning Libraries and Environments Play Nice](https://arxiv.org/abs/2406.12905) | Joseph Suarez, 2024 | PufferLib. 빠른 학습 환경 | 요약·검색 | - |
 | [Proximal Curriculum with Task Correlations for Deep Reinforcement Learning](https://arxiv.org/abs/2405.02481) | Tzannetos 외, 2024 | 목표 난이도를 향해 중간 난이도를 고르면 목표만 배우기나 고르게 섞기보다 나았다 | 본문(요약 도구) | 3.34 |
 | [On the Benefit of Optimal Transport for Curriculum Reinforcement Learning](https://arxiv.org/abs/2309.14091) | Klink 외, 2023 | 난이도를 점진적으로 옮기면 여러 시드에서 꾸준히 성공 | 본문 일부(요약 도구) | 3.34 |
-| [Learning Montezuma's Revenge from a Single Demonstration](https://arxiv.org/abs/1812.03381) | Salimans 외, 2018 | 시연의 끝에서 시작해 성공률이 오르면 시작점을 앞으로 옮긴다 | 초록 | 3.34 |
+| [Learning Montezuma's Revenge from a Single Demonstration](https://arxiv.org/abs/1812.03381) | Salimans 외, 2018 | 시연의 끝에서 시작해 성공률이 오르면 시작점을 앞으로 옮긴다 | 초록 | 3.34, 3.43 |
+| [Direct Behavior Specification via Constrained Reinforcement Learning](https://arxiv.org/abs/2112.12228) | Julien Roy 외, 2021 | 행동 조건을 고정 벌점으로 맞추기는 어렵다. 한도를 정하고 배수를 자동으로 조절한다. 벌점이 빗나가면 쓸 후보 | 본문 일부(하위 에이전트) | 3.43 |
+| [Responsive Safety in Reinforcement Learning by PID Lagrangian Methods](https://arxiv.org/abs/2007.03964) | Adam Stooke 외, 2020 | 자동으로 조절하는 배수가 진동하는 것을 줄인다 | 검색 요약 | 3.43 |
+| [Reverse Curriculum Generation for Reinforcement Learning](https://arxiv.org/abs/1707.05300) | Carlos Florensa 외, 2017 | 성공률 10~90%인 시작만 쓰고 예전 시작도 섞는다. 목숨 연습이 쉬운 단계를 남기는 근거 | 본문 일부(하위 에이전트) | 3.43 |
 | [RUDDER: Return Decomposition for Delayed Rewards](https://arxiv.org/abs/1806.07857) | Arjona-Medina 외, 2018 | 늦은 보상을 원인 행동으로 나눠 준다 | 초록·검색 | 3.34 |
 | [What Can Grokking Teach Us About Learning Under Nonstationarity?](https://arxiv.org/abs/2507.20057) | Lyle 외, 2025 | 학습률을 올렸다 내리면 대체로 최종 점수가 높다(DQN 계열) | 본문 일부 | 3.34 |
 | [A Study of Plasticity Loss in On-Policy Deep Reinforcement Learning](https://arxiv.org/abs/2405.19153) | Juliani 외, 2024 | PPO도 분포가 바뀌면 배우는 힘이 줄어든다 | 본문(요약 도구) | 3.34 |
