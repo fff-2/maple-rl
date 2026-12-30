@@ -702,9 +702,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--guess",
         type=float,
-        default=0.0,
-        help="정책망에 after_* 칸을 감추고 그 값을 맞히는 보조 과제를 이 비중으로 함께 배운다",
+        help="정책망에 after_* 칸을 감추고 그 값을 맞히는 보조 과제를 이 비중으로 함께 배운다. 0이면 감추기만 한다",
     )
+    p.add_argument("--tutor", help="after_* 칸까지 보는 선생 zip. 선생의 행동 확률을 따라 배운다")
+    p.add_argument("--tutor-coef", type=float, default=1.0, help="선생을 따르는 세기. 0까지 줄인다")
+    p.add_argument("--tutor-until", type=float, default=0.7, help="학습의 이 지점에서 0이 된다")
     p.add_argument("--resume", help="이어서 학습할 모델 zip")
     p.add_argument(
         "--teach", metavar="장면", help="expert.py가 모은 notes.pt. 이 점수로 배우는 항을 섞는다"
@@ -736,7 +738,9 @@ def parse_args() -> argparse.Namespace:
         p.error("--focus-*는 --memory와 함께 쓸 수 없다")
     if args.mirror and (args.random_threads < 1.0 or args.random_start < 1.0):
         p.error("--mirror는 --random-threads 1 --random-start 1과 함께 쓴다")
-    if args.guess and not (args.mirror and args.resume):
+    if args.tutor and args.guess is None:
+        p.error("--tutor는 --guess와 함께 쓴다")
+    if args.guess is not None and not (args.mirror and args.resume):
         p.error("--guess는 --mirror, --resume과 함께 쓴다")
     if args.mirror and (args.memory or args.teach or args.guide):
         p.error("--mirror는 --memory, --teach, --guide와 함께 쓸 수 없다")
@@ -936,8 +940,11 @@ def main() -> None:
         model = kind(name, env, policy_kwargs=policy, **hyper, **common)
     if args.mirror:
         model.use_mirror()
-    if args.guess:
+    if args.guess is not None:
         model.use_guess(args.guess)
+    if args.tutor:
+        tutor = MaskablePPO.load(args.tutor, device=args.device).policy
+        model.use_tutor(tutor, args.tutor_coef, args.tutor_until)
     start = time.perf_counter()
     # 밖에서 끊으면(TERM) 지금까지 배운 것을 저장하고 끝낸다
     signal.signal(signal.SIGTERM, signal.default_int_handler)

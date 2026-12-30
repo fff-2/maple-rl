@@ -5,7 +5,7 @@ import torch
 from sb3_contrib import MaskablePPO
 from test_taught import make, weights
 
-from mirror import LEFT, RIGHT, Mirror, MirrorPPO
+from mirror import LEFT, RIGHT, Mirror, MirrorPPO, Tutor
 
 AT = {n: (i, k) for n, i, k in maple_sim.obs_layout()}
 SIZE = sum(k for _, k in AT.values())
@@ -114,3 +114,41 @@ def test_guessing_never_lets_the_policy_see_the_answer():
         after["mlp_extractor.policy_net.0.weight"], before["mlp_extractor.policy_net.0.weight"]
     )
     assert model.guess.head.weight.any()
+
+
+def test_a_student_moves_toward_its_tutor():
+    def gap(follow):
+        torch.manual_seed(0)
+        student, tutor = make(MirrorPPO), make(MaskablePPO).policy
+        with torch.no_grad():
+            tutor.action_net.weight[3] += 2.0  # 선생은 점프를 유난히 좋아하거나 싫어한다
+            student.policy.mlp_extractor.policy_net[0].weight[:, AT["after_thread"][0] :] = 0.0
+        student.use_mirror()
+        student.use_guess(0.0)
+        student.use_tutor(tutor, follow, 1.0)
+        student.learn(2048)
+        obs, mask = scenes(20)
+        assert (
+            not student.policy.mlp_extractor.policy_net[0].weight[:, AT["after_thread"][0] :].any()
+        )
+        return student.tutor.loss(student.policy, obs, mask).item()
+
+    assert gap(20.0) < gap(1e-9) * 0.9
+
+
+def test_the_tutor_steps_back_from_where_training_resumed():
+    tutor = Tutor(make(MaskablePPO).policy, 2.0, 0.5, first=900)
+    assert [tutor.coef(n, 1000) for n in (900, 925, 950, 1000)] == [2.0, 1.0, 0.0, 0.0]
+
+
+def test_a_resumed_student_still_hears_its_tutor():
+    student = make(MirrorPPO)
+    with torch.no_grad():
+        student.policy.mlp_extractor.policy_net[0].weight[:, AT["after_thread"][0] :] = 0.0
+    student.num_timesteps = 100_000
+    student.use_mirror()
+    student.use_guess(0.0)
+    student.use_tutor(make(MaskablePPO).policy, 1.0, 10.0)  # 끝까지 0이 되지 않게
+    student.learn(512, reset_num_timesteps=False)
+    assert student.logger.name_to_value["train/tutor_coef"] > 0.0
+    assert "train/tutor_gap" in student.logger.name_to_value

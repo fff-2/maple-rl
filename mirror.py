@@ -106,17 +106,44 @@ class Guess:
         self.first.weight.grad[:, self.at :] = 0.0
 
 
+class Tutor:
+    """`after_*` 칸까지 보는 선생이 같은 장면에서 고를 행동의 확률을 따라 하게 한다. 세기는 0까지 줄인다.
+
+    장면은 학생이 직접 싸우며 만난 것이라, 학생의 실수 뒤에 어떻게 할지도 배운다.
+    """
+
+    def __init__(self, policy, coef: float, until: float, first: int = 0):
+        self.policy, self.start, self.until = policy.requires_grad_(False), coef, until
+        self.first = first  # 이어서 배우면 스텝 수가 0에서 시작하지 않는다
+        self.policy.set_training_mode(False)
+
+    def coef(self, steps: int, total: int) -> float:
+        done = (steps - self.first) / (total - self.first)
+        return self.start * max(0.0, 1.0 - done / self.until)
+
+    def loss(self, policy, obs: torch.Tensor, masks: torch.Tensor) -> torch.Tensor:
+        with torch.no_grad():
+            want = self.policy.get_distribution(obs, action_masks=masks).distribution
+        got = policy.get_distribution(obs, action_masks=masks).distribution
+        gap = want.probs * (want.logits - got.logits)
+        return torch.where(masks.bool(), gap, 0.0).sum(-1).mean()
+
+
 class MirrorPPO(MaskablePPO):
     """`use_mirror`를 부르기 전에는 보통의 PPO와 같다."""
 
     mirror = None
     guess = None
+    tutor = None
 
     def use_mirror(self) -> None:
         self.mirror = Mirror(self.observation_space.shape[0], self.device)
 
     def use_guess(self, coef: float) -> None:
         self.guess = Guess(self.policy, coef)
+
+    def use_tutor(self, policy, coef: float, until: float) -> None:
+        self.tutor = Tutor(policy, coef, until, self.num_timesteps)
 
     def train(self) -> None:
         if self.mirror is None:
@@ -126,6 +153,10 @@ class MirrorPPO(MaskablePPO):
         self._update_learning_rate(policy.optimizer)
         clip = self.clip_range(self._current_progress_remaining)
         logs: dict[str, list[torch.Tensor]] = {}
+        follow = 0.0
+        if self.tutor:
+            follow = self.tutor.coef(self.num_timesteps, self._total_timesteps)
+            self.logger.record("train/tutor_coef", follow)
         for _ in range(self.n_epochs):
             for b in self.rollout_buffer.get(self.batch_size):
                 actions, masks = (
@@ -152,6 +183,10 @@ class MirrorPPO(MaskablePPO):
                     wrong = self.guess.loss(policy, both)
                     logs.setdefault("guess_loss", []).append(wrong.detach())
                     loss = loss + self.guess.coef * wrong
+                if follow:
+                    gap = self.tutor.loss(policy, both, torch.cat([masks, m.by_action(masks)]))
+                    logs.setdefault("tutor_gap", []).append(gap.detach())
+                    loss = loss + follow * gap
                 loss.backward()
                 if self.guess:
                     self.guess.hide()
@@ -179,4 +214,4 @@ class MirrorPPO(MaskablePPO):
         self.logger.record("train/n_updates", self._n_updates, exclude="tensorboard")
 
     def _excluded_save_params(self) -> list[str]:
-        return [*super()._excluded_save_params(), "mirror", "guess"]
+        return [*super()._excluded_save_params(), "mirror", "guess", "tutor"]
