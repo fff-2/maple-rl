@@ -23,6 +23,12 @@ class AltarRule:
 
     hit_hp: float = 0.0  # HP가 이보다 많을 때만 일부러 맞는다
     hit_below: float = 2.0  # HP가 이보다 적을 때만 일부러 맞는다
+    lives: int = (
+        SKULLS  # 남은 해골이 이 수 이하일 때만 일부러 맞는다. 2개면 한 번만 맞아도 제단이 나온다
+    )
+    boss_above: float = (
+        0.0  # 보스 HP가 이보다 많을 때만 일부러 맞는다. 거의 잡았으면 맞는 위험이 더 크다
+    )
     free_hit: bool = True  # 보스가 사라졌거나 HP가 고정된 동안에는 HP와 상관없이 맞는다
     go_hp: float = 0.5  # HP가 이보다 적으면 제단으로 간다
     near: float = 0.0  # 제단이 이 거리(px) 안에 뜨면 HP가 80% 아래이기만 해도 간다
@@ -82,6 +88,7 @@ class AltarRule:
         if self.free_hit:
             safe |= locked | away
         want = ~up & (missing > 0) & (green > missing) & (scythe > self.scythe) & safe & calm
+        want &= (green + red <= self.lives) & (see("boss_hp_ratio") > self.boss_above)
         want &= (see("thread_immunity") <= 0) & (see("is_grounded") > 0)
         order = (torch.arange(CELLS, device=obs.device) - MID).abs()
         distance = torch.where(threads > 0, order, CELLS)

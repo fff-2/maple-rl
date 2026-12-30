@@ -46,3 +46,12 @@ def test_scenes_fade_out_before_the_end():
     f = Focus(maple_sim.VecSim(1), 0.25, 0.0, {2: 1.0})
     assert f.share(0.0) == f.share(0.8) == 0.25
     assert 0 < f.share(0.9) < 0.25 and f.share(0.95) == f.share(1.0) == 0.0
+
+
+def test_progress_ignores_errors_that_do_not_change():
+    f = Focus(maple_sim.VecSim(1), 0.0, 0.5, {2: 1.0}, progress=True)
+    f.size, f.before = np.ones(40), np.ones(40)
+    f.size[3] = f.before[3] = 50.0  # 늘 크기만 한 칸은 운이다
+    f.size[7] = 0.5
+    w = f.weights()
+    assert np.isclose(w[7], 0.5) and w[3] < 1e-6

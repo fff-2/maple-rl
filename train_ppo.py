@@ -434,6 +434,11 @@ def parse_args() -> argparse.Namespace:
         "--two-lives의 비율만큼 해골 2개로 시작한다. 후반 시작과 단계 조절을 대신한다",
     )
     p.add_argument(
+        "--focus-progress",
+        action="store_true",
+        help="시작 칸을 TD-error의 크기 대신 그 크기가 바뀌는 정도로 고른다",
+    )
+    p.add_argument(
         "--altar-start",
         type=float,
         default=0.0,
@@ -462,6 +467,13 @@ def parse_args() -> argparse.Namespace:
         help="실 다발을 순서표 대신 무작위로 내릴 비율. 배치를 외우지 않게 한다",
     )
     p.add_argument(
+        "--random-start",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="플레이어와 보스를 무작위 자리에 놓고 시작할 비율. 한쪽 구석에 매이지 않게 한다",
+    )
+    p.add_argument(
         "--guide",
         type=float,
         default=0.0,
@@ -474,6 +486,20 @@ def parse_args() -> argparse.Namespace:
         default=0.0,
         metavar="HP",
         help="규칙이 HP가 이보다 적을 때 일부러 실에 맞는 것까지 가르친다. 0이면 제단에 가는 것만",
+    )
+    p.add_argument(
+        "--guide-lives",
+        type=int,
+        default=5,
+        metavar="N",
+        help="남은 해골이 N개 이하일 때만 일부러 맞는 것을 가르친다",
+    )
+    p.add_argument(
+        "--guide-boss",
+        type=float,
+        default=0.0,
+        metavar="HP",
+        help="보스 HP가 이보다 많을 때만 일부러 맞는 것을 가르친다",
     )
     p.add_argument("--guide-until", type=float, default=0.2, help="α가 0이 되는 학습 지점")
     p.add_argument(
@@ -513,12 +539,8 @@ def parse_args() -> argparse.Namespace:
         p.error("--guide는 --resume과 함께, --memory와 --teach 없이 쓴다")
     if (args.focus_scenes or args.focus_starts) and args.memory:
         p.error("--focus-*는 --memory와 함께 쓸 수 없다")
-    if args.focus_starts and (
-        args.curriculum or args.late_start[0] or args.altar_start or args.few_lives
-    ):
-        p.error(
-            "--focus-starts는 --late-start, --curriculum, --altar-start, --few-lives를 대신한다"
-        )
+    if args.focus_starts and (args.curriculum or args.late_start[0] or args.few_lives):
+        p.error("--focus-starts는 --late-start, --curriculum, --few-lives를 대신한다")
     if args.zoom and args.memory:
         p.error("--zoom은 --memory와 함께 쓸 수 없다")
     if args.seed and args.seed % 10 == 0:
@@ -555,6 +577,7 @@ def main() -> None:
         few_skulls=(args.few_lives, 2),
         skulls=(args.two_lives, 2),
         random_threads=args.random_threads,
+        random_start=args.random_start,
     )
     env = RewardScale(battles, args.gamma)
     rank = (
@@ -587,8 +610,12 @@ def main() -> None:
         callbacks.append(Retry(battles.sim, args.retry_share))
     if args.focus_scenes or args.focus_starts:
         goal = {2: args.two_lives, 5: 1.0 - args.two_lives}
-        callbacks.append(Focus(battles.sim, args.focus_scenes, args.focus_starts, goal))
-    if args.altar_start:
+        callbacks.append(
+            Focus(battles.sim, args.focus_scenes, args.focus_starts, goal, args.focus_progress)
+        )
+    if (
+        args.altar_start and not args.focus_starts
+    ):  # 시작 칸과 함께면 제단이 곧 뜨는 상태에만 머문다
         callbacks.append(AltarPractice(battles.sim, args.altar_start))
     if args.few_lives:
         # 목숨 2개로 이기는 것이 목표면 연습도 2개에 머문다
@@ -634,6 +661,8 @@ def main() -> None:
                 hit_below=args.guide_hit,
                 free_hit=False,
                 seek=8 if args.guide_hit else -1,
+                lives=args.guide_lives,
+                boss_above=args.guide_boss,
             )
             model.guide(rule, args.guide, args.guide_until)
         if args.teach:

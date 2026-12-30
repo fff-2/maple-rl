@@ -72,9 +72,24 @@ def test_sidestep_leaves_a_falling_thread_and_does_not_walk_into_one():
 def test_it_goes_to_a_thread_only_when_told_to():
     values = {"thread_danger": (18, 0.5), "green_skulls": (0, 0.4), "hp_ratio": (0, 0.2)}
     obs = torch.zeros(1, maple_sim.OBS_DIM)
-    for name, (offset, v) in {**values, "scythe_timer": (0, 0.9), "is_grounded": (0, 1.0)}.items():
+    for name, (offset, v) in {
+        **values,
+        "scythe_timer": (0, 0.9),
+        "is_grounded": (0, 1.0),
+        "boss_hp_ratio": (0, 1.0),
+    }.items():
         obs[0, AT[name] + offset] = v
     mask = torch.ones(1, maple_sim.NUM_ACTIONS, dtype=torch.bool)
     base = torch.tensor([ATTACK])
     assert AltarRule(hit_below=0.25)(obs, mask, base)[0].item() == RIGHT
     assert AltarRule(hit_below=0.1, free_hit=False)(obs, mask, base)[0].item() == ATTACK
+    # 남은 해골이 정한 수보다 많으면 맞지 않는다. 5개면 세 번 맞아야 제단이 나온다
+    assert AltarRule(hit_below=0.25, free_hit=False, lives=2)(obs, mask, base)[0].item() == RIGHT
+    obs[0, AT["green_skulls"]] = 0.6
+    assert AltarRule(hit_below=0.25, free_hit=False, lives=2)(obs, mask, base)[0].item() == ATTACK
+    obs[0, AT["green_skulls"]] = 0.4
+    # 보스를 거의 잡았으면 맞지 않는다
+    rule = AltarRule(hit_below=0.25, free_hit=False, boss_above=0.4)
+    for boss, answer in ((0.5, RIGHT), (0.3, ATTACK)):
+        obs[0, AT["boss_hp_ratio"]] = boss
+        assert rule(obs, mask, base)[0].item() == answer

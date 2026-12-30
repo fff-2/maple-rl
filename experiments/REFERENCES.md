@@ -105,6 +105,10 @@
 | [RICE: Breaking Through the Training Bottlenecks of Reinforcement Learning with Explanation](https://arxiv.org/abs/2405.03064) | Cheng 외, 2024 | 결과를 좌우한 상태와 처음 상태를 섞어 시작한다. 비율 0.25~0.5가 좋고 0과 1은 나빴다 | 본문 일부 (비율은 요약) | 3.30 |
 | [Grounding Aleatoric Uncertainty for Unsupervised Environment Design](https://arxiv.org/abs/2207.05219) | Minqi Jiang 외, 2022 | SAMPLR. 고른 장면으로만 배우면 운의 분포가 달라져 생기는 치우침을 고친다 | 본문 일부 | 3.30 |
 | [Prioritized Level Replay](https://arxiv.org/abs/2010.03934) | Minqi Jiang 외, 2020 | TD-error(GAE 절댓값의 평균)가 큰 단계를 다시 한다. 오래 안 본 단계를 10~30% 섞는다 | 본문 일부 | 3.48 |
+| [Symmetry Considerations for Learning Task Symmetric Robot Policies](https://arxiv.org/abs/2403.04359) | Mittal 외, 2024 | 좌우를 뒤집은 자료를 PPO에 섞기. 확률 비율의 분모에는 원래 고른 행동의 확률을 쓴다. 처음 정책이 한쪽으로 치우치면 효과가 준다 | 본문 일부 | 3.48 |
+| [On Learning Symmetric Locomotion](https://www.cs.ubc.ca/~van/papers/2019-MIG-symmetry/2019-MIG-symmetry.pdf) | Abdolhosseini 외, 2019 | 대칭을 넣는 네 방법 비교. 학습 속도에 일관된 이득은 없었다 | 본문 일부 | 3.48 |
+| [Can Agents Run Relay Race with Strangers?](https://par.nsf.gov/servlets/purl/10498351) | Lan 외, ICLR 2023 | 잘 배운 정책도 남이 만든 중간 상태에서 시작하면 크게 실패한다. 시작 상태를 넓히는 근거 | 초록과 서론 | 3.48 |
+| [Multi-task curriculum learning in a complex, visual, hard-exploration domain: Minecraft](https://arxiv.org/abs/2106.14876) | Kanitscheider 외, 2021 | 성공률의 빠른 평균과 느린 평균의 차이(학습 진척도)로 연습을 고른다. `--focus-progress`의 착안 | 본문 일부 | 3.48 |
 | [No Regrets: Investigating and Improving Regret Approximations for Curriculum Discovery](https://arxiv.org/abs/2408.15099) | Rutherford 외, 2024 | 흔히 쓰는 점수는 배울 거리가 아니라 성공률을 따라간다. 성공률 p로 p(1-p)를 쓴다 | 본문 일부 | 3.30 |
 
 ## 게임 AI

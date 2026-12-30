@@ -46,17 +46,22 @@ class Focus(BaseCallback):
     KEEP = 1 / 32  # 묶음마다 이만큼의 전투에서 장면을 모은다
     SKIP = 30  # 2초
     SLOW = 0.9  # 칸마다의 크기를 천천히 바꾼다
+    SLOWER = 0.99  # 견줄 예전 크기
     HOLD, END = 0.8, 0.95  # 장면 다시 하기는 학습의 80%까지 하고 95%에서 0이 된다
 
-    def __init__(self, sim, scenes: float, starts: float, goal: dict[int, float]) -> None:
+    def __init__(
+        self, sim, scenes: float, starts: float, goal: dict[int, float], progress: bool = False
+    ) -> None:
         """`scenes`는 고른 장면에 쓸 스텝의 비율, `starts`는 TD-error로 고른 칸에서 시작할 전투의 비율(0이면 쓰지 않음).
-        나머지 전투는 `goal`(해골 수 → 비율)대로 보스 HP 100%에서 시작한다."""
+        나머지 전투는 `goal`(해골 수 → 비율)대로 보스 HP 100%에서 시작한다.
+        `progress`면 TD-error의 크기가 아니라 크기가 바뀌는 정도로 고른다. 다 배워도 남는 운의 몫은 바뀌지 않으므로 빠진다."""
         super().__init__()
-        self.sim, self.scenes, self.starts = sim, scenes, starts
+        self.sim, self.scenes, self.starts, self.progress = sim, scenes, starts, progress
         self.goal = np.zeros(SKULLS * BINS)
         for skulls, share in goal.items():
             self.goal[(skulls - 2) * BINS + FULL] = share
         self.size = np.full(SKULLS * BINS, np.nan)
+        self.before = self.size.copy()
         if starts:
             self.sim.set_start_cells(self.weights().tolist())
         if scenes:
@@ -64,8 +69,9 @@ class Focus(BaseCallback):
 
     def weights(self) -> np.ndarray:
         """칸마다 시작할 확률. 아직 가 보지 않은 칸은 가장 큰 칸만큼 궁금한 것으로 본다."""
-        top = 1.0 if np.isnan(self.size).all() else np.nanmax(self.size)
-        size = np.where(np.isnan(self.size), top, self.size) + 1e-9
+        size = np.abs(self.size - self.before) if self.progress else self.size
+        top = 1.0 if np.isnan(size).all() else np.nanmax(size)
+        size = np.where(np.isnan(size), top, size) + 1e-9
         return (1.0 - self.starts) * self.goal + self.starts * size / size.sum()
 
     def share(self, done: float) -> float:
@@ -105,8 +111,12 @@ class Focus(BaseCallback):
         at = cells(obs).ravel()
         count = np.bincount(at, minlength=len(self.size))
         now = np.bincount(at, np.abs(errors).ravel(), len(self.size)) / np.maximum(count, 1)
-        old = np.where(np.isnan(self.size), now, self.size)
-        self.size = np.where(count > 0, self.SLOW * old + (1 - self.SLOW) * now, self.size)
+
+        def follow(kept, rate):
+            old = np.where(np.isnan(kept), now, kept)
+            return np.where(count > 0, rate * old + (1 - rate) * now, kept)
+
+        self.size, self.before = follow(self.size, self.SLOW), follow(self.before, self.SLOWER)
         weights = self.weights()
         self.sim.set_start_cells(weights.tolist())
         # 어디에 집중하는지 볼 수 있게 남긴다
