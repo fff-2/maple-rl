@@ -12,9 +12,9 @@
 | --- | --- | --- | --- | --- |
 | 익스트림 승률 | **99.9%** | 98.9% | 95.3% | 88.0% |
 
-- 기본 캐릭터, 데미지 1.5배. 배우지 않은 전투를 5개는 2,048판, 나머지는 1,024판 쟀다. 원래 보스전은 5개로 시작한다.
+- 기본 캐릭터, 데미지 1.5배. 학습에 쓰지 않은 시드로 쟀다. 해골 5개는 2,048판, 나머지는 1,024판씩이다. 원래 보스전은 해골 5개로 시작한다.
 - 1.5배는 쉬지 않고 때리면 약 390초에 잡는 난도다. 제한시간은 600초다.
-- 1.2배에서는 익스트림 89.1%, 하드 97.6%다. 1.1배는 따로 가르쳐도 시간이 모자라 0.6%에서 막혔다.
+- 같은 모델이 1.2배에서는 하드 97.6%, 익스트림 89.1%를 이긴다. 1.1배는 따로 가르쳐도 0.6%였고, 거의 모두 시간 초과로 졌다.
 - 화면에 보이는 정보에 더해, 행동마다 위험에 언제 닿는지 시뮬레이터가 계산한 값도 받는다.
 
 무엇이 통했고 무엇이 통하지 않았는지는 **[실험 보고서](experiments/README.md)**에 있다.
@@ -42,7 +42,7 @@ cd maple-rl && uv sync
 ```bash
 uv run python train_ppo.py --steps 500000 --name smoke          # 학습. 결과는 runs/smoke/
 uv run tensorboard --logdir runs                                # 학습 곡선
-uv run python evaluate.py runs/smoke/best.zip --damage-mult 3   # 무작위, 규칙 봇과 비교
+uv run python evaluate.py runs/smoke/best.zip --damage-mult 3   # 모델, 규칙 봇, 무작위 행동의 성적
 uv run pytest tests
 ```
 
@@ -68,11 +68,11 @@ uv run pytest tests
 
 | 파일 | 하는 일 | 보고서의 절 |
 | --- | --- | --- |
-| `expert.py`, `coach.py`, `taught.py`, `correct.py` | 앞일을 미리 해 보고 찾은 행동을 가르치기 | 3.28, 3.33, 3.52 |
+| `expert.py`, `coach.py`, `taught.py`, `correct.py` | 앞일을 미리 해 보고 찾은 행동을 가르치기 | 3.28, 3.29, 3.33, 3.52 |
 | `grow.py` | 모델의 실력을 크기나 입력이 다른 모델로 옮기기 | 3.11, 3.12 |
 | `memory.py`, `networks.py` | 기억(GRU)과 다른 신경망 구조 | 3.25, 3.51 |
 | `focus.py` | 예측이 크게 틀린 곳을 골라 연습하기 | 3.48 |
-| `altar_rule.py` | 제단을 쓰는 손 규칙 | 3.44 |
+| `altar_rule.py` | 제단을 쓰는 손 규칙 | 3.44~3.47 |
 
 </details>
 
