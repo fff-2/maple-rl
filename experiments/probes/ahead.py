@@ -20,7 +20,7 @@ from export_actor import pack
 from grow import heads
 
 AT = {n: i for n, i, _ in maple_sim.obs_layout()}
-SEED, GAMMA = 3_570_000_000, 0.9995
+GAMMA = 0.9995
 NEAR = slice(AT["thread_danger"] + 14, AT["thread_danger"] + 19)  # 내 자리와 좌우 56px
 
 
@@ -49,6 +49,13 @@ def main() -> None:
     p.add_argument("--no-value", action="store_true", help="멈춘 곳의 가치를 더하지 않는다")
     p.add_argument("--mult", type=float, default=1.5)
     p.add_argument("--tough", type=float, nargs=2, default=(0.2, 0.2))
+    p.add_argument(
+        "--candle",
+        type=float,
+        default=0.6,
+        help="상태 점수에서 촛불의 몫. 0이면 맞는 순간이 이득으로 보이지 않는다",
+    )
+    p.add_argument("--seed", type=int, default=3_570_000_000)
     p.add_argument("--threads", type=int, default=5)
     p.add_argument("--limit", type=float, default=600, help="이 초를 넘기면 끝난 판만 적는다")
     args = p.parse_args()
@@ -71,11 +78,11 @@ def main() -> None:
 
     for when in args.when:
         sim = maple_sim.VecSim(
-            n, seed=SEED, damage_mult=args.mult, skulls=(1.0, 2), random_threads=1.0,
+            n, seed=args.seed, damage_mult=args.mult, skulls=(1.0, 2), random_threads=1.0,
             random_start=1.0, threads=args.threads, mist_damage=args.tough[0],
-            downed_damage=args.tough[1], gamma=GAMMA, skull_lost=-16.0,
+            downed_damage=args.tough[1], gamma=GAMMA, skull_lost=-16.0, candle_progress=args.candle,
         )  # fmt: skip
-        obs, mask = sim.reset_batch(SEED)
+        obs, mask = sim.reset_batch(args.seed)
         ends, start, step, asked, changed, seen = {}, time.time(), 0, 0, 0, 0
         while len(ends) < n and time.time() - start < args.limit:
             action = think(obs, mask)
