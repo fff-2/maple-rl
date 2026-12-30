@@ -11,6 +11,7 @@ import torch
 from sb3_contrib import MaskablePPO
 
 from grow import heads
+from mirror import Mirror
 
 AT = {n: i for n, i, _ in maple_sim.obs_layout()}
 SEED, SKIP = 3_450_000_000, 450
@@ -24,10 +25,12 @@ def main() -> None:
     p.add_argument("--skulls", type=int, default=5)
     p.add_argument("--threads", type=float, default=0.0, help="실을 무작위로 내릴 비율")
     p.add_argument("--start", type=float, default=0.0, help="무작위 자리에서 시작할 비율")
+    p.add_argument("--mirror", action="store_true", help="좌우를 뒤집어 보고 뒤집어 움직인다")
     args = p.parse_args()
     torch.set_num_threads(1)
     policy = MaskablePPO.load(args.model, device="cuda").policy
     size = policy.observation_space.shape[0]
+    flip = Mirror(size, "cuda") if args.mirror else None
     sim = maple_sim.VecSim(
         args.n,
         seed=SEED,
@@ -45,7 +48,10 @@ def main() -> None:
             gaps.append(np.abs(obs[alive, AT["boss_rel_x"]]) * 1792)
         with torch.no_grad():
             o, m = (torch.as_tensor(v, device="cuda") for v in (obs[:, :size], mask))
-            action = heads(policy, o, m)[0].argmax(1).cpu().numpy()
+            if flip:
+                o, m = flip.obs(o), flip.by_action(m)
+            action = heads(policy, o, m)[0].argmax(1)
+            action = (flip.action(action) if flip else action).cpu().numpy()
         obs, _, done, mask, results = sim.step_batch(action.astype(np.int64))
         for e in results:
             ended.setdefault(e["env"], e)

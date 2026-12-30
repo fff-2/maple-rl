@@ -23,6 +23,7 @@ from expert import Notebook
 from focus import Focus
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO, object_slots, play
+from mirror import MirrorPPO
 from networks import policy_kwargs
 from taught import GuidedPPO, TaughtPPO
 
@@ -475,6 +476,11 @@ def parse_args() -> argparse.Namespace:
         help="플레이어와 보스를 무작위 자리에 놓고 시작할 비율. 한쪽 구석에 매이지 않게 한다",
     )
     p.add_argument(
+        "--mirror",
+        action="store_true",
+        help="겪은 장면을 좌우로 뒤집은 것도 함께 배운다. 실과 시작 자리가 모두 무작위일 때만 옳다",
+    )
+    p.add_argument(
         "--guide",
         type=float,
         default=0.0,
@@ -540,6 +546,10 @@ def parse_args() -> argparse.Namespace:
         p.error("--guide는 --resume과 함께, --memory와 --teach 없이 쓴다")
     if (args.focus_scenes or args.focus_starts) and args.memory:
         p.error("--focus-*는 --memory와 함께 쓸 수 없다")
+    if args.mirror and (args.random_threads < 1.0 or args.random_start < 1.0):
+        p.error("--mirror는 --random-threads 1 --random-start 1과 함께 쓴다")
+    if args.mirror and (args.memory or args.teach or args.guide):
+        p.error("--mirror는 --memory, --teach, --guide와 함께 쓸 수 없다")
     if args.focus_starts and (args.curriculum or args.late_start[0] or args.few_lives):
         p.error("--focus-starts는 --late-start, --curriculum, --few-lives를 대신한다")
     if args.zoom and args.memory:
@@ -643,6 +653,8 @@ def main() -> None:
         if args.memory
         else TaughtPPO
         if args.teach
+        else MirrorPPO
+        if args.mirror
         else GuidedPPO
         if args.guide
         else MaskablePPO
@@ -691,6 +703,8 @@ def main() -> None:
                 }
         name = MemoryPolicy if args.memory else "MlpPolicy"
         model = kind(name, env, policy_kwargs=policy, **hyper, **common)
+    if args.mirror:
+        model.use_mirror()
     start = time.perf_counter()
     model.learn(
         args.steps,
