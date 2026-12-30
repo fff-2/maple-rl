@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import signal
 import subprocess
 import time
 from collections import deque
@@ -399,7 +400,12 @@ class Progress(BaseCallback):
             return play
         return lambda sim, obs, mask: play(sim, obs, without_altar(mask))
 
+    def keep(self) -> None:
+        self.model.save(self.run / "last.zip")
+        self.training_env.save_scale(self.run / "scale.json")
+
     def evaluate(self) -> None:
+        self.keep()  # 재는 동안 끊겨도 배운 것은 남는다
         result = evaluate(self.policy(), **self.eval_kwargs)
         for key in (
             "return",
@@ -427,8 +433,7 @@ class Progress(BaseCallback):
                 result = {**result, name: few}
         with (self.run / "eval.jsonl").open("a") as f:
             f.write(json.dumps({"steps": self.num_timesteps, **result}, ensure_ascii=False) + "\n")
-        self.model.save(self.run / "last.zip")
-        self.training_env.save_scale(self.run / "scale.json")
+        self.keep()
         now = self.rank(result)
         if now > self.best:
             self.best = now
@@ -584,6 +589,19 @@ def parse_args() -> argparse.Namespace:
         default=0.0,
         metavar="비율",
         help="연습이 아닌 전투 가운데 해골 2개, HP 100%%로 시작할 비율. 그 승률이 가장 높은 모델을 고른다",
+    )
+    p.add_argument(
+        "--mid-skulls",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="연습이 아닌 전투 가운데 해골 3개나 4개, HP 100%%로 시작할 비율",
+    )
+    p.add_argument(
+        "--goal-skulls",
+        type=int,
+        default=2,
+        help="따로 재고 가장 높은 모델을 고를 시작 해골 수 (--two-lives를 쓸 때)",
     )
     p.add_argument(
         "--random-threads",
@@ -761,6 +779,7 @@ def main() -> None:
         altar_start=(args.altar_start, 0),
         few_skulls=(args.few_lives, 2),
         skulls=(args.two_lives, 2),
+        mid_skulls=args.mid_skulls,
         random_threads=args.random_threads,
         random_start=args.random_start,
         block_altar=args.block_altar,
@@ -786,7 +805,7 @@ def main() -> None:
             args.eval_every,
             args.eval_episodes,
             rank=rank,
-            lives=2 if args.two_lives else None,
+            lives=args.goal_skulls if args.two_lives else None,
             block_altar=args.block_altar,
             scatter=args.random_start > 0,
             job=args.job,
@@ -911,11 +930,18 @@ def main() -> None:
     if args.guess:
         model.use_guess(args.guess)
     start = time.perf_counter()
-    model.learn(
-        args.steps,
-        callback=callbacks,
-        reset_num_timesteps=not args.resume,
-    )
+    # 밖에서 끊으면(TERM) 지금까지 배운 것을 저장하고 끝낸다
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        model.learn(
+            args.steps,
+            callback=callbacks,
+            reset_num_timesteps=not args.resume,
+        )
+    except KeyboardInterrupt:
+        callbacks[0].keep()
+        print(f"{model.num_timesteps:,}스텝에서 끊겨 저장했다 → {run}")
+        return
     took = time.perf_counter() - start
     print(f"{args.steps:,}스텝, {took:.0f}초 ({args.steps / took:,.0f} SPS, 평가 포함) → {run}")
 
