@@ -321,11 +321,17 @@ class Progress(BaseCallback):
             self.logger.record(f"eval/{key}", result[key])
         show(f"{self.num_timesteps:,}", result)
         if self.lives:
-            few = evaluate(model_policy(self.model), **self.eval_kwargs, skulls=(1.0, self.lives))
-            show(f"해골 {self.lives}개", few)
-            for key in ("clear_rate", "altar_rate", "damage", "seconds", *COUNTS):
-                self.logger.record(f"eval_few/{key}", few[key])
-            result = {**result, "few_lives": few}
+            for name, share in (("few_lives", 0.0), ("few_random", 1.0)):
+                few = evaluate(
+                    model_policy(self.model),
+                    **self.eval_kwargs,
+                    skulls=(1.0, self.lives),
+                    random_threads=share,
+                )
+                show(f"해골 {self.lives}개{', 무작위 실' if share else ''}", few)
+                for key in ("clear_rate", "altar_rate", "damage", "seconds", *COUNTS):
+                    self.logger.record(f"{name}/{key}", few[key])
+                result = {**result, name: few}
         with (self.run / "eval.jsonl").open("a") as f:
             f.write(json.dumps({"steps": self.num_timesteps, **result}, ensure_ascii=False) + "\n")
         self.model.save(self.run / "last.zip")
@@ -432,6 +438,13 @@ def parse_args() -> argparse.Namespace:
         help="연습이 아닌 전투 가운데 해골 2개, HP 100%%로 시작할 비율. 그 승률이 가장 높은 모델을 고른다",
     )
     p.add_argument(
+        "--random-threads",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="실 다발을 순서표 대신 무작위로 내릴 비율. 배치를 외우지 않게 한다",
+    )
+    p.add_argument(
         "--guide",
         type=float,
         default=0.0,
@@ -509,6 +522,7 @@ def main() -> None:
         altar_start=(args.altar_start, 0),
         few_skulls=(args.few_lives, 2),
         skulls=(args.two_lives, 2),
+        random_threads=args.random_threads,
     )
     env = RewardScale(battles, args.gamma)
     rank = (

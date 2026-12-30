@@ -12,6 +12,7 @@ import torch
 
 AT = {name: start for name, start, _ in maple_sim.obs_layout()}
 CELLS, MID, CELL_PX = 33, 16, 28.0
+NEAR, NEAR_MID, NEAR_PX = 17, 8, 8.0
 ARENA, SKULLS, SCYTHE_SECONDS = 1792.0, 5, 150.0
 IDLE, LEFT, RIGHT, ATTACK, DASH, INTERACT = 0, 1, 2, 5, 6, 9
 
@@ -21,10 +22,13 @@ class AltarRule:
     """값은 `experiments/probes/two_skulls.py`로 고른다."""
 
     hit_hp: float = 0.0  # HP가 이보다 많을 때만 일부러 맞는다
+    hit_below: float = 2.0  # HP가 이보다 적을 때만 일부러 맞는다
+    free_hit: bool = True  # 보스가 사라졌거나 HP가 고정된 동안에는 HP와 상관없이 맞는다
     go_hp: float = 0.5  # HP가 이보다 적으면 제단으로 간다
     near: float = 0.0  # 제단이 이 거리(px) 안에 뜨면 HP가 80% 아래이기만 해도 간다
     seek: int = 8  # 이 칸 안에 있는 실만 맞으러 간다
     scythe: float = 25.0  # 낫이 이보다 가까우면 새로 맞지 않고, 빨간 해골이 있으면 정화하러 간다
+    dodge: bool = False  # 서 있는 자리에 실이 떨어지면 가장 가까운 안전한 자리로 걷는다
     rush: bool = False  # 정책이 피하는 동작을 골라도 제단으로 간다
 
     def __call__(self, obs, mask, base) -> tuple[torch.Tensor, torch.Tensor]:
@@ -74,7 +78,9 @@ class AltarRule:
 
         locked = see("hp_lock") > 0
         away = see("boss_away") > 0
-        safe = locked | away | ((hp > self.hit_hp) & ~hurt[:, MID])
+        safe = (hp > self.hit_hp) & (hp < self.hit_below) & ~hurt[:, MID]
+        if self.free_hit:
+            safe |= locked | away
         want = ~up & (missing > 0) & (green > missing) & (scythe > self.scythe) & safe & calm
         want &= (see("thread_immunity") <= 0) & (see("is_grounded") > 0)
         order = (torch.arange(CELLS, device=obs.device) - MID).abs()
@@ -84,5 +90,27 @@ class AltarRule:
         toward = torch.where(cell > MID, RIGHT, LEFT)
         action = torch.where(hit, torch.where(here, torch.full_like(base, IDLE), toward), action)
         used |= hit
+        if self.dodge:
+            action, used = self.sidestep(see, rows, base, action, used, calm, tap | hit)
         used &= mask[rows, action]
         return torch.where(used, action, base), used
+
+    @staticmethod
+    def sidestep(see, rows, base, action, used, calm, busy):
+        """지금 자리에 실이 떨어지면 안전한 자리로 걷고, 안전한데 위험한 쪽으로 걸으려 하면 멈춘다."""
+        near, wide = see("thread_near", NEAR), see("thread_danger", CELLS)
+        steps = torch.arange(NEAR, device=near.device) - NEAR_MID
+        far = torch.arange(CELLS, device=near.device) - MID
+        # 8px 간격으로 먼저 찾고, 그 안에 없으면 28px 간격으로 찾는다. 벽 너머(-1)는 안전하지 않다
+        gap = torch.cat([steps * NEAR_PX, far * CELL_PX])
+        close = far.abs() * CELL_PX <= NEAR_MID * NEAR_PX
+        safe = torch.cat([near == 0, (wide == 0) & ~close], 1)
+        cost = torch.where(safe, gap.abs(), 1e6)
+        best, cell = cost.min(1)
+        here = near[:, NEAR_MID] > 0
+        flee = here & (best < 1e6) & (calm | used) & ~busy
+        way = torch.where(gap[cell] > 0, RIGHT, LEFT)
+        moving = torch.where(action == RIGHT, 2, torch.where(action == LEFT, -2, 0))
+        into = ~here & (moving != 0) & (near[rows, NEAR_MID + moving] > 0) & ~busy
+        action = torch.where(flee, way, torch.where(into, torch.full_like(base, IDLE), action))
+        return action, used | flee | into

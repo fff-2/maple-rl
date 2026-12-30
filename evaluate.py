@@ -71,8 +71,9 @@ def evaluate(policy: Policy, episodes: int = 64, seed: int = EVAL_SEED, **sim_kw
 
 
 def lives_score(r: dict) -> tuple[float, float]:
-    """목숨이 적은 전투를 이긴 비율. 같으면 제단을 쓴 비율."""
-    return r["few_lives"]["clear_rate"], r["few_lives"]["altar_rate"]
+    """목숨이 적은 전투를 이긴 비율(원래 배치와 무작위 배치의 평균). 같으면 제단을 쓴 비율."""
+    both = r["few_lives"], r["few_random"]
+    return sum(b["clear_rate"] for b in both) / 2, sum(b["altar_rate"] for b in both) / 2
 
 
 def score(r: dict) -> tuple[float, float]:

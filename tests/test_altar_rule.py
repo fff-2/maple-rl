@@ -50,3 +50,31 @@ def test_answers_are_always_allowed_in_real_battles():
         spoke += used.sum().item()
         obs, _, _, mask, _ = sim.step_batch(action.numpy().astype(np.int64))
     assert spoke > 1000
+
+
+def test_sidestep_leaves_a_falling_thread_and_does_not_walk_into_one():
+    rule = AltarRule(go_hp=0.0, seek=-1, dodge=True)
+
+    def answer(base, near):
+        obs = torch.zeros(1, maple_sim.OBS_DIM)
+        for cell in near:
+            obs[0, AT["thread_near"] + cell] = 0.5
+        mask = torch.ones(1, maple_sim.NUM_ACTIONS, dtype=torch.bool)
+        action, used = rule(obs, mask, torch.tensor([base]))
+        return action.item(), used.item()
+
+    assert answer(ATTACK, [6, 7, 8, 9, 10, 11]) == (LEFT, True)
+    assert answer(ATTACK, [5, 6, 7, 8, 9]) == (RIGHT, True)
+    assert answer(RIGHT, [10, 11]) == (IDLE, True)
+    assert answer(ATTACK, [10, 11]) == (ATTACK, False)
+
+
+def test_it_goes_to_a_thread_only_when_told_to():
+    values = {"thread_danger": (18, 0.5), "green_skulls": (0, 0.4), "hp_ratio": (0, 0.2)}
+    obs = torch.zeros(1, maple_sim.OBS_DIM)
+    for name, (offset, v) in {**values, "scythe_timer": (0, 0.9), "is_grounded": (0, 1.0)}.items():
+        obs[0, AT[name] + offset] = v
+    mask = torch.ones(1, maple_sim.NUM_ACTIONS, dtype=torch.bool)
+    base = torch.tensor([ATTACK])
+    assert AltarRule(hit_below=0.25)(obs, mask, base)[0].item() == RIGHT
+    assert AltarRule(hit_below=0.1, free_hit=False)(obs, mask, base)[0].item() == ATTACK
