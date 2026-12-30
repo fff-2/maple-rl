@@ -1,7 +1,6 @@
 //! 무엇 때문에 지는지 잰다. 진단용이며 게임 규칙은 그대로다.
 //! causes <정책 파일> <전투 수> <배율> causes  피해 원인을 하나씩 없애고 같은 시드로 싸운다
 //! causes <정책 파일> <전투 수> <배율> mist    안개에서 나오는 규칙을 정책 위에 얹는다
-//! causes <정책 파일> <전투 수> <배율> flip    실의 배치만 좌우로 뒤집는다. 배치를 외웠는지 본다
 //! causes <정책 파일> <전투 수> <배율> threads 실에 맞기 전 1.5초를 나눠 본다
 //! causes <정책 파일> <전투 수> <배율> altar   제단이 막 생길 때부터 제단에 가는 규칙과 정책 그대로를 견준다
 use sim_core::{
@@ -427,6 +426,52 @@ fn main() {
             &at,
         );
         return show("실을 좌우로 뒤집음", &rows, None);
+    }
+    if let Some(kind) = args[3].strip_prefix("rand-") {
+        let mut c = cfg.clone();
+        let mut z = 12345u64;
+        let mut int = |n: usize| {
+            z = z
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            ((z >> 33) as usize) % n
+        };
+        if let GimmickDef::VerusHilla(g) = &mut c.boss.gimmick {
+            let t = &mut g.threads;
+            if kind == "mirror" {
+                let m: Vec<_> = t
+                    .configs
+                    .iter()
+                    .map(|set| set.iter().map(|l| [-l[0], -l[1]]).collect::<Vec<_>>())
+                    .collect();
+                t.configs.extend(m);
+            }
+            let old = t.volleys.clone();
+            let shapes = t.configs.len();
+            t.volleys = (0..5000)
+                .map(|_| {
+                    let mut v = old[int(old.len())].clone();
+                    if kind != "shape" {
+                        for i in (1..v.len()).rev() {
+                            v.swap(i, int(i + 1));
+                        }
+                    }
+                    if kind != "order" {
+                        v.iter_mut().for_each(|x| x[1] = int(shapes));
+                    }
+                    v
+                })
+                .collect();
+        }
+        let rows = run(
+            Arc::new(c),
+            &bytes,
+            n,
+            false,
+            (Altar::Policy, Mist::Policy),
+            &at,
+        );
+        return show(args[3].as_str(), &rows, None);
     }
     let mut base = None;
     // 이름을 더 주면 그 원인만 잰다
