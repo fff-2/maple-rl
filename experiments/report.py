@@ -1,6 +1,6 @@
-"""`runs/`의 결과를 `experiments/data/`에 옮기고, 보고서의 표를 그 수치로 다시 만든다.
+"""`runs/`의 결과를 `experiments/data/`에 옮기고, `report/01-first-runs.md`의 표를 그 수치로 다시 만든다.
 
-보고서에 `<!-- final: 실험 ... -->`, `<!-- curve damage: 실험 ... -->`를 쓰고
+그 글에 `<!-- final: 실험 ... -->`, `<!-- curve damage: 실험 ... -->`를 쓰고
 `<!-- end -->`로 닫으면 그 사이를 표로 채운다.
 """
 
@@ -17,7 +17,7 @@ import numpy as np
 HERE = Path(__file__).parent
 ROOT = HERE.parent
 DATA = HERE / "data"
-REPORT = HERE / "README.md"
+REPORT = HERE / "report" / "01-first-runs.md"
 sys.path.insert(0, str(ROOT))
 
 # 학습(0부터)과 모델 선택(10억부터)에 쓰지 않은 시드
