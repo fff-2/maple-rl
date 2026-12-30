@@ -1,4 +1,7 @@
-"""초록, 빨간 해골의 조합마다 거기서 시작했을 때의 승률. 제단을 막은 값도 함께 잰다. mixes.py 모델.zip"""
+"""초록, 빨간 해골의 조합마다 거기서 시작했을 때의 승률. 제단을 막은 값도 함께 잰다. mixes.py 모델.zip
+
+같은 조합도 시작 해골 수에 따라 필요한 촛불이 다르다. 그래서 제단을 부를 수 있는지로도 나눠 잰다.
+"""
 
 import sys
 
@@ -20,6 +23,7 @@ sims = [
     for _ in range(2)
 ]
 now, ends = [list(s.reset_batch(SEED)) for s in sims], [{}, {}]
+now0 = now[0][0].copy()
 green, red = (np.rint(now[0][0][:, at[k]] * 5).astype(int) for k in ("green_skulls", "red_skulls"))
 while min(map(len, ends)) < N:
     masks = [np.array(m) for _, m in now]
@@ -43,3 +47,20 @@ for g, r in sorted(set(zip(green.tolist(), red.tolist(), strict=True))):
         f"초록 {g} 빨강 {r}: {won[0][here].mean():.0%}, 제단 막음 {won[1][here].mean():.0%}, "
         f"제단 쓴 판 {used[here].mean():.0%} ({here.sum()}판)"
     )
+
+# 필요한 촛불 가운데 켜진 비율로, 실에 몇 번 더 맞아야 제단이 생기는지 구한다
+ratio, health = (now0[:, at[k]] for k in ("candle_ratio", "hp_ratio"))
+more = np.rint(red / ratio).astype(int) - red
+kinds = {
+    "제단이 바로 생김": more <= 0,
+    "한 번 더 맞으면 제단": (more == 1) & (green > 1),
+    "두 번 더 맞으면 제단": (more == 2) & (green > 2),
+    "더 맞으면 제단보다 먼저 짐": (more > 0) & (green <= more),
+}
+for name, kind in kinds.items():
+    for band, inside in (("HP 40% 미만", health < 0.4), ("HP 40% 이상", health >= 0.4)):
+        here = kind & inside
+        print(
+            f"{name}, {band}: {won[0][here].mean():.0%}, 제단 막음 {won[1][here].mean():.0%}, "
+            f"제단 쓴 판 {used[here].mean():.0%} ({here.sum()}판)"
+        )
