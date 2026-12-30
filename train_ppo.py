@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 import time
 from collections import deque
@@ -67,6 +68,13 @@ class RewardScale(VecNormalize):
             else:
                 action, _ = model.predict(obs, action_masks=mask, deterministic=False)
             obs, _, done, _ = self.step(action)
+
+
+def rate(left: float, first: float, last: float, cosine: bool = False) -> float:
+    """남은 비율이 `left`(1에서 0)일 때의 학습률."""
+    if cosine:
+        left = (1.0 - math.cos(math.pi * left)) / 2.0
+    return last + (first - last) * left
 
 
 def level(text: str) -> tuple[float, float, float]:
@@ -424,6 +432,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--lr-end", type=float, help="학습률을 이 값까지 일정하게 줄인다")
     p.add_argument(
+        "--lr-cosine",
+        action="store_true",
+        help="--lr-end까지 코사인 곡선으로 줄인다. 처음에는 높게 머물고 끝에서 천천히 멈춘다",
+    )
+    p.add_argument(
         "--net", type=int, nargs="+", default=[256, 256], metavar="칸", help="은닉층 크기"
     )
     p.add_argument("--value-net", type=int, nargs="+", metavar="칸", help="가치망만 다르게 할 때")
@@ -650,6 +663,8 @@ def parse_args() -> argparse.Namespace:
         p.error("--mirror는 --random-threads 1 --random-start 1과 함께 쓴다")
     if args.mirror and (args.memory or args.teach or args.guide):
         p.error("--mirror는 --memory, --teach, --guide와 함께 쓸 수 없다")
+    if args.lr_cosine and args.lr_end is None:
+        p.error("--lr-cosine에는 --lr-end가 필요하다")
     if args.levels and args.heal_bonus:
         p.error("--levels는 --heal-bonus와 함께 쓸 수 없다")
     if args.focus_starts and (args.curriculum or args.late_start[0] or args.few_lives):
@@ -748,7 +763,7 @@ def main() -> None:
     whole = 1.0  # 이번 학습을 시작할 때 SB3가 알려 주는 '남은 비율'
 
     def falling_rate(left: float) -> float:
-        return args.lr_end + (args.lr - args.lr_end) * min(left / whole, 1.0)
+        return rate(min(left / whole, 1.0), args.lr, args.lr_end, args.lr_cosine)
 
     hyper = {
         "n_steps": args.n_steps,

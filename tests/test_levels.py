@@ -1,6 +1,8 @@
 from types import SimpleNamespace
 
-from train_ppo import Levels, level
+import pytest
+
+from train_ppo import Levels, level, rate
 
 
 class Sim:
@@ -47,3 +49,11 @@ def test_levels_go_up_only_on_plain_wins_and_keep_the_old_ones():
     feed(c, 1000, True)
     c._on_rollout_end()
     assert c.now == 2 and [round(x[0], 3) for x in sim.levels] == [0.1, 0.1, 0.8]
+
+
+def test_cosine_rate_stays_high_first_and_ends_softly():
+    line = [rate(x, 1e-3, 1e-4) for x in (1.0, 0.75, 0.5, 0.25, 0.0)]
+    curve = [rate(x, 1e-3, 1e-4, cosine=True) for x in (1.0, 0.75, 0.5, 0.25, 0.0)]
+    assert line[0] == curve[0] == 1e-3 and curve[-1] == pytest.approx(1e-4)
+    assert line[2] == pytest.approx(curve[2])
+    assert curve[1] > line[1] and curve[3] < line[3]
