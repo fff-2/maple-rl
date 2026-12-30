@@ -70,6 +70,11 @@ def evaluate(policy: Policy, episodes: int = 64, seed: int = EVAL_SEED, **sim_kw
     }
 
 
+def lives_score(r: dict) -> tuple[float, float]:
+    """목숨이 적은 전투를 이긴 비율. 같으면 제단을 쓴 비율."""
+    return r["few_lives"]["clear_rate"], r["few_lives"]["altar_rate"]
+
+
 def score(r: dict) -> tuple[float, float]:
     """모델끼리 비교하는 기준. 보상식이 바뀌어도 뜻이 같다."""
     return r["clear_rate"], r["damage"]

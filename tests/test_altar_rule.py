@@ -1,0 +1,52 @@
+import maple_sim
+import numpy as np
+import torch
+
+from altar_rule import AT, ATTACK, IDLE, INTERACT, LEFT, RIGHT, AltarRule
+
+RULE = AltarRule(go_hp=2.0, seek=-1)
+
+
+def scene(base=ATTACK, mask=None, **values):
+    obs = torch.zeros(1, maple_sim.OBS_DIM)
+    for name, (offset, v) in values.items():
+        obs[0, AT[name] + offset] = v
+    allowed = torch.ones(1, maple_sim.NUM_ACTIONS, dtype=torch.bool)
+    allowed[0, INTERACT] = False
+    if mask is not None:
+        allowed[0, mask] = True
+    action, used = RULE(obs, allowed, torch.tensor([base]))
+    return action.item(), used.item()
+
+
+def test_it_only_speaks_when_an_altar_is_up():
+    assert scene() == (ATTACK, False)
+    # 이 설정은 실을 맞으러 가지 않는다
+    assert scene(thread_danger=(18, 0.5), green_skulls=(0, 0.4)) == (ATTACK, False)
+
+
+def test_it_walks_to_the_altar_and_presses():
+    up = {"altar_active": (0, 1.0)}
+    assert scene(**up, altar_rel_x=(0, 0.1)) == (RIGHT, True)
+    assert scene(**up, altar_rel_x=(0, -0.1)) == (LEFT, True)
+    assert scene(**up, altar_rel_x=(0, 0.0), mask=INTERACT) == (INTERACT, True)
+
+
+def test_it_waits_for_a_thread_ahead_and_leaves_dodging_to_the_policy():
+    way = {"altar_active": (0, 1.0), "altar_rel_x": (0, 0.1)}
+    assert scene(**way, thread_danger=(17, 0.5)) == (IDLE, True)
+    jump = 3
+    assert scene(jump, **way) == (jump, False)
+
+
+def test_answers_are_always_allowed_in_real_battles():
+    sim = maple_sim.VecSim(64, seed=5, altar_start=(1.0, 0))
+    obs, mask = sim.reset_batch(5)
+    spoke = 0
+    for _ in range(400):
+        o, m = torch.as_tensor(obs), torch.as_tensor(mask)
+        action, used = RULE(o, m, m.int().argmax(1))
+        assert m[torch.arange(64), action].all()
+        spoke += used.sum().item()
+        obs, _, _, mask, _ = sim.step_batch(action.numpy().astype(np.int64))
+    assert spoke > 1000

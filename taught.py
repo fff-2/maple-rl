@@ -1,9 +1,14 @@
 """PPO에 가르치기를 섞는다. `L = L_PPO + α · 손해`. 장면과 점수는 `expert.py`가 모아 둔 것(notes.pt)이다.
 
 점수는 구하는 데 오래 걸려서 PPO의 장면마다 줄 수는 없으므로, PPO가 배울 때마다 모아 둔 장면에서 뽑아 함께 배운다.
+
+`GuidedPPO`는 손 규칙(`altar_rule.py`)을 가르친다. 규칙은 빨라서 PPO가 겪은 장면에 바로 답을 준다.
 """
 
 from __future__ import annotations
+
+import copy
+import math
 
 import numpy as np
 import torch
@@ -89,3 +94,80 @@ class TaughtPPO(MaskablePPO):
 
     def _excluded_save_params(self) -> list[str]:
         return [*super()._excluded_save_params(), "notes"]
+
+
+class GuidedPPO(MaskablePPO):
+    """`guide`를 부르기 전에는 보통의 PPO와 같다. 규칙이 나서는 장면에서 규칙의 행동을 `ENOUGH`까지 끌어올린다."""
+
+    ENOUGH = 0.7  # 이 확률을 넘으면 더 밀지 않는다. 탐험이 남고, 규칙보다 나은 행동을 찾을 수 있다
+
+    rule = None
+
+    def guide(self, rule, coef: float, until: float) -> None:
+        """`coef`에서 시작해 학습의 `until`에서 0이 된다. 규칙은 시작할 때의 정책 위에 얹는다."""
+        self.rule, self.guide_coef, self.guide_until = rule, coef, until
+        self.before = copy.deepcopy(self.policy).requires_grad_(False)
+        self.before.set_training_mode(False)
+        self.first = self.num_timesteps
+
+    def alpha(self) -> float:
+        total = self._total_timesteps - self.first
+        return self.guide_coef * max(
+            1.0 - (self.num_timesteps - self.first) / (self.guide_until * total), 0.0
+        )
+
+    def guide_loss(self, dist, obs, mask) -> tuple[torch.Tensor, torch.Tensor]:
+        """(손해, 규칙이 나선 장면의 비율). 묶음 전체로 나누어, 몇 안 되는 장면이 묶음을 지배하지 않게 한다."""
+        with torch.no_grad():
+            base = self.before.get_distribution(obs, action_masks=mask).distribution.logits.argmax(
+                1
+            )
+            answer, used = self.rule(obs, mask.bool(), base)
+        logp = dist.distribution.logits.gather(1, answer[:, None])[:, 0]
+        short = (math.log(self.ENOUGH) - logp).clamp(min=0.0)
+        return (short * used).mean(), used.float().mean()
+
+    def train(self) -> None:
+        alpha = self.alpha() if self.rule else 0.0
+        if self.rule:
+            self.logger.record("train/guide_coef", alpha)
+        if alpha == 0.0:
+            return super().train()
+        policy = self.policy
+        policy.set_training_mode(True)
+        self._update_learning_rate(policy.optimizer)
+        clip = self.clip_range(self._current_progress_remaining)
+        logs: dict[str, list[torch.Tensor]] = {}
+        for _ in range(self.n_epochs):
+            for b in self.rollout_buffer.get(self.batch_size):
+                dist = policy.get_distribution(b.observations, action_masks=b.action_masks)
+                values = policy.predict_values(b.observations).flatten()
+                logp, entropy = dist.log_prob(b.actions.long().flatten()), dist.entropy().mean()
+                adv = (b.advantages - b.advantages.mean()) / (b.advantages.std() + 1e-8)
+                change = logp - b.old_log_prob
+                ratio = change.exp()
+                gain = torch.min(adv * ratio, adv * ratio.clamp(1 - clip, 1 + clip)).mean()
+                value_loss = (b.returns - values).square().mean()
+                short, used = self.guide_loss(dist, b.observations, b.action_masks)
+                loss = self.vf_coef * value_loss - gain - self.ent_coef * entropy + alpha * short
+                policy.optimizer.zero_grad()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(policy.parameters(), self.max_grad_norm)
+                policy.optimizer.step()
+                for key, v in {
+                    "value_loss": value_loss,
+                    "policy_gradient_loss": -gain,
+                    "entropy_loss": -entropy,
+                    "approx_kl": (ratio - 1 - change).mean(),
+                    "clip_fraction": ((ratio - 1).abs() > clip).float().mean(),
+                    "guide_loss": short,
+                    "guide_used": used,
+                }.items():
+                    logs.setdefault(key, []).append(v.detach())
+        self._n_updates += self.n_epochs
+        for key, v in logs.items():
+            self.logger.record(f"train/{key}", torch.stack(v).mean().item())
+        self.logger.record("train/n_updates", self._n_updates, exclude="tensorboard")
+
+    def _excluded_save_params(self) -> list[str]:
+        return [*super()._excluded_save_params(), "rule", "before"]

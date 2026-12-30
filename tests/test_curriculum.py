@@ -12,7 +12,7 @@ class Log:
 
 
 def run(
-    clear: bool, start_hp: float, rounds: int, missing=None, retry=None, few=None
+    clear: bool, start_hp: float, rounds: int, missing=None, retry=None, few=None, skulls=5
 ) -> Curriculum:
     c = Curriculum(maple_sim.VecSim(1), 0.8, 0.1, 0.3)
     c.model = type("M", (), {"logger": Log()})()
@@ -24,6 +24,7 @@ def run(
             "altar_missing": missing,
             "retry": retry,
             "few_skulls": few,
+            "skulls": skulls,
         }
     }
     for _ in range(rounds):

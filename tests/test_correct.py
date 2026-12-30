@@ -85,4 +85,6 @@ def test_it_runs_and_saves(tmp_path, monkeypatch):
     correct.main()
     rows = [json.loads(x) for x in (tmp_path / "runs/x/eval.jsonl").read_text().splitlines()]
     assert [r["round"] for r in rows] == [0, 1, 2]
-    assert len(torch.load(tmp_path / "runs/x/scenes.pt")["obs"]) == 64
+    # 고를 행동이 없는 전투는 건너뛰므로 2번 x 4스텝 x 8개보다 조금 적을 수 있다
+    saved = len(torch.load(tmp_path / "runs/x/scenes.pt")["obs"])
+    assert 48 <= saved == rows[-1]["scenes"] <= 64

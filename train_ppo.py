@@ -17,12 +17,13 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.running_mean_std import RunningMeanStd
 from stable_baselines3.common.vec_env import VecNormalize
 
-from evaluate import COUNTS, clean_score, evaluate, model_policy, score, show
+from altar_rule import AltarRule
+from evaluate import COUNTS, clean_score, evaluate, lives_score, model_policy, score, show
 from expert import Notebook
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO, object_slots, play
 from networks import policy_kwargs
-from taught import TaughtPPO
+from taught import GuidedPPO, TaughtPPO
 
 ROOT = Path(__file__).parent
 
@@ -92,6 +93,7 @@ class Curriculum(BaseCallback):
             and r["altar_missing"] is None
             and r["few_skulls"] is None
             and r["retry"] is None
+            and r["skulls"] == 5
             and self.max_hp - self.STEP * 2 <= r["start_hp"] <= self.max_hp
         )
         return True
@@ -261,9 +263,11 @@ def longest(r: dict) -> tuple[float, float]:
 class Progress(BaseCallback):
     """끝난 전투의 결과를 기록하고, 정해진 간격마다 평가해 모델을 저장한다."""
 
-    def __init__(self, run: Path, eval_every: int, episodes: int, rank=score, **sim_kwargs) -> None:
+    def __init__(
+        self, run: Path, eval_every: int, episodes: int, rank=score, lives=None, **sim_kwargs
+    ) -> None:
         super().__init__()
-        self.run, self.rank = run, rank
+        self.run, self.rank, self.lives = run, rank, lives
         self.eval_every = eval_every
         self.eval_kwargs = {"episodes": episodes, **sim_kwargs}
         self.recent: deque[dict] = deque(maxlen=200)
@@ -316,6 +320,12 @@ class Progress(BaseCallback):
         ):
             self.logger.record(f"eval/{key}", result[key])
         show(f"{self.num_timesteps:,}", result)
+        if self.lives:
+            few = evaluate(model_policy(self.model), **self.eval_kwargs, skulls=(1.0, self.lives))
+            show(f"해골 {self.lives}개", few)
+            for key in ("clear_rate", "altar_rate", "damage", "seconds", *COUNTS):
+                self.logger.record(f"eval_few/{key}", few[key])
+            result = {**result, "few_lives": few}
         with (self.run / "eval.jsonl").open("a") as f:
             f.write(json.dumps({"steps": self.num_timesteps, **result}, ensure_ascii=False) + "\n")
         self.model.save(self.run / "last.zip")
@@ -415,6 +425,21 @@ def parse_args() -> argparse.Namespace:
         help="해골이 적고 HP가 낮은 채로 시작하는 목숨 연습의 비율. 해골을 2, 4, 5개로 늘린다",
     )
     p.add_argument(
+        "--two-lives",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="연습이 아닌 전투 가운데 해골 2개, HP 100%%로 시작할 비율. 그 승률이 가장 높은 모델을 고른다",
+    )
+    p.add_argument(
+        "--guide",
+        type=float,
+        default=0.0,
+        metavar="세기",
+        help="제단이 뜨면 가서 누르는 손 규칙을 처음에 섞는 세기 α",
+    )
+    p.add_argument("--guide-until", type=float, default=0.2, help="α가 0이 되는 학습 지점")
+    p.add_argument(
         "--clean", action="store_true", help="한 번 이하로 죽고 이긴 비율이 가장 높은 모델을 고른다"
     )
     p.add_argument(
@@ -447,6 +472,8 @@ def parse_args() -> argparse.Namespace:
         p.error("--objects에는 --memory가 필요하다")
     if args.teach and (args.memory or not args.resume):
         p.error("--teach는 --resume과 함께, --memory 없이 쓴다")
+    if args.guide and (args.memory or args.teach or not args.resume):
+        p.error("--guide는 --resume과 함께, --memory와 --teach 없이 쓴다")
     if args.zoom and args.memory:
         p.error("--zoom은 --memory와 함께 쓸 수 없다")
     if args.seed and args.seed % 10 == 0:
@@ -481,14 +508,25 @@ def main() -> None:
         late_altar=args.late_altar,
         altar_start=(args.altar_start, 0),
         few_skulls=(args.few_lives, 2),
+        skulls=(args.two_lives, 2),
     )
     env = RewardScale(battles, args.gamma)
+    rank = (
+        longest
+        if args.survive
+        else lives_score
+        if args.two_lives
+        else clean_score
+        if args.clean
+        else score
+    )
     callbacks: list[BaseCallback] = [
         Progress(
             run,
             args.eval_every,
             args.eval_episodes,
-            rank=longest if args.survive else clean_score if args.clean else score,
+            rank=rank,
+            lives=2 if args.two_lives else None,
             job=args.job,
             damage_mult=args.damage_mult,
         )
@@ -520,7 +558,15 @@ def main() -> None:
         "gae_lambda": args.gae_lambda,
     }
     common = {"tensorboard_log": str(run / "tb"), "device": args.device, "seed": args.seed}
-    kind = MemoryPPO if args.memory else TaughtPPO if args.teach else MaskablePPO
+    kind = (
+        MemoryPPO
+        if args.memory
+        else TaughtPPO
+        if args.teach
+        else GuidedPPO
+        if args.guide
+        else MaskablePPO
+    )
     if args.resume:
         model = kind.load(args.resume, env=env, **hyper, **common)
         # SB3는 예전에 학습한 스텝까지 합쳐서 센다
@@ -531,6 +577,8 @@ def main() -> None:
         else:
             env.measure_scale(model)
         print(f"보상 크기 {np.sqrt(env.ret_rms.var):.2f}")
+        if args.guide:
+            model.guide(AltarRule(go_hp=2.0, seek=-1), args.guide, args.guide_until)
         if args.teach:
             end = args.teach_coef if args.teach_end is None else args.teach_end
             notes = Notebook.open(args.teach, args.device)

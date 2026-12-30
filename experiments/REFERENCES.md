@@ -25,7 +25,10 @@
 
 | 제목 | 저자, 연도 | 내용과 쓰임 | 읽은 정도 | 쓴 곳 |
 |---|---|---|---|---|
-| [Kickstarting Deep Reinforcement Learning](https://arxiv.org/abs/1803.03835) | Simon Schmitt 외, 2018 | Kickstarting. RL 손실에 선생님을 따라 하는 항을 섞고 줄인다. 약 10배 적은 스텝, 최종 42% 높음 | 요약·검색 | 3.29 |
+| [Kickstarting Deep Reinforcement Learning](https://arxiv.org/abs/1803.03835) | Simon Schmitt 외, 2018 | Kickstarting. RL 손실에 선생님을 따라 하는 항을 섞고 줄인다. 약 10배 적은 스텝, 최종 42% 높음. 섞는 세기는 전체의 10~20%에서 0으로 줄일 때 가장 좋았다 | 본문 일부 | 3.29, 3.44 |
+| [Learning Complex Dexterous Manipulation with Deep Reinforcement Learning and Demonstrations](https://arxiv.org/abs/1709.10087) | Aravind Rajeswaran 외, 2017 | DAPG. 시연을 따라 하는 항을 정책 기울기에 더하고 반복마다 0.95배로 줄인다 | 본문 일부 | 3.44 |
+| [Overcoming Exploration in Reinforcement Learning with Demonstrations](https://arxiv.org/abs/1709.10089) | Ashvin Nair 외, 2017 | 가치망이 시연이 낫다고 할 때만 따라 하고(Q-filter), 시연 중간 상태에서 시작한다 | 본문 일부 | 3.44 |
+| [Jump-Start Reinforcement Learning](https://arxiv.org/abs/2204.02372) | Ikechukwu Uchendu 외, 2022 | JSRL. 앞부분은 길잡이 정책이 하고 배우는 정책이 이어받는다. 이어받는 시점을 앞당긴다 | 본문 일부 | 3.44 |
 | [PIRLNav: Pretraining with Imitation and RL Finetuning for ObjectNav](https://arxiv.org/abs/2301.07302) | Ram Ramrakhya 외, 2023 | PIRLNav. 모방 뒤 PPO에 KL 항을 넣고 줄인다 | 요약·검색 | 3.29 |
 | [Fine-tuning Reinforcement Learning Models is Secretly a Forgetting Mitigation Problem](https://arxiv.org/abs/2402.02868) | Maciej Wołczyk 외, 2024 | 이어 학습할 때 잊는 문제. NetHack에서 5천 점대 → 1만 점대 | 요약·검색 | 3.29, 3.43 |
 | [Proximal Policy Distillation](https://arxiv.org/abs/2407.15134) | Giacomo Spigler, 2024 | Proximal Policy Distillation. 큰 학생은 선생님의 1.04~1.10배 | 본문 일부 | 3.11 |
