@@ -55,6 +55,21 @@ def test_flipped_scenes_agree_with_themselves():
         assert not (near[only_right][:, :16] > 0).any()
 
 
+def test_what_follows_an_action_flips_with_the_action():
+    m, (obs, mask) = Mirror(SIZE), scenes()
+    flipped, turned = m.obs(obs), m.by_action(mask)
+    for name in ("after_thread", "after_attack", "after_mist", "after_slack"):
+        at, count = AT[name]
+        a, b = obs[:, at : at + count], flipped[:, at : at + count]
+        assert torch.equal(a[:, LEFT], b[:, RIGHT]) and torch.equal(a[:, RIGHT], b[:, LEFT])
+        rest = [k for k in range(count) if k not in (LEFT, RIGHT)]
+        assert torch.equal(a[:, rest], b[:, rest])
+    at = AT["after_thread"][0]
+    for o, can in ((obs, mask), (flipped, turned)):
+        assert torch.equal(o[:, at + LEFT] == -1, ~can[:, LEFT])
+        assert torch.equal(o[:, at + RIGHT] == -1, ~can[:, RIGHT])
+
+
 def test_without_the_mirror_it_is_plain_ppo():
     plain = make(MaskablePPO)
     plain.learn(256)

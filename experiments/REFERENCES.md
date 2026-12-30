@@ -189,3 +189,7 @@
 | [SAPG: Split and Aggregate Policy Gradients](https://arxiv.org/abs/2407.20230) | 기준을 넘을 때마다 허용 오차를 10%씩 조임. PPO는 묶음을 키워도 어느 지점부터 나아지지 않음 | 본문 일부 |
 | [Actor-Critic Pretraining for PPO](https://arxiv.org/abs/2602.23804) | 정책과 함께 가치망도 미리 맞추면 표본 효율이 나음 | 초록만 |
 | [Self-Imitating PPO](https://arxiv.org/abs/2603.27515) | 성공한 궤적을 되풀이해 따라 하기 | 초록만 |
+| [Trust Region Policy Optimization](https://arxiv.org/abs/1502.05477) | 한 상태에서 행동마다 같은 난수로 여러 번 이어 해 보는 vine 추정 | 본문 일부 |
+| [VinePPO](https://arxiv.org/abs/2410.01679) | 가치망 대신 이어 해 본 평균으로 이득을 잼 | 본문 일부 |
+| [RN-D: LayerNorm과 잔차 연결을 넣은 PPO 정책망](https://arxiv.org/abs/2601.23075) | 정책 기울기의 흔들림이 줄고, 폭 512는 256보다 낫지 않음 | 본문 일부 |
+| [Critical states in RL](https://arxiv.org/abs/2008.11332) | 행동에 따라 결과가 크게 갈리는 상태를 찾아 따로 다룸 | 초록만 |

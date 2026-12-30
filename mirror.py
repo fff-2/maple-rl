@@ -28,6 +28,12 @@ SIGNS = {
     "mists": (4, (1,)),
 }
 ROWS = ("thread_danger", "mist_danger", "attack_danger", "thread_near")  # 왼쪽부터 늘어선 자리들
+LOOKS = (
+    "after_thread",
+    "after_attack",
+    "after_mist",
+    "after_slack",
+)  # 행동마다 한 칸. 1은 왼쪽, 2는 오른쪽
 
 
 def flip_table(size: int) -> tuple[torch.Tensor, torch.Tensor]:
@@ -48,6 +54,8 @@ def flip_table(size: int) -> tuple[torch.Tensor, torch.Tensor]:
                 sign[start + 1 : start + 3] = -1.0
         elif name in ROWS:
             order[at : at + count] = torch.arange(at + count - 1, at - 1, -1)
+        elif name in LOOKS:
+            order[at + LEFT], order[at + RIGHT] = at + RIGHT, at + LEFT
     return order, sign
 
 
