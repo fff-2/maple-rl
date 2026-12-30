@@ -57,6 +57,9 @@ def evaluate(policy: Policy, episodes: int = 64, seed: int = EVAL_SEED, **sim_kw
     return {
         "return": float(returns.mean()),
         "clear_rate": len(clears) / episodes,
+        # 목숨을 회복 수단으로 쓰지 않고 이긴 비율과, 제단을 쓴 전투의 비율
+        "clean_rate": float(np.mean([r["outcome"] == "clear" and r["deaths"] <= 1 for r in rows])),
+        "altar_rate": float(np.mean([r["purifies"] > 0 for r in rows])),
         "clear_seconds": float(np.mean(clears)) if clears else None,
         "damage": float(np.mean([1.0 - r["boss_hp"] for r in rows])),
         "seconds": float(np.mean([r["seconds"] for r in rows])),
@@ -72,12 +75,17 @@ def score(r: dict) -> tuple[float, float]:
     return r["clear_rate"], r["damage"]
 
 
+def clean_score(r: dict) -> tuple[float, float]:
+    """한 번 이하로 죽고 이긴 비율. 같으면 클리어율."""
+    return r["clean_rate"], r["clear_rate"]
+
+
 def show(name: str, r: dict) -> None:
     clear = f"{r['clear_seconds']:.0f}초" if r["clear_seconds"] else "-"
     print(
-        f"{name:<8} 보상 {r['return']:7.1f} | 클리어 {r['clear_rate']:4.0%} ({clear}) | "
+        f"{name:<8} 보상 {r['return']:7.1f} | 클리어 {r['clear_rate']:4.0%} ({clear}) 사망 1번 이하 {r['clean_rate']:4.0%} | "
         f"깎은 HP {r['damage']:5.1%} | 생존 {r['seconds']:4.0f}초 | 실 {r['thread_hits']:.1f} "
-        f"정화 {r['purifies']:.1f}(HP {r['healed']:.0%}) 해골 손실 {r['skulls_lost']:.1f} "
+        f"정화 {r['purifies']:.1f}(쓴 판 {r['altar_rate']:.0%}) 해골 손실 {r['skulls_lost']:.1f} "
         f"사망 {r['deaths']:.1f} | {r['outcomes']}"
     )
 

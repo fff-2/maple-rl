@@ -3,7 +3,7 @@ from collections import deque
 import maple_sim
 import numpy as np
 
-from train_ppo import AltarPractice, Curriculum, EntropyDecay, HealBonus, Retry
+from train_ppo import AltarPractice, Curriculum, EntropyDecay, FewLives, HealBonus, Retry
 
 
 class Log:
@@ -11,7 +11,9 @@ class Log:
         pass
 
 
-def run(clear: bool, start_hp: float, rounds: int, missing=None, retry=None) -> Curriculum:
+def run(
+    clear: bool, start_hp: float, rounds: int, missing=None, retry=None, few=None
+) -> Curriculum:
     c = Curriculum(maple_sim.VecSim(1), 0.8, 0.1, 0.3)
     c.model = type("M", (), {"logger": Log()})()
     outcome = "clear" if clear else "deca_out"
@@ -21,6 +23,7 @@ def run(clear: bool, start_hp: float, rounds: int, missing=None, retry=None) -> 
             "start_hp": start_hp,
             "altar_missing": missing,
             "retry": retry,
+            "few_skulls": few,
         }
     }
     for _ in range(rounds):
@@ -36,13 +39,14 @@ def test_start_hp_rises_only_with_clears():
 
 
 def test_easy_full_or_practice_battles_do_not_count():
-    for hp, missing, retry in (
-        (0.12, None, None),
-        (1.0, None, None),
-        (0.3, 0, None),
-        (0.3, None, 7.0),
+    for hp, missing, retry, few in (
+        (0.12, None, None, None),
+        (1.0, None, None, None),
+        (0.3, 0, None, None),
+        (0.3, None, 7.0, None),
+        (0.3, None, None, 2),
     ):
-        c = run(True, hp, 3, missing, retry)
+        c = run(True, hp, 3, missing, retry, few)
         assert c.max_hp == 0.3 and c.clears == deque()
 
 
@@ -61,6 +65,23 @@ def test_altar_practice_moves_on_only_when_the_current_level_is_solved():
     assert practice(1, 0, 1).level == 1
     assert practice(0, 0, 3).level == 0
     assert practice(1, 0, 5).level == 1  # 쉬운 단계만 잘해서는 더 올라가지 않는다
+
+
+def few_lives(purifies: int, skulls: int, rounds: int) -> FewLives:
+    c = FewLives(maple_sim.VecSim(1), 0.3)
+    c.model = type("M", (), {"logger": Log()})()
+    info = {"result": {"purifies": purifies, "few_skulls": skulls, "outcome": "clear"}}
+    for _ in range(rounds):
+        c.locals = {"infos": [info] * FewLives.BATTLES + [{}]}
+        c._on_step()
+        c._on_rollout_end()
+    return c
+
+
+def test_few_lives_adds_skulls_only_when_the_altar_was_used():
+    assert few_lives(1, 2, 1).stage == 1
+    assert few_lives(0, 2, 3).stage == 0  # 제단 없이 이긴 것으로는 올라가지 않는다
+    assert few_lives(1, 2, 5).stage == 1
 
 
 def test_retries_fade_out_before_the_end():

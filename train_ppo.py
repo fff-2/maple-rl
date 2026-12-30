@@ -17,7 +17,7 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.running_mean_std import RunningMeanStd
 from stable_baselines3.common.vec_env import VecNormalize
 
-from evaluate import COUNTS, evaluate, model_policy, score, show
+from evaluate import COUNTS, clean_score, evaluate, model_policy, score, show
 from expert import Notebook
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO, object_slots, play
@@ -84,12 +84,13 @@ class Curriculum(BaseCallback):
         self.sim.set_late_start(self.chance, self.min_hp, self.max_hp)
 
     def _on_step(self) -> bool:
-        # 올리기 전에 시작한 쉬운 전투와, 불리하게 시작하는 연습(제단, 다시 하기)은 세지 않는다
+        # 올리기 전에 시작한 쉬운 전투와, 불리하게 시작하는 연습(제단, 목숨, 다시 하기)은 세지 않는다
         self.clears.extend(
             r["outcome"] == "clear"
             for i in self.locals["infos"]
             if (r := i.get("result"))
             and r["altar_missing"] is None
+            and r["few_skulls"] is None
             and r["retry"] is None
             and self.max_hp - self.STEP * 2 <= r["start_hp"] <= self.max_hp
         )
@@ -136,6 +137,41 @@ class AltarPractice(BaseCallback):
             self.level += 1
             self.solved.clear()
             self.sim.set_altar_start(self.chance, self.level)
+
+
+class FewLives(BaseCallback):
+    """목숨 연습에서 해골을 2, 4, 5개로 늘린다. 많을수록 실에 더 맞아야 제단이 생긴다."""
+
+    STAGES = (2, 4, 5)
+    TARGET = 0.3  # 지금 단계에서 제단을 해제한 비율이 이 이상이면 올린다
+    BATTLES = 400
+
+    def __init__(self, sim, chance: float) -> None:
+        super().__init__()
+        self.sim, self.chance, self.stage = sim, chance, 0
+        self.solved = {s: deque(maxlen=self.BATTLES) for s in self.STAGES}
+        self.cleared = {s: deque(maxlen=self.BATTLES) for s in self.STAGES}
+        self.sim.set_few_skulls(self.chance, self.STAGES[0])
+
+    def _on_step(self) -> bool:
+        for i in self.locals["infos"]:
+            if (r := i.get("result")) and r["few_skulls"]:
+                self.solved[r["few_skulls"]].append(r["purifies"] > 0)
+                self.cleared[r["few_skulls"]].append(r["outcome"] == "clear")
+        return True
+
+    def _on_rollout_end(self) -> None:
+        now = self.STAGES[self.stage]
+        self.logger.record("few/skulls", now)
+        for s in self.STAGES:
+            if self.solved[s]:
+                self.logger.record(f"few/altar_{s}", np.mean(self.solved[s]))
+                self.logger.record(f"few/clear_{s}", np.mean(self.cleared[s]))
+        seen = self.solved[now]
+        full = len(seen) == self.BATTLES
+        if full and np.mean(seen) >= self.TARGET and self.stage + 1 < len(self.STAGES):
+            self.stage += 1
+            self.sim.set_few_skulls(self.chance, self.STAGES[self.stage])
 
 
 class EntropyDecay(BaseCallback):
@@ -213,14 +249,21 @@ class Retry(BaseCallback):
         self.logger.record("retry/share", share)
 
 
+def practice(r: dict) -> int | None:
+    """제단이나 목숨 연습으로 시작한 전투면 그 단계."""
+    return r["few_skulls"] if r["altar_missing"] is None else r["altar_missing"]
+
+
+def longest(r: dict) -> tuple[float, float]:
+    return r["seconds"], r["damage"]
+
+
 class Progress(BaseCallback):
     """끝난 전투의 결과를 기록하고, 정해진 간격마다 평가해 모델을 저장한다."""
 
-    def __init__(
-        self, run: Path, eval_every: int, episodes: int, survive=False, **sim_kwargs
-    ) -> None:
+    def __init__(self, run: Path, eval_every: int, episodes: int, rank=score, **sim_kwargs) -> None:
         super().__init__()
-        self.run, self.survive = run, survive
+        self.run, self.rank = run, rank
         self.eval_every = eval_every
         self.eval_kwargs = {"episodes": episodes, **sim_kwargs}
         self.recent: deque[dict] = deque(maxlen=200)
@@ -247,7 +290,7 @@ class Progress(BaseCallback):
             for key in ("seconds", *COUNTS):
                 rec(f"battle/{key}", np.mean([r[key] for r in self.recent]))
             # 제단 연습에서 배운 것이 보통 전투로 옮겨 가는지 따로 본다
-            normal = [r["purifies"] > 0 for r in self.recent if r["altar_missing"] is None]
+            normal = [r["purifies"] > 0 for r in self.recent if practice(r) is None]
             if normal:
                 rec("altar/normal", np.mean(normal))
         if self.retries:
@@ -262,14 +305,22 @@ class Progress(BaseCallback):
 
     def evaluate(self) -> None:
         result = evaluate(model_policy(self.model), **self.eval_kwargs)
-        for key in ("return", "clear_rate", "damage", "seconds", *COUNTS):
+        for key in (
+            "return",
+            "clear_rate",
+            "clean_rate",
+            "altar_rate",
+            "damage",
+            "seconds",
+            *COUNTS,
+        ):
             self.logger.record(f"eval/{key}", result[key])
         show(f"{self.num_timesteps:,}", result)
         with (self.run / "eval.jsonl").open("a") as f:
             f.write(json.dumps({"steps": self.num_timesteps, **result}, ensure_ascii=False) + "\n")
         self.model.save(self.run / "last.zip")
         self.training_env.save_scale(self.run / "scale.json")
-        now = (result["seconds"], result["damage"]) if self.survive else score(result)
+        now = self.rank(result)
         if now > self.best:
             self.best = now
             self.model.save(self.run / "best.zip")
@@ -339,6 +390,7 @@ def parse_args() -> argparse.Namespace:
         help="후반 시작의 HP 위쪽 끝을 이 값에서 시작해, 클리어가 늘면 100%%까지 올린다",
     )
     p.add_argument("--skull-lost", type=float, help="영구히 잃은 해골 하나의 보상. 비우면 기본값")
+    p.add_argument("--killed", type=float, help="죽을 때마다 --skull-lost에 더하는 보상")
     p.add_argument("--defeat", type=float, help="패배와 시간 초과의 보상. 비우면 기본값")
     p.add_argument("--hp-value", type=float, help="HP 100%%의 가치. 비우면 기본값")
     p.add_argument(
@@ -354,6 +406,16 @@ def parse_args() -> argparse.Namespace:
         default=0.0,
         metavar="비율",
         help="HP가 낮은 상태에서 시작하는 제단 연습 전투의 비율. 모자란 촛불 수를 점점 늘린다",
+    )
+    p.add_argument(
+        "--few-lives",
+        type=float,
+        default=0.0,
+        metavar="비율",
+        help="해골이 적고 HP가 낮은 채로 시작하는 목숨 연습의 비율. 해골을 2, 4, 5개로 늘린다",
+    )
+    p.add_argument(
+        "--clean", action="store_true", help="한 번 이하로 죽고 이긴 비율이 가장 높은 모델을 고른다"
     )
     p.add_argument(
         "--survive",
@@ -408,6 +470,7 @@ def main() -> None:
         damage_mult=args.damage_mult,
         gamma=args.gamma,
         skull_lost=args.skull_lost,
+        killed=args.killed,
         defeat=args.defeat,
         hp_value=args.hp_value,
         retry_share=args.retry_share,
@@ -417,6 +480,7 @@ def main() -> None:
         late_wear=args.late_wear,
         late_altar=args.late_altar,
         altar_start=(args.altar_start, 0),
+        few_skulls=(args.few_lives, 2),
     )
     env = RewardScale(battles, args.gamma)
     callbacks: list[BaseCallback] = [
@@ -424,7 +488,7 @@ def main() -> None:
             run,
             args.eval_every,
             args.eval_episodes,
-            survive=bool(args.survive),
+            rank=longest if args.survive else clean_score if args.clean else score,
             job=args.job,
             damage_mult=args.damage_mult,
         )
@@ -439,6 +503,8 @@ def main() -> None:
         callbacks.append(Retry(battles.sim, args.retry_share))
     if args.altar_start:
         callbacks.append(AltarPractice(battles.sim, args.altar_start))
+    if args.few_lives:
+        callbacks.append(FewLives(battles.sim, args.few_lives))
     whole = 1.0  # 이번 학습을 시작할 때 SB3가 알려 주는 '남은 비율'
 
     def falling_rate(left: float) -> float:
