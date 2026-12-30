@@ -4,7 +4,7 @@ import maple_sim
 import numpy as np
 import torch
 
-from coach import FIX, GOAL, KEEP, Notes, Teacher, danger, split, targets, teach
+from coach import FIX, GOAL, GUARD, KEEP, Coach, Notes, Teacher, danger, split, targets, teach
 from gym_wrapper import SimVecEnv
 
 
@@ -69,4 +69,21 @@ def test_look_keeps_the_usual_action_unless_better():
     better, gain, _ = t.look(pack([policy()], "basic", 1.5), at, usual)
     assert t.mask[at, better].all()
     assert ((gain > t.margin) == (better != usual)).all()
+    assert not ((better == GUARD) & (usual != GUARD)).any()
     assert danger(t.obs).shape == (16,)
+
+
+def test_coach_teaches_every_few_rollouts():
+    from stable_baselines3.common.logger import Logger
+
+    class Model:
+        policy = policy()
+        logger = Logger(None, [])
+
+    c = Coach(Teacher(24, 8, seed=6, depth=5, samples=1, check=1, threads=2, **GOAL), 2, 3, 100.0)
+    c.model = Model()
+    seen = []
+    for _ in range(5):
+        c._on_rollout_start()
+        seen.append(len(c.notes.parts))
+    assert seen == [3, 3, 6, 6, 9]

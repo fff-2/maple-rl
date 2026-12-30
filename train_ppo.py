@@ -19,6 +19,7 @@ from stable_baselines3.common.running_mean_std import RunningMeanStd
 from stable_baselines3.common.vec_env import VecNormalize
 
 from altar_rule import AltarRule
+from coach import GOAL, Coach, Teacher
 from evaluate import COUNTS, clean_score, evaluate, lives_score, model_policy, score, show
 from expert import Notebook
 from focus import Focus
@@ -682,6 +683,15 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--teach-end", type=float, help="α를 이 값까지 줄인다. 비우면 고정")
     p.add_argument("--teach-until", type=float, default=0.7, help="학습의 이 지점까지 줄인다")
     p.add_argument("--teach-batch", type=int, default=2048)
+    p.add_argument(
+        "--coach",
+        type=int,
+        default=0,
+        metavar="N",
+        help="N번 배울 때마다 위험한 장면을 미리 해 보고 찾은 더 나은 행동의 확률을 올린다(coach.py)",
+    )
+    p.add_argument("--coach-steps", type=int, default=100, help="그때마다 장면을 모으는 스텝 수")
+    p.add_argument("--coach-hold", type=float, default=100.0, help="나머지 장면을 지키는 세기")
     p.add_argument("--value-warmup", type=int, default=0, help="처음 이만큼은 가치망만 배운다")
     args = p.parse_args()
     if args.objects and not args.memory:
@@ -706,6 +716,8 @@ def parse_args() -> argparse.Namespace:
         p.error("--levels는 --heal-bonus와 함께 쓸 수 없다")
     if args.focus_starts and (args.curriculum or args.late_start[0] or args.few_lives):
         p.error("--focus-starts는 --late-start, --curriculum, --few-lives를 대신한다")
+    if args.coach and (args.memory or not args.resume):
+        p.error("--coach는 --resume과 함께, --memory 없이 쓴다")
     if args.zoom and args.memory:
         p.error("--zoom은 --memory와 함께 쓸 수 없다")
     if args.seed and args.seed % 10 == 0:
@@ -801,6 +813,15 @@ def main() -> None:
         # 목숨 2개로 이기는 것이 목표면 연습도 2개에 머문다
         stages = (2,) if args.two_lives else FewLives.STAGES
         callbacks.append(FewLives(battles.sim, args.few_lives, stages))
+    if args.coach:
+        goal = GOAL | {
+            "damage_mult": args.damage_mult,
+            "mist_damage": args.tough[0],
+            "downed_damage": args.tough[1],
+            "gamma": args.gamma,
+        }
+        teacher = Teacher(1280, 256, args.seed * 100_000_000 + 80_000_000, threads=4, **goal)
+        callbacks.append(Coach(teacher, args.coach, args.coach_steps, args.coach_hold))
     whole = 1.0  # 이번 학습을 시작할 때 SB3가 알려 주는 '남은 비율'
 
     held = None

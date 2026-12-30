@@ -6,6 +6,10 @@
 3. 다시 재도 나으면 그 행동을 고르게 하고, 나머지 장면에서는 원래 정책을 지키게 한다.
 
 전투의 일부(`--lead`)는 고친 행동으로 싸운다. 고친 뒤에 만나는 장면도 배우기 위해서다.
+무적기는 고치는 행동에서 뺀다. 3초만 보면 이득이지만 쿨타임 때문에 다음 위기에 못 쓰는 손해가 보이지 않는다.
+
+나머지 장면이 조금만 바뀌어도 크게 지므로 답을 외우게 하지 않는다. 시도해 볼 만큼만 확률을 올리고 언제 쓸지는
+PPO가 배우게 한다. `train_ppo.py --coach`가 학습 도중 이 과정을 되풀이한다(`Coach`).
 
     coach.py gather 모델.zip --out 장면.pt    장면을 모은다
     coach.py teach 모델.zip --notes 장면.pt --out 새모델.zip
@@ -22,12 +26,14 @@ import maple_sim
 import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
+from stable_baselines3.common.callbacks import BaseCallback
 
 from export_actor import pack
 from grow import heads
 from mirror import Mirror
 
 AT = {name: (at, n) for name, at, n in maple_sim.obs_layout()}
+GUARD = maple_sim.ACTIONS.index("Guard")
 PLAIN, KEEP, FIX = 0, 1, 2  # 위험하지 않은 장면, 위험하지만 고칠 것이 없는 장면, 고칠 장면
 
 
@@ -86,7 +92,9 @@ class Teacher:
         row = np.arange(len(at))
         self.asked += 1
         seed = self.asked << 32
-        first = self.sim.look_ahead(actor, at, self.depth, self.samples, seed)
+        may = np.ones((len(at), maple_sim.NUM_ACTIONS), bool)
+        may[:, GUARD] = usual == GUARD
+        first = self.sim.look_ahead(actor, at, self.depth, self.samples, seed, may)
         best = first.argmax(1)
         found = np.flatnonzero(first[row, best] > first[row, usual] + self.margin)
         better, gain = usual.copy(), np.zeros(len(at))
@@ -208,6 +216,40 @@ def split(rows, share: float = 0.1):
     """전투를 나눠 배우는 장면과 확인하는 장면을 가른다."""
     test = rows["env"] % round(1 / share) == 0
     return {k: v[~test] for k, v in rows.items()}, {k: v[test] for k, v in rows.items()}
+
+
+class Coach(BaseCallback):
+    """PPO가 `every`번 배울 때마다 새 장면을 모아 가르친다. 최근 `room`번 모은 것만 쓴다."""
+
+    def __init__(
+        self, teacher: Teacher, every: int, steps: int, hold: float, room: int = 8
+    ) -> None:
+        super().__init__()
+        self.teacher, self.every, self.steps = teacher, every, steps
+        self.hold, self.room = hold, room
+        self.notes, self.rounds = Notes(), -1
+
+    def _on_step(self) -> bool:
+        return True
+
+    def _on_rollout_start(self) -> None:
+        self.rounds += 1
+        if self.rounds % self.every:
+            return
+        policy, start = self.model.policy, time.time()
+        if self.rounds == 0:  # 전투의 처음부터 끝까지 고르게 만나도록 먼저 싸워 둔다
+            self.teacher.gather(policy, self.notes, 3000, 0, 0)
+        fresh = Notes()
+        got = self.teacher.gather(policy, fresh, self.steps, 160, 160)
+        self.notes.parts = [*self.notes.parts, *fresh.parts][-self.room * self.steps :]
+        rows = {k: v.to(policy.device) for k, v in self.notes.rows().items()}
+        logs = teach(policy, rows, 3, 8192, 3e-4, self.hold)
+        note = self.logger.record
+        note("coach/fixed", got["fixed"] / max(got["looked"], 1))
+        note("coach/kl_fix", logs[:, 0].mean().item())
+        note("coach/kl_rest", logs[-1, 1].item())
+        note("coach/seconds", time.time() - start)
+        policy.set_training_mode(False)
 
 
 GOAL = {
