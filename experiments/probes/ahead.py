@@ -9,6 +9,7 @@ ahead.py runs/<이름>/last.zip --when red --n 64
 import argparse
 import json
 import time
+from collections import Counter
 from pathlib import Path
 
 import maple_sim
@@ -55,6 +56,8 @@ def main() -> None:
         default=0.6,
         help="상태 점수에서 촛불의 몫. 0이면 맞는 순간이 이득으로 보이지 않는다",
     )
+    p.add_argument("--only", nargs="+", help="이 행동으로만 바꾼다")
+    p.add_argument("--skip", nargs="+", default=[], help="이 행동으로는 바꾸지 않는다")
     p.add_argument("--seed", type=int, default=3_570_000_000)
     p.add_argument("--threads", type=int, default=5)
     p.add_argument("--limit", type=float, default=600, help="이 초를 넘기면 끝난 판만 적는다")
@@ -76,7 +79,10 @@ def main() -> None:
             parts = torch.as_tensor(obs[:, :size]).split(65536)
             return torch.cat([policy.predict_values(x.cuda())[:, 0].cpu() for x in parts]).numpy()
 
+    names = maple_sim.ACTIONS
+    allowed = np.array([(not args.only or a in args.only) and a not in args.skip for a in names])
     for when in args.when:
+        kinds = Counter()
         sim = maple_sim.VecSim(
             n, seed=args.seed, damage_mult=args.mult, skulls=(1.0, 2), random_threads=1.0,
             random_start=1.0, threads=args.threads, mist_damage=args.tough[0],
@@ -92,7 +98,9 @@ def main() -> None:
             if len(at):
                 seed = 1_000_003 * step
                 if args.no_value:
-                    scores = sim.look_ahead(actor, at, args.depth, args.samples, seed)
+                    among = np.tile(allowed, (len(at), 1))
+                    among[np.arange(len(at)), action[at]] = True
+                    scores = sim.look_ahead(actor, at, args.depth, args.samples, seed, among)
                 else:
                     scores, who, last = sim.look_ahead_ends(
                         actor, at, args.depth, args.samples, seed
@@ -104,6 +112,7 @@ def main() -> None:
                 best = scores.argmax(1)
                 better = scores[row, best] > scores[row, action[at]] + args.margin
                 changed += better.sum()
+                kinds.update(maple_sim.ACTIONS[b] for b in best[better])
                 action[at[better]] = best[better]
             obs, _, _, mask, results = sim.step_batch(action.astype(np.int64))
             for e in results:
@@ -116,7 +125,8 @@ def main() -> None:
             f"{when}: {len(rows)}/{n}판 승률 {won.mean():.1%}±{1.96 * (won.mean() * (1 - won.mean()) / len(rows)) ** 0.5:.1%}"
             f" 깎은 HP {1 - np.mean([e['boss_hp'] for e in rows]):.0%} 실 {np.mean([e['thread_hits'] for e in rows]):.1f}"
             f" 제단 {np.mean([e['purifies'] for e in rows]):.1f} 시간 초과 {late:.0%}"
-            f" | 켠 비율 {asked / seen:.1%}, 바꾼 비율 {changed / max(asked, 1):.0%}, {time.time() - start:.0f}초",
+            f" | 켠 비율 {asked / seen:.1%}, 바꾼 비율 {changed / max(asked, 1):.0%}, {time.time() - start:.0f}초"
+            f" | 판당 바꾼 행동 { ({k: round(v / len(rows), 1) for k, v in kinds.most_common(6)}) }",
             flush=True,
         )
 
