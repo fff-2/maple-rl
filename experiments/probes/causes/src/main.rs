@@ -3,6 +3,8 @@
 //! causes <정책 파일> <전투 수> <배율> mist    안개에서 나오는 규칙을 정책 위에 얹는다
 //! causes <정책 파일> <전투 수> <배율> threads 실에 맞기 전 1.5초를 나눠 본다
 //! causes <정책 파일> <전투 수> <배율> altar   제단이 막 생길 때부터 제단에 가는 규칙과 정책 그대로를 견준다
+//! causes <정책 파일> <전투 수> <배율> flip    실의 배치만 좌우로 뒤집는다. 배치를 외웠는지 본다
+//! causes <정책 파일> <전투 수> <배율> rand-order|rand-shape|rand-mirror    실의 순서, 모양, 둘 다(뒤집은 모양 포함)를 무작위로
 use sim_core::{
     policy_mlp::MlpPolicy, ActionId, AltarStart, Config, EnvDef, GimmickDef, Outcome, SimEnv,
 };
