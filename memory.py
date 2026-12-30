@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import itertools
 import json
 import zipfile
 from pathlib import Path
@@ -136,14 +135,23 @@ class MemoryPolicy(MaskableActorCriticPolicy):
 
     @staticmethod
     def remember(gru, seen, state, starts):
-        # 새 전투가 없는 구간은 한 번에 계산한다
-        cuts = [0, *(torch.where(starts[1:].any(1))[0] + 1).tolist(), len(seen)]
-        parts = []
-        for a, b in itertools.pairwise(cuts):
-            state = state * (~starts[a])[None, :, None]
-            out, state = gru(seen[a:b], state)
-            parts.append(out)
-        return torch.cat(parts), state
+        """기억을 이어 가며 읽는다. 새 전투에서 시작하는 토막들을 나란히 놓고 한 번에 계산한다."""
+        steps, n = seen.shape[:2]
+        state = state * (~starts[0])[None, :, None]
+        if not starts[1:].any():
+            return gru(seen, state)
+        first = starts.clone()
+        first[0] = True
+        first = first.T.flatten()  # 전투마다 시간 순서로 늘어놓는다
+        piece = first.cumsum(0) - 1
+        begin = first.nonzero()[:, 0]
+        at = torch.arange(steps * n, device=seen.device) - begin[piece]
+        rows = seen.new_zeros(int(at.max()) + 1, len(begin), seen.shape[2])
+        rows[at, piece] = seen.transpose(0, 1).flatten(0, 1)
+        blank = state.new_zeros(1, len(begin), state.shape[2])
+        blank = blank.index_copy(1, piece[::steps], state)
+        out = gru(rows, blank)[0][at, piece].unflatten(0, (n, steps)).transpose(0, 1)
+        return out, out[-1:].contiguous()  # 한 층이라 마지막 출력이 곧 기억이다
 
 
 def log_probs(logits: torch.Tensor, masks: torch.Tensor) -> torch.Tensor:

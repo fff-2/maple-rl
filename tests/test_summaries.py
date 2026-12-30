@@ -6,7 +6,7 @@ from sb3_contrib import MaskablePPO
 
 from gym_wrapper import SimVecEnv
 from memory import MemoryPolicy, MemoryPPO
-from networks import PictureSummary, policy_kwargs
+from networks import ObjectSummary, PictureSummary, policy_kwargs
 
 SMALL = {"n_steps": 16, "batch_size": 64, "n_epochs": 2, "device": "cpu", "seed": 0}
 AT = {n: i for n, i, _ in maple_sim.obs_layout()}
@@ -63,3 +63,24 @@ def test_apart_memories_do_not_touch_each_other():
     half = policy.unroll(obs[:2], policy.blank(8), none[:2])[2]
     assert torch.allclose(policy.unroll(obs[2:], half, none[2:])[2], after, atol=1e-5)
     model.learn(256)
+
+
+def test_the_transformer_sees_objects_in_any_order():
+    space = make(None).observation_space
+    see = ObjectSummary(space)
+    size, at = space.shape[0], AT["threads"]
+    obs = torch.zeros(3, size)
+    obs[:2, at : at + 8] = torch.tensor([1.0, 0.1, 0.0, 0.5, 1.0, -0.2, 0.1, 0.3])
+    far = AT["threads_far"]
+    moved = (
+        obs.clone()
+    )  # 같은 실 둘을 다른 칸에 거꾸로 넣는다. 지금 관측이 던지는 질문은 그대로 둔다
+    moved[0, at : at + 8] = 0.0
+    moved[0, far : far + 4] = obs[0, at + 4 : at + 8]
+    moved[0, far + 4 : far + 8] = obs[0, at : at + 4]
+    torch.nn.init.zeros_(see.ask.weight)
+    a, b = see(obs)[:, size:], see(moved)[:, size:]
+    assert torch.allclose(a[0], b[0], atol=1e-6)
+    assert not torch.allclose(a[0], a[2], atol=1e-3)  # 실이 없는 장면과는 다르다
+    # 묶음에 물체가 많은 장면이 섞여도 결과가 같다
+    assert torch.allclose(see(obs[2:])[:, size:], a[2:], atol=1e-6)

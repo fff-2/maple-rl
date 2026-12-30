@@ -6,7 +6,7 @@ from gymnasium import spaces
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 from torch import nn
 
-from memory import ObjectView, object_slots
+from memory import object_slots
 
 
 class NearZoom(BaseFeaturesExtractor):
@@ -25,15 +25,63 @@ class NearZoom(BaseFeaturesExtractor):
 
 
 class ObjectSummary(BaseFeaturesExtractor):
-    """실, 공격 범위, 소환수, 투사체, 안개를 얇은 트랜스포머로 요약해 관측 뒤에 붙인다."""
+    """실, 공격 범위, 소환수, 투사체, 안개를 얇은 트랜스포머 한 층으로 요약해 관측 뒤에 붙인다.
 
-    def __init__(self, space: spaces.Box, size: int = 64, layers: int = 1) -> None:
-        super().__init__(space, space.shape[0] + size)
+    물체끼리 한 번 보고(self-attention), 지금 관측이 던진 질문으로 모은다. 물체의 순서는 결과에 영향이 없다.
+    54개 가운데 보통 열 개도 없으므로 있는 것만 모아서 계산한다.
+    """
+
+    HEADS = 4
+
+    def __init__(self, space: spaces.Box, size: int = 64) -> None:
+        inputs = space.shape[0]
+        super().__init__(space, inputs + size)
         slots = object_slots(maple_sim.obs_layout())
-        self.view = ObjectView(space.shape[0], size, layers, slots)
+        self.kinds, self.size = list(slots), size
+        for kind, cells in slots.items():
+            self.register_buffer(f"at_{kind}", torch.tensor(cells), persistent=False)
+        self.embed = nn.ModuleDict({k: nn.Linear(2 * len(c[0]), size) for k, c in slots.items()})
+        self.nothing = nn.Parameter(torch.zeros(size))  # 물체가 하나도 없을 때도 볼 것
+        self.norm_look, self.norm_think = nn.LayerNorm(size), nn.LayerNorm(size)
+        self.look, self.looked = nn.Linear(size, 3 * size), nn.Linear(size, size)
+        self.think = nn.Sequential(nn.Linear(size, 2 * size), nn.ReLU(), nn.Linear(2 * size, size))
+        self.norm_pick = nn.LayerNorm(size)
+        self.ask, self.pick = nn.Linear(inputs, size), nn.Linear(size, 2 * size)
+        self.picked = nn.Linear(size, size)
+
+    def gather(self, obs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """있는 물체만 앞으로 모은 것과, 어디까지가 물체인지. 첫 칸은 늘 있는 빈 물체다."""
+        cells = [obs[:, getattr(self, f"at_{k}")] for k in self.kinds]
+        there = torch.cat([c[..., 0] > 0 for c in cells], 1)
+        place = there.cumsum(1)  # 전투마다 몇 번째 물체인가
+        out = obs.new_zeros(len(obs), int(place[:, -1].max()) + 1, self.size)
+        out[:, 0] = self.nothing
+        start = 0
+        for kind, c in zip(self.kinds, cells, strict=True):
+            row, k = there[:, start : start + c.shape[1]].nonzero(as_tuple=True)
+            v = c[row, k]
+            # 거리는 맵 폭으로 나눈 값이라 작다. 가까운 차이를 키운 값을 함께 넣는다
+            seen = self.embed[kind](torch.cat([v, torch.tanh(10 * v)], -1))
+            out = out.index_put((row, place[row, start + k]), seen.to(out.dtype))
+            start += c.shape[1]
+        real = torch.arange(out.shape[1], device=obs.device) <= place[:, -1:]
+        return out, real
+
+    def attend(self, q, k, v, real) -> torch.Tensor:
+        q, k, v = (t.unflatten(-1, (self.HEADS, -1)).transpose(1, 2) for t in (q, k, v))
+        out = nn.functional.scaled_dot_product_attention(q, k, v, attn_mask=real[:, None, None])
+        return out.transpose(1, 2).flatten(2)
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
-        return torch.cat([obs, self.view(obs)], 1)
+        with torch.autocast(obs.device.type, torch.bfloat16, enabled=obs.is_cuda):
+            x, real = self.gather(obs)
+            x = x + self.looked(self.attend(*self.look(self.norm_look(x)).chunk(3, -1), real))
+            x = x + self.think(self.norm_think(x))
+            seen = self.attend(
+                self.ask(obs)[:, None], *self.pick(self.norm_pick(x)).chunk(2, -1), real
+            )
+            seen = self.picked(seen[:, 0])
+        return torch.cat([obs, seen.to(obs.dtype)], 1)
 
 
 class PictureSummary(BaseFeaturesExtractor):

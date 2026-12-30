@@ -170,3 +170,17 @@ def test_unsupported_settings_are_refused():
         small(env, target_kl=0.01)
     with pytest.raises(ValueError):
         pack([small(env).policy], "basic", 3.0)
+
+
+def test_pieces_side_by_side_equal_one_step_at_a_time():
+    gru, rng = torch.nn.GRU(3, 5), torch.Generator().manual_seed(0)
+    seen, state = torch.randn(40, 7, 3, generator=rng), torch.randn(1, 7, 5, generator=rng)
+    for share in (0.0, 0.1, 1.0):
+        starts = torch.rand(40, 7, generator=rng) < share
+        out, last = MemoryPolicy.remember(gru, seen, state, starts)
+        now, want = state, []
+        for t in range(40):
+            now = gru(seen[t : t + 1], now * (~starts[t])[None, :, None])[1]
+            want.append(now[0])
+        assert torch.allclose(out, torch.stack(want), atol=1e-6)
+        assert torch.allclose(last, now, atol=1e-6)
