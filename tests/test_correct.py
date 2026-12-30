@@ -6,10 +6,10 @@ import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
 
-import correct
-from export_actor import pack
-from gym_wrapper import SimVecEnv
-from networks import policy_kwargs
+from core.gym_wrapper import SimVecEnv
+from core.networks import policy_kwargs
+from methods import correct
+from tools.export_actor import pack
 
 
 def make_guide(folder, seeds=(1,)):

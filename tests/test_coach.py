@@ -4,8 +4,20 @@ import maple_sim
 import numpy as np
 import torch
 
-from coach import FIX, GOAL, GUARD, KEEP, Coach, Notes, Teacher, danger, split, targets, teach
-from gym_wrapper import SimVecEnv
+from core.gym_wrapper import SimVecEnv
+from methods.coach import (
+    FIX,
+    GOAL,
+    GUARD,
+    KEEP,
+    Coach,
+    Notes,
+    Teacher,
+    danger,
+    split,
+    targets,
+    teach,
+)
 
 
 def policy():
@@ -61,7 +73,7 @@ def test_split_keeps_battles_apart():
 
 
 def test_look_keeps_the_usual_action_unless_better():
-    from export_actor import pack
+    from tools.export_actor import pack
 
     t = Teacher(16, 8, seed=5, depth=15, samples=1, check=2, threads=2, **GOAL)
     usual = t.mask.argmax(1)

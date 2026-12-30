@@ -1,7 +1,7 @@
 import maple_sim
 import numpy as np
 
-from focus import AT, Focus, cells, td_errors, turned_worse
+from methods.focus import AT, Focus, cells, td_errors, turned_worse
 
 
 def test_td_errors_undo_the_advantage_sum():

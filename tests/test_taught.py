@@ -2,10 +2,10 @@ import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
 
-from expert import Notebook
-from gym_wrapper import SimVecEnv
-from networks import policy_kwargs
-from taught import TaughtPPO
+from core.gym_wrapper import SimVecEnv
+from core.networks import policy_kwargs
+from methods.expert import Notebook
+from methods.taught import TaughtPPO
 
 
 def make(kind=TaughtPPO, **kwargs):

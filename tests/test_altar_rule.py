@@ -2,7 +2,7 @@ import maple_sim
 import numpy as np
 import torch
 
-from altar_rule import AT, ATTACK, IDLE, INTERACT, LEFT, RIGHT, AltarRule
+from methods.altar_rule import AT, ATTACK, IDLE, INTERACT, LEFT, RIGHT, AltarRule
 
 RULE = AltarRule(go_hp=2.0, seek=-1)
 

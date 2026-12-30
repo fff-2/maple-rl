@@ -4,7 +4,7 @@ import struct
 import numpy as np
 import torch
 
-import win_chance as w
+from tools import win_chance as w
 
 
 def test_conditions_match_the_battles_asked_for():

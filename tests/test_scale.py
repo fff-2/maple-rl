@@ -1,7 +1,7 @@
 import numpy as np
 from sb3_contrib import MaskablePPO
 
-from gym_wrapper import SimVecEnv
+from core.gym_wrapper import SimVecEnv
 from train_ppo import RewardScale
 
 

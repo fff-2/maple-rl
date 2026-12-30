@@ -1,9 +1,9 @@
 import torch
 from sb3_contrib import MaskablePPO
 
+from core.gym_wrapper import OBS_SPACE, SimVecEnv
+from core.networks import NearZoom
 from evaluate import evaluate, model_policy
-from gym_wrapper import OBS_SPACE, SimVecEnv
-from networks import NearZoom
 
 
 def test_zoom_keeps_the_original_and_magnifies_small_values():

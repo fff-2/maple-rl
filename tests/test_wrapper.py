@@ -4,8 +4,8 @@ from gymnasium.utils.env_checker import check_env
 from sb3_contrib import MaskablePPO
 from sb3_contrib.common.maskable.utils import get_action_masks, is_masking_supported
 
+from core.gym_wrapper import SimGymEnv, SimVecEnv
 from evaluate import evaluate, random_policy, scripted
-from gym_wrapper import SimGymEnv, SimVecEnv
 
 
 def test_gym_env_follows_the_api():

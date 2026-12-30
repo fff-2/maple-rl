@@ -150,15 +150,26 @@ MaskablePPO(sb3-contrib)로 배운다. 정책망과 가치망이 따로 있고 �
 아래는 새 모델을 처음부터 배우는 예시다. 이 정도로는 위의 성적이 나오지 않는다. `long_mix`는 앞의 모델들을 이어받아 모두 16억 스텝을 배웠고, 모델 파일은 공개하지 않는다.
 ```bash
 uv run python train_ppo.py --name my_run --damage-mult 1.5 --steps 30000000 --late-start 0.5 0.1
-PYTHONPATH=. uv run python experiments/probes/by_skulls.py runs/my_run/best.zip --seed 3790000000   # 익스트림 1.5배, 시작 해골 수마다 (CUDA 필요)
-uv run python experiments/report.py my_run     # 시험 평가와 원본 수치 저장
-uv run python experiments/analyze.py late      # 첫 모델이 진 이유 (3.1~3.8절 파일의 끝)
-uv run python experiments/report.py            # 3.1~3.8절의 표만 다시 만들기
-uv run python experiments/figures.py           # 이 글의 그림
+PYTHONPATH=. uv run python experiments/probes/win_rate/by_skulls.py runs/my_run/best.zip --seed 3790000000   # 익스트림 1.5배, 시작 해골 수마다 (CUDA 필요)
+uv run python experiments/scripts/report.py my_run     # 시험 평가와 원본 수치 저장
+uv run python experiments/scripts/analyze.py late      # 첫 모델이 진 이유 (3.1~3.8절 파일의 끝)
+uv run python experiments/scripts/report.py            # 3.1~3.8절의 표만 다시 만들기
+uv run python experiments/scripts/figures.py           # 이 글의 그림
 ```
 - 이미 있는 실험 이름은 쓰지 않는다. 옛 시험값이 남는다.
 - 예전 값을 그대로 얻으려면 `config.json`의 `sim_commit`으로 `sim/`을 맞춘다. 3.1절과 3.2절의 `c6d2d2e`는 기록을 다시 쓰면서 없어졌고, 내용이 같은 커밋은 `d5069f2`다.
 - `data/<실험>.json`: 설정(`config`), 시험(`test`), 중간 평가(`eval`), 학습 곡선(`curves`, 구간 평균 60개).
 - `data/decisions.json`: 모델을 고를 때 쓴 시험(시드 30억부터, 대부분 2,048판)과 그때의 규칙(`sim_commit`). `data/collapse.json`: 3.19절.
-- `probes/`: 절마다 원인을 잴 때 쓴 스크립트. 어느 것을 썼는지는 절에 적혀 있다.
+- `scripts/`: 이 보고서의 표와 그림을 만든다.
+- `probes/`: 절마다 원인을 잴 때 쓴 스크립트. 어느 것을 썼는지는 절에 적혀 있다. 저장소의 맨 위 폴더에서 `PYTHONPATH=.`을 붙여 실행한다.
+
+| 폴더 | 재는 것 |
+|---|---|
+| `probes/win_rate/` | 조건을 바꿔 가며 승률 |
+| `probes/losses/` | 왜 맞고 왜 지는가 |
+| `probes/altar/` | 제단을 언제 어떻게 쓰는가 |
+| `probes/search/` | 앞일을 미리 해 보고 고르기 |
+| `probes/network/` | 신경망과 가치망이 무엇을 아는가 |
+| `probes/rust/` | 빠르게 재려고 Rust로 쓴 것 |
+
 - 학습된 모델과 TensorBoard 기록은 `runs/`에 있고 GitHub에는 올리지 않는다.

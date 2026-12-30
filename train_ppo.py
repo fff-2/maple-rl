@@ -19,16 +19,16 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.running_mean_std import RunningMeanStd
 from stable_baselines3.common.vec_env import VecNormalize
 
-from altar_rule import AltarRule
-from coach import GOAL, Coach, Teacher
+from core.gym_wrapper import SimVecEnv, without_altar
+from core.memory import MemoryPolicy, MemoryPPO, object_slots, play
+from core.mirror import MirrorPPO
+from core.networks import SUMMARIES, policy_kwargs
 from evaluate import COUNTS, clean_score, evaluate, lives_score, model_policy, score, show
-from expert import Notebook
-from focus import Focus
-from gym_wrapper import SimVecEnv, without_altar
-from memory import MemoryPolicy, MemoryPPO, object_slots, play
-from mirror import MirrorPPO
-from networks import SUMMARIES, policy_kwargs
-from taught import GuidedPPO, TaughtPPO
+from methods.altar_rule import AltarRule
+from methods.coach import GOAL, Coach, Teacher
+from methods.expert import Notebook
+from methods.focus import Focus
+from methods.taught import GuidedPPO, TaughtPPO
 
 ROOT = Path(__file__).parent
 

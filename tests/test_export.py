@@ -8,8 +8,8 @@ import torch
 from gymnasium import spaces
 from sb3_contrib.common.maskable.policies import MaskableActorCriticPolicy
 
-from export_actor import pack
-from networks import policy_kwargs
+from core.networks import policy_kwargs
+from tools.export_actor import pack
 
 
 def policy(**kwargs):

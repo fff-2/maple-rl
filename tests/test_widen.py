@@ -3,9 +3,9 @@ import torch
 from gymnasium import spaces
 from sb3_contrib import MaskablePPO
 
-from gym_wrapper import SimVecEnv
-from networks import policy_kwargs
-from widen import widen
+from core.gym_wrapper import SimVecEnv
+from core.networks import policy_kwargs
+from tools.widen import widen
 
 
 def test_a_widened_model_acts_the_same_and_keeps_learning(tmp_path):

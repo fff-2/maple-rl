@@ -1,6 +1,6 @@
 import numpy as np
 
-from gym_wrapper import SimVecEnv
+from core.gym_wrapper import SimVecEnv
 
 
 def test_cut_off_retries_are_marked_for_bootstrapping():

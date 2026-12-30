@@ -5,7 +5,7 @@ import torch
 from sb3_contrib import MaskablePPO
 from test_taught import make, weights
 
-from mirror import LEFT, RIGHT, Mirror, MirrorPPO, Tutor
+from core.mirror import LEFT, RIGHT, Mirror, MirrorPPO, Tutor
 
 AT = {n: (i, k) for n, i, k in maple_sim.obs_layout()}
 SIZE = sum(k for _, k in AT.values())

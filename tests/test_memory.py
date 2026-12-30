@@ -5,10 +5,10 @@ import torch
 from gymnasium import spaces
 from stable_baselines3.common.vec_env import VecEnv
 
+from core.gym_wrapper import SimVecEnv
+from core.memory import MemoryPolicy, MemoryPPO, ObjectView, advantages, load_model, object_slots
 from evaluate import evaluate, model_policy
-from export_actor import pack
-from gym_wrapper import SimVecEnv
-from memory import MemoryPolicy, MemoryPPO, ObjectView, advantages, load_model, object_slots
+from tools.export_actor import pack
 from train_ppo import RewardScale
 
 

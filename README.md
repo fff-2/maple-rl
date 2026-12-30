@@ -51,30 +51,33 @@ uv run pytest tests
 - `--job adele`로 직업을 바꾼다.
 - 학습한 모델(`runs/`)은 저장소에 없다. 웹에서 쓰는 가중치는 maple-sim의 [`web/ai/basic.bin`](https://github.com/fff-2/maple-sim/tree/main/web/ai)이다.
 
-## 코드
+## 폴더
 
-| 파일 | 하는 일 |
+```text
+train_ppo.py      학습
+evaluate.py       정해진 시드로 평가
+core/             환경 연결, 신경망, 좌우 뒤집기
+tools/            모델 파일을 다루는 도구
+methods/          실험에서 써 본 방법
+experiments/      보고서, 기록, 원본 수치, 진단 스크립트
+tests/
+sim/              시뮬레이터 (maple-sim submodule)
+```
+
+`tools/`는 `uv run python -m tools.widen`처럼 실행한다.
+
+| 도구 | 하는 일 |
 | --- | --- |
-| `train_ppo.py` | 학습 |
-| `evaluate.py` | 정해진 시드로 평가 |
-| `gym_wrapper.py` | 시뮬레이터를 학습 라이브러리에 연결 |
-| `mirror.py` | 좌우로 뒤집은 장면으로도 배우기 |
-| `widen.py` | 관측이나 행동이 늘어난 뒤 예전 모델을 넓히기 |
-| `win_chance.py` | 웹에 나오는 예상 승률의 신경망 |
-| `export_actor.py` | 웹에서 읽는 가중치 파일 만들기 |
+| `tools/widen.py` | 관측이나 행동이 늘어난 뒤 예전 모델을 넓히기 |
+| `tools/export_actor.py` | 웹에서 읽는 가중치 파일 만들기 |
+| `tools/win_chance.py` | 웹에 나오는 예상 승률의 신경망 |
+| `tools/grow.py` | 모델의 실력을 크기나 입력이 다른 모델로 옮기기 |
 
-<details>
-<summary>실험에만 쓴 파일</summary>
-
-| 파일 | 하는 일 | 보고서의 절 |
+| 방법 | 하는 일 | 보고서의 절 |
 | --- | --- | --- |
-| `expert.py`, `coach.py`, `taught.py`, `correct.py` | 앞일을 미리 해 보고 찾은 행동을 가르치기 | 3.28, 3.29, 3.33, 3.52 |
-| `grow.py` | 모델의 실력을 크기나 입력이 다른 모델로 옮기기 | 3.11, 3.12 |
-| `memory.py`, `networks.py` | 기억(GRU)과 다른 신경망 구조 | 3.25, 3.51 |
-| `focus.py` | 예측이 크게 틀린 곳을 골라 연습하기 | 3.48 |
-| `altar_rule.py` | 제단을 쓰는 손 규칙 | 3.44~3.47 |
-
-</details>
+| `methods/expert.py`, `coach.py`, `taught.py`, `correct.py` | 앞일을 미리 해 보고 찾은 행동을 가르치기 | 3.28, 3.29, 3.33, 3.52 |
+| `methods/focus.py` | 예측이 크게 틀린 곳을 골라 연습하기 | 3.48 |
+| `methods/altar_rule.py` | 제단을 쓰는 손 규칙 | 3.44~3.47 |
 
 ## 시뮬레이터 바꾸기
 
@@ -86,4 +89,4 @@ uv sync                                      # 바인딩을 다시 빌드
 git add sim && git commit -m "Update simulator"
 ```
 
-학습에 쓴 시뮬레이터 커밋은 `runs/<이름>/config.json`의 `sim_commit`에 남는다. 관측이나 행동이 맨 뒤에 늘어났으면 `widen.py`로 예전 모델을 넓혀 이어 배운다. 순서나 뜻이 바뀌었으면 쓸 수 없다.
+학습에 쓴 시뮬레이터 커밋은 `runs/<이름>/config.json`의 `sim_commit`에 남는다. 관측이나 행동이 맨 뒤에 늘어났으면 `tools/widen.py`로 예전 모델을 넓혀 이어 배운다. 순서나 뜻이 바뀌었으면 쓸 수 없다.

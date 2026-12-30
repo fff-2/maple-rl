@@ -1,9 +1,9 @@
 import torch
 from sb3_contrib import MaskablePPO
 
-from grow import distill, heads, teach
-from gym_wrapper import SimVecEnv
-from networks import policy_kwargs
+from core.gym_wrapper import SimVecEnv
+from core.networks import policy_kwargs
+from tools.grow import distill, heads, teach
 
 
 def test_student_moves_toward_the_teacher():

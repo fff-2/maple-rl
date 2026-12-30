@@ -10,7 +10,7 @@ from typing import Any
 import maple_sim
 import numpy as np
 
-from memory import MemoryPPO, load_model, play
+from core.memory import MemoryPPO, load_model, play
 
 # 학습은 0부터 쓰므로 겹치지 않는 시드에서 평가한다
 EVAL_SEED = 1_000_000_000

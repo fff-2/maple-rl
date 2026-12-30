@@ -4,9 +4,9 @@ import pytest
 import torch
 from sb3_contrib import MaskablePPO
 
-from gym_wrapper import SimVecEnv
-from memory import MemoryPolicy, MemoryPPO
-from networks import ObjectSummary, PictureSummary, policy_kwargs
+from core.gym_wrapper import SimVecEnv
+from core.memory import MemoryPolicy, MemoryPPO
+from core.networks import ObjectSummary, PictureSummary, policy_kwargs
 
 SMALL = {"n_steps": 16, "batch_size": 64, "n_epochs": 2, "device": "cpu", "seed": 0}
 AT = {n: i for n, i, _ in maple_sim.obs_layout()}

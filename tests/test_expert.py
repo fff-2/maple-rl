@@ -6,9 +6,9 @@ import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
 
-import expert
-from gym_wrapper import SimVecEnv
-from networks import policy_kwargs
+from core.gym_wrapper import SimVecEnv
+from core.networks import policy_kwargs
+from methods import expert
 
 
 def test_the_guide_is_followed_unless_something_is_clearly_better():

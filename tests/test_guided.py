@@ -2,7 +2,7 @@ import torch
 from sb3_contrib import MaskablePPO
 from test_taught import make, weights
 
-from taught import GuidedPPO
+from methods.taught import GuidedPPO
 
 
 def always(action):
