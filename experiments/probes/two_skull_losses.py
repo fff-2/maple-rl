@@ -22,6 +22,7 @@ def main() -> None:
     p.add_argument("model")
     p.add_argument("--n", type=int, default=512)
     p.add_argument("--mult", type=float, default=3)
+    p.add_argument("--tough", type=float, nargs=2, default=(0.1, 0.1), metavar=("독", "잔영"))
     args = p.parse_args()
     torch.set_num_threads(1)
     policy = MaskablePPO.load(args.model, device="cuda").policy
@@ -29,6 +30,7 @@ def main() -> None:
     sim = maple_sim.VecSim(
         args.n, seed=SEED, damage_mult=args.mult, skulls=(1.0, 2),
         random_threads=1.0, random_start=1.0, threads=2,
+        mist_damage=args.tough[0], downed_damage=args.tough[1],
     )  # fmt: skip
     obs, mask = sim.reset_batch(SEED)
     alive, last = (

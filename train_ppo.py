@@ -21,7 +21,7 @@ from altar_rule import AltarRule
 from evaluate import COUNTS, clean_score, evaluate, lives_score, model_policy, score, show
 from expert import Notebook
 from focus import Focus
-from gym_wrapper import SimVecEnv
+from gym_wrapper import SimVecEnv, without_altar
 from memory import MemoryPolicy, MemoryPPO, object_slots, play
 from mirror import MirrorPPO
 from networks import SUMMARIES, policy_kwargs
@@ -69,6 +69,11 @@ class RewardScale(VecNormalize):
             obs, _, done, _ = self.step(action)
 
 
+def level(text: str) -> tuple[float, float, float]:
+    mult, mist, downed = map(float, text.split(":"))
+    return mult, mist, downed
+
+
 class Curriculum(BaseCallback):
     """보스 HP가 적은 시점에서 시작해, 클리어가 늘면 시작 HP의 위쪽 끝을 100%까지 올린다."""
 
@@ -108,6 +113,50 @@ class Curriculum(BaseCallback):
         full = len(self.clears) == self.BATTLES
         if full and np.mean(self.clears) >= self.TARGET and self.max_hp < 1.0:
             self.max_hp = min(self.max_hp + self.STEP, 1.0)
+            self.clears.clear()
+            self.apply()
+
+
+class Levels(BaseCallback):
+    """쉬운 난도부터 배우고, 보통 전투의 승률이 기준을 넘으면 다음 난도로 간다. 지난 난도도 조금 섞어 잊지 않게 한다."""
+
+    BATTLES = 1000  # 한 번 올린 뒤 이만큼 새로 보고 판단한다
+
+    def __init__(self, sim, levels, target: float, mix: float, skulls: int = 5) -> None:
+        super().__init__()
+        self.sim, self.levels, self.target, self.mix = sim, levels, target, mix
+        self.skulls = skulls
+        self.now = 0
+        self.clears: deque[bool] = deque(maxlen=self.BATTLES)
+        self.apply()
+
+    def apply(self) -> None:
+        past = self.levels[: self.now]
+        weights = [self.mix / max(len(past), 1)] * len(past) + [1.0 - self.mix * bool(past)]
+        self.sim.set_levels([(w, *x) for w, x in zip(weights, self.levels, strict=False)])
+
+    def _on_step(self) -> bool:
+        # 보스 HP 100%에서 시작한 보통 전투만 센다
+        self.clears.extend(
+            r["outcome"] == "clear"
+            for i in self.locals["infos"]
+            if (r := i.get("result"))
+            and r["level"] == self.now
+            and r["altar_missing"] is None
+            and r["few_skulls"] is None
+            and r["retry"] is None
+            and r["skulls"] == self.skulls
+            and r["start_hp"] == 1.0
+        )
+        return True
+
+    def _on_rollout_end(self) -> None:
+        self.logger.record("levels/now", self.now)
+        if self.clears:
+            self.logger.record("levels/clear_rate", np.mean(self.clears))
+        full = len(self.clears) == self.BATTLES
+        if full and np.mean(self.clears) >= self.target and self.now + 1 < len(self.levels):
+            self.now += 1
             self.clears.clear()
             self.apply()
 
@@ -268,12 +317,21 @@ class Progress(BaseCallback):
     """끝난 전투의 결과를 기록하고, 정해진 간격마다 평가해 모델을 저장한다."""
 
     def __init__(
-        self, run: Path, eval_every: int, episodes: int, rank=score, lives=None, **sim_kwargs
+        self,
+        run: Path,
+        eval_every: int,
+        episodes: int,
+        rank=score,
+        lives=None,
+        block_altar=False,
+        scatter=False,
+        **sim_kwargs,
     ) -> None:
         super().__init__()
         self.run, self.rank, self.lives = run, rank, lives
         self.eval_every = eval_every
         self.eval_kwargs = {"episodes": episodes, **sim_kwargs}
+        self.block_altar, self.scatter = block_altar, scatter
         self.recent: deque[dict] = deque(maxlen=200)
         self.retries: deque[dict] = deque(maxlen=1000)
         self.next_eval = eval_every
@@ -311,8 +369,14 @@ class Progress(BaseCallback):
     def _on_training_end(self) -> None:
         self.evaluate()
 
+    def policy(self):
+        play = model_policy(self.model)
+        if not self.block_altar:
+            return play
+        return lambda sim, obs, mask: play(sim, obs, without_altar(mask))
+
     def evaluate(self) -> None:
-        result = evaluate(model_policy(self.model), **self.eval_kwargs)
+        result = evaluate(self.policy(), **self.eval_kwargs)
         for key in (
             "return",
             "clear_rate",
@@ -327,10 +391,11 @@ class Progress(BaseCallback):
         if self.lives:
             for name, share in (("few_lives", 0.0), ("few_random", 1.0)):
                 few = evaluate(
-                    model_policy(self.model),
+                    self.policy(),
                     **self.eval_kwargs,
                     skulls=(1.0, self.lives),
                     random_threads=share,
+                    random_start=share if self.scatter else 0.0,
                 )
                 show(f"해골 {self.lives}개{', 무작위 실' if share else ''}", few)
                 for key in ("clear_rate", "altar_rate", "damage", "seconds", *COUNTS):
@@ -486,6 +551,29 @@ def parse_args() -> argparse.Namespace:
         help="플레이어와 보스를 무작위 자리에 놓고 시작할 비율. 한쪽 구석에 매이지 않게 한다",
     )
     p.add_argument(
+        "--tough",
+        type=float,
+        nargs=2,
+        default=(0.1, 0.1),
+        metavar=("독", "잔영"),
+        help="독 안개의 초당 피해와 쓰러진 잔영에 닿을 때의 피해(HP 비율). 학습과 평가에 모두 쓴다",
+    )
+    p.add_argument(
+        "--levels",
+        type=level,
+        nargs="+",
+        default=[],
+        metavar="배율:독:잔영",
+        help="쉬운 것부터 차례로 배울 난도. 평가는 --damage-mult와 --tough로 한다",
+    )
+    p.add_argument(
+        "--block-altar",
+        action="store_true",
+        help="제단을 누를 수 없게 한다. 제단 없이도 이길 수 있는 전투인지 시험할 때 쓴다",
+    )
+    p.add_argument("--level-up", type=float, default=0.6, help="이 승률을 넘으면 다음 난도로 간다")
+    p.add_argument("--level-mix", type=float, default=0.2, help="지난 난도의 전투를 섞을 비율")
+    p.add_argument(
         "--mirror",
         action="store_true",
         help="겪은 장면을 좌우로 뒤집은 것도 함께 배운다. 실과 시작 자리가 모두 무작위일 때만 옳다",
@@ -562,6 +650,8 @@ def parse_args() -> argparse.Namespace:
         p.error("--mirror는 --random-threads 1 --random-start 1과 함께 쓴다")
     if args.mirror and (args.memory or args.teach or args.guide):
         p.error("--mirror는 --memory, --teach, --guide와 함께 쓸 수 없다")
+    if args.levels and args.heal_bonus:
+        p.error("--levels는 --heal-bonus와 함께 쓸 수 없다")
     if args.focus_starts and (args.curriculum or args.late_start[0] or args.few_lives):
         p.error("--focus-starts는 --late-start, --curriculum, --few-lives를 대신한다")
     if args.zoom and args.memory:
@@ -601,6 +691,9 @@ def main() -> None:
         skulls=(args.two_lives, 2),
         random_threads=args.random_threads,
         random_start=args.random_start,
+        block_altar=args.block_altar,
+        mist_damage=args.tough[0],
+        downed_damage=args.tough[1],
     )
     env = RewardScale(battles, args.gamma)
     rank = (
@@ -619,10 +712,17 @@ def main() -> None:
             args.eval_episodes,
             rank=rank,
             lives=2 if args.two_lives else None,
+            block_altar=args.block_altar,
+            scatter=args.random_start > 0,
             job=args.job,
             damage_mult=args.damage_mult,
+            mist_damage=args.tough[0],
+            downed_damage=args.tough[1],
         )
     ]
+    if args.levels:
+        skulls = 2 if args.two_lives == 1 else 5
+        callbacks.append(Levels(battles.sim, args.levels, args.level_up, args.level_mix, skulls))
     if args.curriculum:
         skulls = 2 if args.two_lives == 1 else 5
         callbacks.append(Curriculum(battles.sim, *args.late_start, args.curriculum, skulls))

@@ -13,12 +13,23 @@ from stable_baselines3.common.vec_env import VecEnv
 
 OBS_SPACE = spaces.Box(-1.0, 1.0, (maple_sim.OBS_DIM,), np.float32)
 ACT_SPACE = spaces.Discrete(maple_sim.NUM_ACTIONS)
+ALTAR = 9
+
+
+def without_altar(mask: np.ndarray) -> np.ndarray:
+    """제단을 누를 수 없게 한 마스크. 제단 없이도 이길 수 있는 전투인지 시험할 때 쓴다."""
+    mask = mask.copy()
+    mask[:, ALTAR] = False
+    return mask
 
 
 class SimVecEnv(VecEnv):
     """전투 여러 개를 Rust에서 한 번에 진행한다. 끝난 전투는 새 시드로 바로 다시 시작한다."""
 
-    def __init__(self, num_envs: int, seed: int = 0, **sim_kwargs: Any) -> None:
+    def __init__(
+        self, num_envs: int, seed: int = 0, block_altar: bool = False, **sim_kwargs: Any
+    ) -> None:
+        self.block_altar = block_altar
         self.sim = maple_sim.VecSim(num_envs, seed=seed, **sim_kwargs)
         self.masks = np.ones((num_envs, maple_sim.NUM_ACTIONS), dtype=bool)
         self.returns = np.zeros(num_envs)
@@ -34,6 +45,8 @@ class SimVecEnv(VecEnv):
 
     def reset(self) -> np.ndarray:
         obs, self.masks = self.sim.reset_batch(self.pending_seed)
+        if self.block_altar:
+            self.masks = without_altar(self.masks)
         self.pending_seed = None
         self.returns[:] = 0.0
         self.lengths[:] = 0
@@ -44,6 +57,8 @@ class SimVecEnv(VecEnv):
 
     def step_wait(self):
         obs, rewards, dones, self.masks, ended = self.sim.step_batch(self.actions)
+        if self.block_altar:
+            self.masks = without_altar(self.masks)
         self.returns += rewards
         self.lengths += 1
         infos: list[dict[str, Any]] = [{} for _ in range(self.num_envs)]

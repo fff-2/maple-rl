@@ -179,3 +179,9 @@
 | [탄막 게임 강화학습 (IPSJ 240726)](https://ipsj.ixsq.nii.ac.jp/records/240726) | 화면 입력 탄막 피하기에서 학습법 비교 | 초록만 |
 | [탄막 게임을 광선으로 감지한 DQN (2024)](https://doi.org/10.1145/3650215.3650381) | 입력 형태별 성적은 확인 못 함 | 요약·검색 |
 | [총알 위치와 CNN을 쓴 학부 포스터 (2019)](https://docs.lib.purdue.edu/purc/2019/Posters/59) | 입력 형태별 성적은 확인 못 함 | 요약·검색 |
+| [AlphaDefect: Expert-Level AI for Slay the Spire 2](https://arxiv.org/abs/2611.31076) | 무작위성이 큰 게임의 PPO. 학습률 절반과 묶음 두 배로 승률이 10~18%p 오름, 상태 연습의 효과는 뚜렷하지 않음 | 본문 일부 |
+| [SpireNet: Search-Free RL across Six Characters in Slay the Spire 2](https://arxiv.org/abs/2612.14299) | 난도 분포를 바꿔 가다 마지막은 목표 난도에서만 배움. 이어받기가 처음부터보다 훨씬 나음 | 본문 일부 |
+| [Multi-Agent Training for Pommerman](https://arxiv.org/abs/2407.00662) | 승률 55%에서 다음 상대로 올리면 성적이 크게 떨어졌다가 회복 | 본문 일부 |
+| [SAPG: Split and Aggregate Policy Gradients](https://arxiv.org/abs/2407.20230) | 기준을 넘을 때마다 허용 오차를 10%씩 조임. PPO는 묶음을 키워도 어느 지점부터 나아지지 않음 | 본문 일부 |
+| [Actor-Critic Pretraining for PPO](https://arxiv.org/abs/2602.23804) | 정책과 함께 가치망도 미리 맞추면 표본 효율이 나음 | 초록만 |
+| [Self-Imitating PPO](https://arxiv.org/abs/2603.27515) | 성공한 궤적을 되풀이해 따라 하기 | 초록만 |

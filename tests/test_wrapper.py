@@ -50,3 +50,18 @@ def test_evaluation_is_repeatable():
     assert a == evaluate(random_policy(), episodes=16)
     assert sum(a["outcomes"].values()) == 16
     assert evaluate(scripted, episodes=16)["damage"] > a["damage"]
+
+
+def test_blocked_altar_can_never_be_pressed():
+    kw = {"seed": 3, "altar_start": (1.0, 0), "damage_mult": 3.0}
+    seen = {}
+    for block in (False, True):
+        env = SimVecEnv(64, block_altar=block, **kw)
+        env.reset()
+        ready = 0
+        for _ in range(100):
+            masks = np.stack(env.env_method("action_masks"))
+            ready += masks[:, 9].sum()
+            env.step(np.where(masks[:, 9], 9, 1))
+        seen[block] = ready
+    assert seen[False] > 0 and seen[True] == 0
