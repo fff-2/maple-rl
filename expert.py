@@ -281,12 +281,17 @@ def take_over(new, old) -> None:
     """가중치를 옮긴다. 나중에 더한 관측(맨 뒤)은 0으로 시작해 처음에는 영향을 주지 않는다."""
     mine = new.state_dict()
     for key, value in old.state_dict().items():
-        if value.shape != mine[key].shape:
-            wide = torch.zeros_like(mine[key])
-            wide[:, : value.shape[1]] = value
-            value = wide
-        mine[key] = value
+        mine[key] = grow(value, mine[key].shape)
     new.load_state_dict(mine)
+
+
+def grow(value: torch.Tensor, shape: torch.Size) -> torch.Tensor:
+    """축마다 앞부분에 예전 값을 두고 늘어난 뒷부분은 0으로 채운다."""
+    if value.shape == shape:
+        return value
+    wide = value.new_zeros(shape)
+    wide[tuple(slice(n) for n in value.shape)] = value
+    return wide
 
 
 if __name__ == "__main__":

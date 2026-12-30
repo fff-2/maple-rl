@@ -28,7 +28,7 @@ def test_summaries_learn_and_load(summary, tmp_path):
     for side in ("pi_features_extractor", "vf_features_extractor"):
         assert any(not torch.equal(v, now[k]) for k, v in parts.items() if k.startswith(side))
     model.save(tmp_path / "m.zip")
-    obs, mask = model.env.reset(), np.ones((8, 15), bool)
+    obs, mask = model.env.reset(), np.ones((8, maple_sim.NUM_ACTIONS), bool)
     again = MaskablePPO.load(tmp_path / "m.zip", device="cpu")
     want = model.predict(obs, action_masks=mask, deterministic=True)[0]
     assert (again.predict(obs, action_masks=mask, deterministic=True)[0] == want).all()

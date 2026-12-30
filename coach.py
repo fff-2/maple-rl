@@ -243,6 +243,8 @@ class Coach(BaseCallback):
         got = self.teacher.gather(policy, fresh, self.steps, 160, 160)
         self.notes.parts = [*self.notes.parts, *fresh.parts][-self.room * self.steps :]
         rows = {k: v.to(policy.device) for k, v in self.notes.rows().items()}
+        if not (rows["kind"] == FIX).any():
+            return
         logs = teach(policy, rows, 3, 8192, 3e-4, self.hold)
         note = self.logger.record
         note("coach/fixed", got["fixed"] / max(got["looked"], 1))

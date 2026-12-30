@@ -101,15 +101,15 @@ def test_places_change_sides(name):
 def test_guessing_never_lets_the_policy_see_the_answer():
     model = make(MirrorPPO)
     first = model.policy.mlp_extractor.policy_net[0]
-    at = AT["after_thread"][0]
+    looks = slice(AT["after_thread"][0], AT["later_skill_cd"][0])
     with torch.no_grad():
-        first.weight[:, at:] = 0.0
+        first.weight[:, looks] = 0.0
     model.use_mirror()
     model.use_guess(0.5)
     before = weights(model)
     model.learn(512)
     after = weights(model)
-    assert not first.weight[:, at:].any()
+    assert not first.weight[:, looks].any()
     assert not torch.equal(
         after["mlp_extractor.policy_net.0.weight"], before["mlp_extractor.policy_net.0.weight"]
     )
@@ -119,18 +119,19 @@ def test_guessing_never_lets_the_policy_see_the_answer():
 def test_a_student_moves_toward_its_tutor():
     def gap(follow):
         torch.manual_seed(0)
+        looks = slice(AT["after_thread"][0], AT["later_skill_cd"][0])
         student, tutor = make(MirrorPPO), make(MaskablePPO).policy
         with torch.no_grad():
-            tutor.action_net.weight[3] += 2.0  # 선생은 점프를 유난히 좋아하거나 싫어한다
-            student.policy.mlp_extractor.policy_net[0].weight[:, AT["after_thread"][0] :] = 0.0
+            tutor.action_net.bias[3] += 2.0  # 선생은 점프를 유난히 좋아한다
+            student.policy.mlp_extractor.policy_net[0].weight[
+                :, AT["after_thread"][0] : AT["later_skill_cd"][0]
+            ] = 0.0
         student.use_mirror()
         student.use_guess(0.0)
         student.use_tutor(tutor, follow, 1.0)
         student.learn(2048)
         obs, mask = scenes(20)
-        assert (
-            not student.policy.mlp_extractor.policy_net[0].weight[:, AT["after_thread"][0] :].any()
-        )
+        assert not student.policy.mlp_extractor.policy_net[0].weight[:, looks].any()
         return student.tutor.loss(student.policy, obs, mask).item()
 
     assert gap(20.0) < gap(1e-9) * 0.9
@@ -144,7 +145,9 @@ def test_the_tutor_steps_back_from_where_training_resumed():
 def test_a_resumed_student_still_hears_its_tutor():
     student = make(MirrorPPO)
     with torch.no_grad():
-        student.policy.mlp_extractor.policy_net[0].weight[:, AT["after_thread"][0] :] = 0.0
+        student.policy.mlp_extractor.policy_net[0].weight[
+            :, AT["after_thread"][0] : AT["later_skill_cd"][0]
+        ] = 0.0
     student.num_timesteps = 100_000
     student.use_mirror()
     student.use_guess(0.0)

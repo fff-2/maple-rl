@@ -86,8 +86,9 @@ class Guess:
     def __init__(self, policy, coef: float):
         spans = [(at, n) for name, at, n in maple_sim.obs_layout() if name in LOOKS]
         self.at, self.coef = spans[0][0], coef
+        self.end = self.at + sum(n for _, n in spans)
         self.first = policy.mlp_extractor.policy_net[0]
-        if self.first.weight[:, self.at :].any():
+        if self.first.weight[:, self.at : self.end].any():
             raise ValueError("정책망이 이미 after_* 칸을 쓰고 있다")
         self.head = torch.nn.Linear(policy.action_net.in_features, len(LOOKS) * spans[0][1])
         torch.nn.init.zeros_(self.head.weight)  # 처음에는 정책망을 흔들지 않는다
@@ -96,14 +97,14 @@ class Guess:
         self.optimizer = torch.optim.Adam(self.head.parameters(), lr=1e-3)
 
     def loss(self, policy, obs: torch.Tensor) -> torch.Tensor:
-        want = obs[:, self.at :]
+        want = obs[:, self.at : self.end]
         got = self.head(policy.mlp_extractor.forward_actor(obs))
         can = torch.ones_like(want)
         can[:, : want.shape[1] // len(LOOKS)] = want[:, : want.shape[1] // len(LOOKS)] >= 0
         return ((got - want).square() * can).sum() / can.sum()
 
     def hide(self) -> None:
-        self.first.weight.grad[:, self.at :] = 0.0
+        self.first.weight.grad[:, self.at : self.end] = 0.0
 
 
 class Tutor:

@@ -27,6 +27,8 @@ MAGIC = b"WIN1"
 EXTREME = {"random_threads": 1.0, "mist_damage": 0.3, "downed_damage": 0.2, "hit_damage": 1.5}
 # (데미지 배율, 전투의 비율). AI가 배운 1.5배를 가장 많이 본다
 MULTS = [(1.5, 0.6), (0.8, 0.04), (1.0, 0.1), (1.2, 0.1), (2.0, 0.1), (3.0, 0.06)]
+# 제한시간이 아슬아슬해 승률이 급하게 바뀌는 배율
+CLOSE = [(1.05, 0.1), (1.1, 0.2), (1.15, 0.2), (1.2, 0.15), (1.25, 0.15), (1.3, 0.1), (1.4, 0.1)]
 STARTS = {
     "late_start": (0.5, 0.1),
     "late_scythe": 1.0,
@@ -40,20 +42,34 @@ MESSY = 0.4  # 엉뚱하게 움직이다가 AI에게 넘기는 전투의 비율
 
 
 def extra(extreme: bool, mult: float) -> list[float]:
-    """관측 뒤에 붙이는 전투 조건. `policy_mlp.rs`의 `win_extra`와 같다."""
     return [float(extreme), math.log(mult)]
 
 
-def cases(n: int) -> list[tuple[bool, float, int]]:
-    return [(ext, m, max(1, round(n * share / 2))) for ext in (False, True) for m, share in MULTS]
+def spare(obs, extra):
+    """쉬지 않고 때린다고 할 때 시간이 얼마나 남거나 모자라는지(100초 단위).
+
+    `extra`와 이 값을 관측 뒤에 붙인 것이 `policy_mlp.rs`의 `win_extra`와 같다.
+    """
+    at = {name: i for name, i, _ in maple_sim.obs_layout()}
+    left = obs[:, at["time_left"]] * 600
+    need = obs[:, at["boss_hp_ratio"]] * 585 / np.exp(extra[:, 1])
+    return np.clip((left - need) / 100, -3, 3)
 
 
-def play(policy, n: int, seed: int, every: float, threads: int, starts: dict, messy: float):
+def cases(n: int, mults=MULTS) -> list[tuple[bool, float, int]]:
+    return [(ext, m, max(1, round(n * share / 2))) for ext in (False, True) for m, share in mults]
+
+
+def play(
+    policy, n: int, seed: int, every: float, threads: int, starts: dict, messy: float, mults=MULTS
+):
     """전투마다 AI가 맡은 뒤의 순간을 평균 `every`스텝마다 하나씩 모은다."""
     rng = np.random.default_rng(seed)
     device = policy.device
+    # 새 관측과 새 행동은 맨 뒤에 붙으므로 예전 모델은 앞부분만 본다
+    seen, moves = policy.observation_space.shape[0], policy.action_space.n
     sims, extras = [], []
-    for i, (ext, mult, size) in enumerate(cases(n)):
+    for i, (ext, mult, size) in enumerate(cases(n, mults)):
         rules = EXTREME if ext else {}
         sim = maple_sim.VecSim(
             size, seed=seed + i * 1_000_000, threads=threads, damage_mult=mult, **rules, **starts
@@ -75,7 +91,8 @@ def play(policy, n: int, seed: int, every: float, threads: int, starts: dict, me
         rows.append(obs[pick].astype(np.float16))
         owners.append(np.flatnonzero(pick))
         with torch.no_grad():
-            o, m = torch.as_tensor(obs, device=device), torch.as_tensor(mask, device=device)
+            o = torch.as_tensor(obs[:, :seen], device=device)
+            m = torch.as_tensor(mask[:, :moves], device=device)
             act = policy.get_distribution(o, action_masks=m).distribution.logits.argmax(1)
         act = act.cpu().numpy().astype(np.int64)
         wild = (step < takeover) & (rng.random(total) < 0.3)
@@ -124,7 +141,8 @@ def load(paths: list[Path]) -> dict[str, np.ndarray]:
 
 
 def inputs(d, device):
-    x = np.concatenate([d["obs"].astype(np.float32), d["extra"]], 1)
+    obs = d["obs"].astype(np.float32)
+    x = np.concatenate([obs, d["extra"], spare(obs, d["extra"])[:, None]], 1).astype(np.float32)
     return torch.as_tensor(x, device=device), torch.as_tensor(d["won"], device=device).float()
 
 
@@ -202,14 +220,15 @@ def main() -> None:
     a.add_argument("--every", type=float, default=100.0)
     a.add_argument("--threads", type=int, default=4)
     a.add_argument("--plain", action="store_true", help="새 전투만 (웹에서 처음부터 싸우는 조건)")
+    a.add_argument("--close", action="store_true", help="시간이 아슬아슬한 배율만")
     a.add_argument("--out", type=Path, required=True)
     a = sub.add_parser("fit")
     a.add_argument("data", type=Path, nargs="+")
     a.add_argument("--test", type=Path, required=True)
     a.add_argument("--hidden", type=int, nargs="+", default=[128, 64])
-    a.add_argument("--epochs", type=int, default=12)
-    a.add_argument("--lr", type=float, default=1e-3)
-    a.add_argument("--decay", type=float, default=0.01)
+    a.add_argument("--epochs", type=int, default=25)
+    a.add_argument("--lr", type=float, default=2e-3)
+    a.add_argument("--decay", type=float, default=0.1)
     a.add_argument("--nets", type=int, default=1, help="따로 배워 평균 낼 신경망의 수")
     a.add_argument("--job", default="basic")
     a.add_argument("--out", type=Path)
@@ -221,7 +240,16 @@ def main() -> None:
 
         policy = MaskablePPO.load(args.model, device=device).policy
         starts, messy = ({}, 0.0) if args.plain else (STARTS, MESSY)
-        d = play(policy, args.battles, args.seed, args.every, args.threads, starts, messy)
+        d = play(
+            policy,
+            args.battles,
+            args.seed,
+            args.every,
+            args.threads,
+            starts,
+            messy,
+            CLOSE if args.close else MULTS,
+        )
         args.out.parent.mkdir(parents=True, exist_ok=True)
         np.savez(args.out, **d)
         print(f"{args.out}: {len(np.unique(d['battle']))}전투, {len(d['won'])}순간")

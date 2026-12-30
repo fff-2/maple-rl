@@ -33,9 +33,10 @@ def random_policy(seed: int = 0) -> Policy:
 def model_policy(model, deterministic: bool = True) -> Policy:
     if isinstance(model, MemoryPPO):
         return play(model, deterministic)
-    size = model.observation_space.shape[0]  # 새 관측은 맨 뒤에 붙으므로 예전 모델은 앞부분만 본다
+    # 새 관측과 새 행동은 맨 뒤에 붙으므로 예전 모델은 앞부분만 본다
+    size, moves = model.observation_space.shape[0], model.action_space.n
     return lambda sim, obs, mask: model.predict(
-        obs[:, :size], action_masks=mask, deterministic=deterministic
+        obs[:, :size], action_masks=mask[:, :moves], deterministic=deterministic
     )[0]
 
 

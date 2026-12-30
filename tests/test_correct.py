@@ -1,6 +1,7 @@
 import json
 import sys
 
+import maple_sim
 import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
@@ -32,7 +33,9 @@ def test_the_guide_is_changed_only_above_the_margin(tmp_path):
     other = np.array([np.flatnonzero(m)[np.flatnonzero(m) != u][0] for m, u in zip(mask, usual)])
 
     def net(o):
-        gain = torch.full((len(o), 15), 9.0)  # 막힌 행동이 가장 좋아 보여도 고르지 않는다
+        gain = torch.full(
+            (len(o), maple_sim.NUM_ACTIONS), 9.0
+        )  # 막힌 행동이 가장 좋아 보여도 고르지 않는다
         gain[torch.as_tensor(mask)] = -1.0
         gain[torch.arange(len(o)), torch.as_tensor(other)] = 0.5
         return gain

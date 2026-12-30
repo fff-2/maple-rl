@@ -18,7 +18,7 @@ def policy():
 
 
 def test_targets_prefer_the_better_action_when_sure():
-    old = torch.full((3, 15), 1e-7)
+    old = torch.full((3, maple_sim.NUM_ACTIONS), 1e-7)
     old[:, 2] = 1.0
     gain = torch.tensor([0.31, 1.0, 9.0])
     usual, better = torch.full((3,), 2), torch.full((3,), 7)
@@ -36,7 +36,7 @@ def test_teaching_moves_only_the_scenes_to_fix():
     kind = np.where(np.arange(n) % 2 == 0, FIX, KEEP)
     red = next(at for name, at, _ in maple_sim.obs_layout() if name == "red_skulls")
     obs[kind == FIX, red] = 1.0
-    mask = np.ones((n, 15), bool)
+    mask = np.ones((n, maple_sim.NUM_ACTIONS), bool)
     with torch.no_grad():
         before = p.get_distribution(torch.as_tensor(obs)).distribution.probs.numpy()
     usual = before.argmax(1)
