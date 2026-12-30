@@ -6,6 +6,7 @@ win_chance_fresh.py 모델.zip 승률.bin --damage-mult 1.1 --seed 13000000000
 import argparse
 import json
 import struct
+from pathlib import Path
 
 import maple_sim
 import numpy as np
@@ -24,7 +25,7 @@ p.add_argument("--threads", type=int, default=6)
 args = p.parse_args()
 torch.set_num_threads(1)
 
-raw = open(args.win, "rb").read()
+raw = Path(args.win).read_bytes()
 size = struct.unpack("<I", raw[4:8])[0]
 head = json.loads(raw[8 : 8 + size])
 weights = np.frombuffer(raw[8 + size :], "<f2").astype(np.float32)
