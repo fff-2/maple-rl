@@ -1,5 +1,7 @@
 # maple-rl
 
+한국어 · [English](README.en.md) · [日本語](README.ja.md)
+
 진 힐라를 잡는 AI를 강화학습으로 키우는 저장소입니다. 게임은 메이플스토리 보스전을 2D로 만든 [maple-sim](https://github.com/fff-2/maple-sim)을 쓰고, 알고리즘은 MaskablePPO입니다.
 
 [![AI가 진 힐라와 싸우는 화면](https://raw.githubusercontent.com/fff-2/maple-sim/main/docs/images/battle.webp)](https://fff-2.github.io/maple-sim/)
