@@ -38,7 +38,7 @@ The model on the web is `basic_12`, which is `long_mix` trained further, down to
 
 It still has weak spots. If the fight starts with red skulls already stacked up, the win rate on Extreme at 1.5x drops to 83.2%. The worst case is 1 green and 1 red, at 52%. Most of those losses come from getting hit by one more thread before an altar appears. Win rates for each combination are in section 3.53.
 
-1.1x and below is still hard. `basic_12` wins 21.1% on Hard and 3.9% on Extreme at 1.1x (256 fights). Even nonstop attacking takes about 530 seconds, which leaves only 70 seconds to stop attacking and dodge (section 3.53).
+1.1x and below is still hard. `basic_12` wins 18.6% on Hard and 4.1% on Extreme at 1.1x (512 fights, number 137 in the [experiment log](LOG.md)). Even nonstop attacking takes about 530 seconds, which leaves only 70 seconds to stop attacking and dodge (section 3.53).
 
 ## What helped
 
@@ -138,6 +138,8 @@ This is the chain of training runs that led to `long_mix`. Steps are cumulative 
 | `long_few` | 1.35B | More fights with 2 to 4 skulls | 3.52 |
 | `long_brink`, `long_brink60` | 1.4B | Starts with red skulls stacked up, Soul Split every 60 seconds | 3.52 |
 | `long_mix` | 1.6B | Mixed all skull combinations and HP levels | 3.52 |
+
+`basic_12`, the model on the web, is `long_mix` trained for 75 million more steps at 1.1x (`basic_11`) and then 200 million at 1.2x. That's about 1.9 billion steps in total. Its settings are in [`data/basic_12_config.json`](data/basic_12_config.json).
 
 ### Evaluation
 

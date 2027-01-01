@@ -16,7 +16,7 @@ To see the trained AI, press `Watch the AI` on the [web version](https://fff-2.g
 
 This is the Basic Character at 1.5x damage. Skulls are lives, and a normal fight starts with 5. I ran 2,048 fights for 5 skulls and 1,024 for each of the others, on seeds not used in training.
 
-At 1.5x, the kill takes about 390 seconds if you never stop attacking (the time limit is 600 seconds). The AI on the web is this model trained further, down to 1.2x. At 1.2x it wins 99.9% on Hard and 98.9% on Extreme. At 1.1x it often runs out of time and wins only 21.1% on Hard and 3.9% on Extreme.
+At 1.5x, the kill takes about 390 seconds if you never stop attacking (the time limit is 600 seconds). The AI on the web is this model trained further, down to 1.2x. At 1.2x it wins 99.9% on Hard and 98.9% on Extreme. At 1.1x it often runs out of time and wins only 18.6% on Hard and 4.1% on Extreme.
 
 The AI gets more information than what's on the screen. For each action, the simulator tells it when that action would get it hit.
 
