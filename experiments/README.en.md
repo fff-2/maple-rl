@@ -38,7 +38,7 @@ The model on the web is `basic_12`, which is `long_mix` trained further, down to
 
 It still has weak spots. If the fight starts with red skulls already stacked up, the win rate on Extreme at 1.5x drops to 83.2%. The worst case is 1 green and 1 red, at 52%. Most of those losses come from getting hit by one more thread before an altar appears. Win rates for each combination are in section 3.53.
 
-1.1x and below is still hard. `basic_12` wins 18.6% on Hard and 4.1% on Extreme at 1.1x (512 fights, number 137 in the [experiment log](LOG.md)). Even nonstop attacking takes about 530 seconds, which leaves only 70 seconds to stop attacking and dodge (section 3.53).
+1.1x and below is still hard. `basic_12` wins 18.6% on Hard and 4.1% on Extreme at 1.1x (512 fights, number 137 in the [experiment log](LOG.md)). Even nonstop attacking takes about 530 seconds, which leaves only 70 seconds to stop attacking and dodge (section 3.53). On the new Easy, the same model wins 99.8% at 1.1x (512 fights, number 138).
 
 ## What helped
 
