@@ -10,13 +10,23 @@ To see the trained AI, press `Watch the AI` on the [web version](https://fff-2.g
 
 ## Current results
 
+These are the win rates of the AI on the web. It plays the Basic Character and was trained at 1.2x damage.
+
+| Damage multiplier | Hard | Extreme |
+| --- | --- | --- |
+| 1.5x | 100% | 99.8% |
+| 1.2x | 99.9% | 98.9% |
+| 1.1x | 18.6% | 4.1% |
+
+A lower multiplier is harder. The time limit is 600 seconds, and even if you never stop attacking, the kill takes about 490 seconds at 1.2x and 530 at 1.1x. That's why the AI often runs out of time at 1.1x.
+
+Skulls are lives, and a normal fight starts with 5. Starting with fewer, the win rate on Extreme at 1.2x looks like this.
+
 | Starting skulls | 5 | 4 | 3 | 2 |
 | --- | --- | --- | --- | --- |
-| Extreme win rate | 99.9% | 98.9% | 95.3% | 88.0% |
+| Win rate | 98.9% | 96.3% | 90.6% | 75.6% |
 
-This is the Basic Character at 1.5x damage. Skulls are lives, and a normal fight starts with 5. I ran 2,048 fights for 5 skulls and 1,024 for each of the others, on seeds not used in training.
-
-At 1.5x, the kill takes about 390 seconds if you never stop attacking (the time limit is 600 seconds). The AI on the web is this model trained further, down to 1.2x. At 1.2x it wins 99.9% on Hard and 98.9% on Extreme. At 1.1x it often runs out of time and wins only 18.6% on Hard and 4.1% on Extreme.
+All of these are on seeds not used in training. I ran 1,024 fights each at 1.5x and 1.2x, and 512 each at 1.1x and for 4 skulls or fewer.
 
 The AI gets more information than what's on the screen. For each action, the simulator tells it when that action would get it hit.
 
