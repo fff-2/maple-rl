@@ -15,9 +15,37 @@
    "runs/duel/league_hunt07/last.pt",
    "runs/duel/league_hunt08/last.pt",
    "runs/duel/league_hunt09/last.pt",
-   "runs/duel/league_hunt10/last.pt"
+   "runs/duel/league_hunt10/last.pt",
+   "runs/duel/league_hunt11/last.pt",
+   "runs/duel/league_hunt12/last.pt",
+   "runs/duel/league_hunt13/last.pt",
+   "runs/duel/league_hunt14/last.pt",
+   "runs/duel/league_hunt15/last.pt",
+   "runs/duel/league_hunt16/last.pt",
+   "runs/duel/league_hunt17/last.pt",
+   "runs/duel/league_hunt18/last.pt",
+   "runs/duel/league_hunt19/last.pt",
+   "runs/duel/league_hunt20/last.pt",
+   "runs/duel/league_hunt21/last.pt",
+   "runs/duel/league_hunt22/last.pt",
+   "runs/duel/league_hunt23/last.pt",
+   "runs/duel/league_hunt24/last.pt",
+   "runs/duel/league_hunt25/last.pt",
+   "runs/duel/league_hunt26/last.pt",
+   "runs/duel/league_hunt27/last.pt",
+   "runs/duel/league_hunt28/last.pt",
+   "runs/duel/league_hunt29/last.pt",
+   "runs/duel/league_hunt30/last.pt",
+   "runs/duel/league_hunt31/last.pt",
+   "runs/duel/league_hunt32/last.pt",
+   "runs/duel/league_hunt33/last.pt",
+   "runs/duel/league_hunt34/last.pt",
+   "runs/duel/league_hunt35/last.pt",
+   "runs/duel/league_hunt36/last.pt",
+   "runs/duel/league_hunt37/last.pt",
+   "runs/duel/league_hunt38/last.pt"
   ],
-  "steps": 700454784,
+  "steps": 2110709888,
   "share": [
    0.35,
    0.3,
@@ -30,6 +58,9 @@
    256,
    256
   ],
+  "gru": 0,
+  "bptt": 128,
+  "no_habits": false,
   "batch": 16384,
   "epochs": 3,
   "max_kl": 0.03,
@@ -49,7 +80,7 @@
   "max_grad": 0.5,
   "late": [
    11,
-   18
+   20
   ],
   "varied": 0.4,
   "pool": 20,
@@ -68,14 +99,14 @@
  },
  "rules": 3652881152,
  "rl": {
-  "commit": "5cff18d-dirty",
-  "changes": "045a181b821ca25a"
+  "commit": "b1921f7",
+  "changes": "e3b0c44298fc1c14"
  },
  "sim": {
-  "commit": "03750c6-dirty",
-  "changes": "ccb848a9b2491029"
+  "commit": "0a07300",
+  "changes": "e3b0c44298fc1c14"
  },
- "module": "92d2b63ac801b3fc",
+ "module": "377d3746da2e45cc",
  "history": [
   {
    "args": {
@@ -1022,6 +1053,2793 @@
     "changes": "ccb848a9b2491029"
    },
    "module": "92d2b63ac801b3fc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt"
+    ],
+    "steps": 750480128,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "5cff18d-dirty",
+    "changes": "b4b19ff895e3a44e"
+   },
+   "sim": {
+    "commit": "03750c6-dirty",
+    "changes": "8176051771a8e9cc"
+   },
+   "module": "3839f819ff60d2db"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt"
+    ],
+    "steps": 800505472,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "5cff18d-dirty",
+    "changes": "3d871ab5880cde8e"
+   },
+   "sim": {
+    "commit": "03750c6-dirty",
+    "changes": "8beff0a8bcc1a9ad"
+   },
+   "module": "3839f819ff60d2db"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt"
+    ],
+    "steps": 850530816,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "5cff18d-dirty",
+    "changes": "fab5eaef18ce7686"
+   },
+   "sim": {
+    "commit": "03750c6-dirty",
+    "changes": "88b10ba8fd576472"
+   },
+   "module": "3839f819ff60d2db"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt"
+    ],
+    "steps": 860076288,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "5cff18d-dirty",
+    "changes": "981cbba82700f0ce"
+   },
+   "sim": {
+    "commit": "03750c6-dirty",
+    "changes": "f810616b9e7df4f4"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt"
+    ],
+    "steps": 910101632,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "5cff18d-dirty",
+    "changes": "6c2b50c76257b66b"
+   },
+   "sim": {
+    "commit": "03750c6-dirty",
+    "changes": "8ad0ba1f73c4ff80"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt"
+    ],
+    "steps": 960126976,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "5cff18d-dirty",
+    "changes": "024313bfebee4099"
+   },
+   "sim": {
+    "commit": "3c53925",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt"
+    ],
+    "steps": 1010152320,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "3c53925-dirty",
+    "changes": "ba91ad8fd12cfdc5"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt"
+    ],
+    "steps": 1060177664,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "bce53a7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt"
+    ],
+    "steps": 1110203008,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "bce53a7-dirty",
+    "changes": "8f94f7ee0d852a10"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt"
+    ],
+    "steps": 1160228352,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "bce53a7-dirty",
+    "changes": "7ca1bbc44a94f1d3"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt"
+    ],
+    "steps": 1210253696,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "a16ca64",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt"
+    ],
+    "steps": 1260279040,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "a16ca64-dirty",
+    "changes": "544a71f7e6b8663b"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt"
+    ],
+    "steps": 1310304384,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt"
+    ],
+    "steps": 1360329728,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt"
+    ],
+    "steps": 1410355072,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt"
+    ],
+    "steps": 1460380416,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt"
+    ],
+    "steps": 1510405760,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt"
+    ],
+    "steps": 1560431104,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt"
+    ],
+    "steps": 1610456448,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt"
+    ],
+    "steps": 1660481792,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt"
+    ],
+    "steps": 1710507136,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt"
+    ],
+    "steps": 1760532480,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt",
+     "runs/duel/league_hunt32/last.pt"
+    ],
+    "steps": 1810557824,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt",
+     "runs/duel/league_hunt32/last.pt",
+     "runs/duel/league_hunt33/last.pt"
+    ],
+    "steps": 1860583168,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt",
+     "runs/duel/league_hunt32/last.pt",
+     "runs/duel/league_hunt33/last.pt",
+     "runs/duel/league_hunt34/last.pt"
+    ],
+    "steps": 1910608512,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt",
+     "runs/duel/league_hunt32/last.pt",
+     "runs/duel/league_hunt33/last.pt",
+     "runs/duel/league_hunt34/last.pt",
+     "runs/duel/league_hunt35/last.pt"
+    ],
+    "steps": 1960633856,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt",
+     "runs/duel/league_hunt32/last.pt",
+     "runs/duel/league_hunt33/last.pt",
+     "runs/duel/league_hunt34/last.pt",
+     "runs/duel/league_hunt35/last.pt",
+     "runs/duel/league_hunt36/last.pt"
+    ],
+    "steps": 2010659200,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt",
+     "runs/duel/league_hunt32/last.pt",
+     "runs/duel/league_hunt33/last.pt",
+     "runs/duel/league_hunt34/last.pt",
+     "runs/duel/league_hunt35/last.pt",
+     "runs/duel/league_hunt36/last.pt",
+     "runs/duel/league_hunt37/last.pt"
+    ],
+    "steps": 2060684544,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
+  },
+  {
+   "args": {
+    "name": "league",
+    "resume": true,
+    "init": "runs/duel/base/last.pt",
+    "hunt": null,
+    "guests": [
+     "runs/duel/hunt_new/last.pt",
+     "runs/duel/hunt_copy/last.pt",
+     "runs/duel/league_hunt02/last.pt",
+     "runs/duel/league_hunt03/last.pt",
+     "runs/duel/league_hunt04/last.pt",
+     "runs/duel/league_hunt05/last.pt",
+     "runs/duel/league_hunt06/last.pt",
+     "runs/duel/league_hunt07/last.pt",
+     "runs/duel/league_hunt08/last.pt",
+     "runs/duel/league_hunt09/last.pt",
+     "runs/duel/league_hunt10/last.pt",
+     "runs/duel/league_hunt11/last.pt",
+     "runs/duel/league_hunt12/last.pt",
+     "runs/duel/league_hunt13/last.pt",
+     "runs/duel/league_hunt14/last.pt",
+     "runs/duel/league_hunt15/last.pt",
+     "runs/duel/league_hunt16/last.pt",
+     "runs/duel/league_hunt17/last.pt",
+     "runs/duel/league_hunt18/last.pt",
+     "runs/duel/league_hunt19/last.pt",
+     "runs/duel/league_hunt20/last.pt",
+     "runs/duel/league_hunt21/last.pt",
+     "runs/duel/league_hunt22/last.pt",
+     "runs/duel/league_hunt23/last.pt",
+     "runs/duel/league_hunt24/last.pt",
+     "runs/duel/league_hunt25/last.pt",
+     "runs/duel/league_hunt26/last.pt",
+     "runs/duel/league_hunt27/last.pt",
+     "runs/duel/league_hunt28/last.pt",
+     "runs/duel/league_hunt29/last.pt",
+     "runs/duel/league_hunt30/last.pt",
+     "runs/duel/league_hunt31/last.pt",
+     "runs/duel/league_hunt32/last.pt",
+     "runs/duel/league_hunt33/last.pt",
+     "runs/duel/league_hunt34/last.pt",
+     "runs/duel/league_hunt35/last.pt",
+     "runs/duel/league_hunt36/last.pt",
+     "runs/duel/league_hunt37/last.pt",
+     "runs/duel/league_hunt38/last.pt"
+    ],
+    "steps": 2110709888,
+    "share": [
+     0.35,
+     0.3,
+     0.15,
+     0.2
+    ],
+    "envs": 1024,
+    "rollout": 128,
+    "hidden": [
+     256,
+     256
+    ],
+    "gru": 0,
+    "bptt": 128,
+    "no_habits": false,
+    "batch": 16384,
+    "epochs": 3,
+    "max_kl": 0.03,
+    "lr": [
+     0.00015,
+     0.00015
+    ],
+    "entropy": [
+     0.01,
+     0.01
+    ],
+    "entropy_until": 0.7,
+    "gamma": 0.995,
+    "lam": 0.95,
+    "clip": 0.2,
+    "value_coef": 0.5,
+    "max_grad": 0.5,
+    "late": [
+     11,
+     20
+    ],
+    "varied": 0.4,
+    "pool": 20,
+    "pool_every": 10,
+    "breed_every": 40,
+    "snap_every": 5000000,
+    "save_every": 10,
+    "log_every": 5,
+    "eval_every": 10000000,
+    "eval_rounds": 512,
+    "seed": 0,
+    "device": "cuda",
+    "threads": 4,
+    "torch_threads": 2,
+    "sim_repo": "../maple"
+   },
+   "rules": 3652881152,
+   "rl": {
+    "commit": "b1921f7",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "sim": {
+    "commit": "0a07300",
+    "changes": "e3b0c44298fc1c14"
+   },
+   "module": "377d3746da2e45cc"
   }
  ]
 }

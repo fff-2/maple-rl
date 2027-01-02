@@ -28,7 +28,7 @@ from torch.utils.tensorboard import SummaryWriter
 
 from duel import evaluate, tables
 from duel.export import DUEL_ACTS, DUEL_OBS, layers, load, pack
-from duel.memory import MARK, Recurrent, gru_step
+from duel.memory import MARK, Recurrent, beside, gru_step
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "runs" / "duel"
@@ -58,9 +58,9 @@ def mlp(sizes: list[int], last: float) -> nn.Sequential:
 class Net(nn.Module):
     """`gru`가 0이면 기억이 없는 망이다. 기억이 있으면 관측은 [스텝, 행, 칸]이다."""
 
-    def __init__(self, hidden: list[int], gru: int = 0) -> None:
+    def __init__(self, hidden: list[int], gru: int = 0, skip: bool = False) -> None:
         super().__init__()
-        self.gru = gru
+        self.gru, self.skip = gru, skip
         self.pi = self.part(DUEL_OBS, hidden, DUEL_ACTS, 0.01)
         self.v = self.part(DUEL_FULL, hidden, 1, 1.0)
 
@@ -68,7 +68,8 @@ class Net(nn.Module):
         if not self.gru:
             return mlp([inputs, *hidden, outputs], last)
         front = nn.Sequential(*mlp([inputs, *hidden], 2**0.5), nn.Tanh())
-        return Recurrent(front, hidden[-1], self.gru, mlp([self.gru, outputs], last))
+        wide = self.gru + (hidden[-1] if self.skip else 0)
+        return Recurrent(front, hidden[-1], self.gru, mlp([wide, outputs], last))
 
     def logits(self, obs: torch.Tensor, h=None, fresh=None) -> torch.Tensor:
         seen = obs[..., :DUEL_OBS]
@@ -98,7 +99,8 @@ def player(weights: dict, device) -> Net:
     """저장한 가중치의 모양대로 만든 망. 가치망은 없어도 된다."""
     gru = weights[MARK].shape[0] // 3 if MARK in weights else 0
     hidden = [w.shape[0] for w, _ in layers(weights, "pi.front." if gru else "pi.")]
-    net = Net(hidden if gru else hidden[:-1], gru).to(device)
+    skip = bool(gru) and weights["pi.head.0.weight"].shape[1] > gru
+    net = Net(hidden if gru else hidden[:-1], gru, skip).to(device)
     lost = net.load_state_dict(weights, strict=False)
     if lost.unexpected_keys or any(k.startswith("pi.") for k in lost.missing_keys):
         raise ValueError(f"모델의 모양이 다르다: {lost}")
@@ -237,7 +239,7 @@ class Pool:
         seen = self.run(self.front, x[self.deep]).tanh()
         h = gru_step(seen, self.h[self.deep], *self.cell[0], *self.cell[1])
         self.h[self.deep] = h
-        out[self.deep] = self.run(self.head, h)
+        out[self.deep] = self.run(self.head, beside(seen, h, self.head[0][0].shape[1]))
         return out
 
     @staticmethod
@@ -380,7 +382,7 @@ class Trainer:
         (self.dir / "snaps").mkdir(parents=True, exist_ok=True)
 
         torch.manual_seed(args.seed)
-        self.net = Net(args.hidden, args.gru).to(self.device)
+        self.net = Net(args.hidden, args.gru, args.skip).to(self.device)
         self.opt = torch.optim.Adam(self.net.parameters(), lr=args.lr[0], eps=1e-5, fused=True)
         foes = self.foes()
         self.other_rules = [m["from"] for m in foes if m["rules"] != rules]
@@ -542,6 +544,10 @@ class Trainer:
             if self.rule_foes:
                 actions[self.seats.rule_rows] = self.rule_foes.act(self.rule_obs)
             obs, rewards, dones, live, episodes = self.sim.step_batch(actions)
+            if self.args.stall:
+                for e in episodes:
+                    if e["timeout"]:
+                        rewards[2 * e["env"] : 2 * e["env"] + 2] -= self.args.stall
             results.append((rewards, dones, live))
             self.see(t + 1, obs)
             if self.recall:
@@ -714,6 +720,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--rollout", type=int, default=128)
     p.add_argument("--hidden", type=int, nargs="+", default=[256, 256])
     p.add_argument("--gru", type=int, default=0, help="기억의 크기. 0이면 기억이 없는 망")
+    p.add_argument("--skip", action="store_true", help="출력이 앞단의 값도 기억과 나란히 읽는다")
     p.add_argument("--bptt", type=int, default=128, help="GRU를 거슬러 배우는 스텝 수")
     p.add_argument("--no-habits", action="store_true", help="상대의 버릇을 센 칸을 보지 않는다")
     p.add_argument("--batch", type=int, default=16_384)
@@ -729,6 +736,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--max-grad", type=float, default=0.5)
     p.add_argument("--late", type=int, nargs=2, default=[evaluate.LATE] * 2)
     p.add_argument("--varied", type=float, default=0.7, help="정식이 아닌 시작의 비율")
+    p.add_argument("--stall", type=float, default=0.0, help="시간 초과로 끝나면 둘 다 잃는 점수")
     p.add_argument("--pool", type=int, default=20, help="남길 예전의 나의 수")
     p.add_argument("--pool-every", type=int, default=10, help="상대를 다시 고를 롤아웃 간격")
     p.add_argument("--breed-every", type=int, default=40, help="단순한 방법을 고치는 롤아웃 간격")

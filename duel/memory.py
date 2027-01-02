@@ -1,4 +1,7 @@
-"""기억이 있는 망: 앞단 층 → GRU → 출력. 기억은 경기 동안 이어지고 새 경기에서 지운다."""
+"""기억이 있는 망: 앞단 층 → GRU → 출력. 기억은 경기 동안 이어지고 새 경기에서 지운다.
+
+출력의 입력이 기억보다 넓으면, 앞단의 값을 기억과 나란히 읽는 망이다.
+"""
 
 from __future__ import annotations
 
@@ -35,7 +38,7 @@ class Recurrent(nn.Module):
             out = self.gru(x, h[None].contiguous())[0]
         else:
             out = self.pieces(x, h, fresh)
-        return self.head(out), out
+        return self.head(beside(x, out, self.head[0].in_features)), out
 
     def pieces(self, x, h, fresh) -> torch.Tensor:
         """지우는 지점에서 행을 잘라 조각마다 한 줄로 세운다. 그래야 cudnn으로 한 번에 계산한다."""
@@ -50,6 +53,11 @@ class Recurrent(nn.Module):
         lines = x.new_zeros(len(x), count, x.shape[-1]).index_put((at, piece), x.transpose(0, 1))
         start = h.new_zeros(count, h.shape[-1]).index_put((piece[:, 0],), h)
         return self.gru(lines, start[None])[0][at, piece].transpose(0, 1)
+
+
+def beside(x: torch.Tensor, h: torch.Tensor, width: int) -> torch.Tensor:
+    """출력이 읽을 값. 기억만, 또는 앞단의 값과 기억"""
+    return torch.cat([x, h], -1) if width > h.shape[-1] else h
 
 
 def gru_step(x, h, w_x, b_x, w_h, b_h) -> torch.Tensor:
