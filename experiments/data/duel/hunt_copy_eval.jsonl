@@ -1,0 +1,2 @@
+{"steps": 10092544, "rows": [{"name": "노린 AI", "value": 0.7158203125, "low": null, "high": null, "error": 0.03906785939644305, "ok": true}, {"name": "Mix 늦음 20", "value": 0.505859375, "low": 0.75, "high": null, "error": 0.04330731636393797, "ok": false}]}
+{"steps": 20054016, "rows": [{"name": "노린 AI", "value": 0.865234375, "low": null, "high": null, "error": 0.029578594826716584, "ok": true}, {"name": "Mix 늦음 20", "value": 0.548828125, "low": 0.75, "high": null, "error": 0.043103276047033665, "ok": false}]}

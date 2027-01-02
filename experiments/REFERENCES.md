@@ -194,3 +194,16 @@
 | [VinePPO](https://arxiv.org/abs/2410.01679) | 가치망 대신 이어서 돌려 본 결과의 평균으로 이득을 계산 | 본문 일부 |
 | [RN-D: LayerNorm과 잔차 연결을 넣은 PPO 정책망](https://arxiv.org/abs/2601.23075) | 정책 기울기의 흔들림이 줄고, 폭 512는 256보다 낫지 않음 | 본문 일부 |
 | [Critical states in RL](https://arxiv.org/abs/2008.11332) | 행동에 따라 결과가 크게 갈리는 상태를 찾아 따로 다룸 | 초록만 |
+
+## 1대1 대전
+
+격투 게임 논문은 게임 AI를 모은 앞의 표에도 있습니다.
+
+| 자료 | 내용 | 읽은 정도 |
+|---|---|---|
+| [FootsiesGym: A Fighting Game Benchmark for Two-Player Zero-Sum Imperfect-Information Games](https://arxiv.org/abs/2607.06514) | 행동이 늦게 나가는 1대1 격투 게임의 셀프 플레이. 신경망 크기, 할인율, 엔트로피 설정을 참고함 | 본문 일부 |
+| [Reevaluating Policy Gradient Methods for Imperfect-Information Games](https://arxiv.org/abs/2502.08938) | 숨은 정보가 있는 게임에서 잘 맞춘 PPO가 NFSP, PSRO보다 나음. 엔트로피 0.05~0.2가 가장 덜 뚫림 | 본문 일부 |
+| [Can Go AIs be adversarially robust?](https://arxiv.org/abs/2406.12843) | 공격자를 넣고 다시 배우기를 9번 되풀이해도 새 공격자가 90% 이김 | 본문 일부 |
+| [FightLadder](https://arxiv.org/abs/2406.02081) | 격투 게임의 경쟁 학습. 여러 학습법의 모델을 노린 상대가 88~97% 이김 | 본문 일부 |
+| [TStarBot-X](https://arxiv.org/abs/2011.13729) | 지는 상대를 더 자주 만나는 대전 비율과 약점을 찾는 상대를 다시 만드는 규칙 | 본문 일부 |
+| [At Human Speed: Deep RL with Action Delay](https://arxiv.org/abs/1810.07286) | 격투 게임에서 사람만큼 늦게 반응하는 학습 | 본문 일부 |

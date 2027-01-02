@@ -4,6 +4,8 @@
 
 This repo trains an AI to beat Verus Hilla with reinforcement learning. The game is [maple-sim](https://github.com/fff-2/maple-sim/blob/main/README.en.md), a 2D simulator of MapleStory boss fights. The algorithm is MaskablePPO.
 
+The AI for 1v1 duels is trained here too. It has its own [usage guide](duel/README.md) and [results](experiments/report/08-duel.md), both in Korean. Everything below is about the boss fight.
+
 [![The AI fighting Verus Hilla](https://raw.githubusercontent.com/fff-2/maple-sim/main/docs/images/battle.webp)](https://fff-2.github.io/maple-sim/?lang=en)
 
 To see the trained AI, press `Watch the AI` on the [web version](https://fff-2.github.io/maple-sim/?lang=en).
@@ -71,6 +73,7 @@ evaluate.py       evaluation
 core/             environment wrapper, networks, left-right mirroring
 tools/            model conversion tools
 methods/          training methods tried in the experiments
+duel/             training for 1v1 duels
 experiments/      report and experiment data
 tests/
 sim/              maple-sim (submodule)

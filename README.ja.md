@@ -4,6 +4,8 @@
 
 真・ヒルラを倒すAIを強化学習で育てるリポジトリです。ゲームには、メイプルストーリーのボス戦を2Dで作った[maple-sim](https://github.com/fff-2/maple-sim/blob/main/README.ja.md)を使い、アルゴリズムはMaskablePPOです。
 
+1対1対戦のAIもここで学習しています。[使い方](duel/README.md)と[結果](experiments/report/08-duel.md)は別にあります（どちらも韓国語）。以下の内容はすべてボス戦です。
+
 [![真・ヒルラと戦うAIの画面](https://raw.githubusercontent.com/fff-2/maple-sim/main/docs/images/battle.webp)](https://fff-2.github.io/maple-sim/?lang=ja)
 
 学習したAIは、[Web](https://fff-2.github.io/maple-sim/?lang=ja)で`AI観戦`を押すと見られます。
@@ -71,6 +73,7 @@ evaluate.py       評価
 core/             環境との接続、ニューラルネット、左右反転
 tools/            モデルの変換ツール
 methods/          実験で試した学習方法
+duel/             1対1対戦の学習
 experiments/      レポートと実験データ
 tests/
 sim/              maple-sim (submodule)

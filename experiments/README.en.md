@@ -4,6 +4,8 @@
 
 These are the experiments I ran while training an AI to beat Verus Hilla. This page only has the current results and the main points. The details of each experiment are in the [list below](#3-experiments). For the order they happened in, see the [experiment log](LOG.md). The papers I used are in the [references](REFERENCES.md).
 
+All the results and methods on this page are for the boss fight. 1v1 duels are in a separate [duel report](report/08-duel.md).
+
 Only this page is in English. The chapters in `report/`, the log and the references are in Korean.
 
 <details>
@@ -164,8 +166,9 @@ The machine is a Ryzen 5 9600 with an RTX 5060 Ti 16GB, on WSL 2. With one train
 | 3.42-3.51 | [2 skulls and the altar](report/05-two-skulls.md) | It started using the altar once I randomized starting positions and threads and trained from scratch |
 | 3.52 | [Winning on Extreme](report/06-extreme.md) | Passed a 90% win rate. Showing the danger of each action and mixing the starting states helped the most |
 | 3.53 onward | [Low multipliers, Adele, predicted win chance](report/07-low-damage-and-adele.md) | Further training on Adele worked. The Basic Character got down to 1.2x, and 1.1x is still hard |
+| D.1 onward | [1v1 duels](report/08-duel.md) | Beats the bots almost every time. The win rate of simple tactics against it fell from 59-70% to around 2% |
 
-The experiment log and the references use the same section numbers. The old chapter 4, on why the first model couldn't win, is at the very end of [First runs and rewards](report/01-first-runs.md).
+The experiment log and the references use the same section numbers. Numbers starting with D are for 1v1 duels. The old chapter 4, on why the first model couldn't win, is at the very end of [First runs and rewards](report/01-first-runs.md).
 
 ## Run it yourself
 
@@ -195,6 +198,7 @@ Use a new name. If you reuse the name of an existing experiment, old test values
 
 - `data/<experiment>.json`: settings, test results, evaluations during training, learning curves (averaged into 60 intervals)
 - `data/decisions.json`: test results used to pick models. `data/collapse.json` is the data for section 3.19
+- `data/duel/`: settings and evaluations for 1v1 duels
 - `scripts/`: scripts that make the report's tables and figures
 - `probes/`: measurement scripts I wrote to track down causes. Run them from the top of the repo with `PYTHONPATH=.`
 
@@ -206,3 +210,4 @@ Use a new name. If you reuse the name of an existing experiment, old test values
 | `probes/search/` | Simulating a few seconds ahead |
 | `probes/network/` | Checks on the policy and value networks |
 | `probes/rust/` | Measurement tools written in Rust |
+| `probes/duel/` | Weaknesses and reaction speed of the duel AI |

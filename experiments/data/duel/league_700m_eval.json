@@ -1,0 +1,205 @@
+{
+ "other_rules": [],
+ "rows": [
+  {
+   "name": "Mix 늦음 20",
+   "value": 0.99755859375,
+   "low": 0.75,
+   "high": null,
+   "error": 0.00213737304649295,
+   "ok": true
+  },
+  {
+   "name": "Rush 늦음 18",
+   "value": 1.0,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Mash 늦음 18",
+   "value": 1.0,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Blind 늦음 18",
+   "value": 0.999267578125,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0011716897937334354,
+   "ok": true
+  },
+  {
+   "name": "Poke 늦음 18",
+   "value": 1.0,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Jump 늦음 18",
+   "value": 0.9990234375,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0013527855493579918,
+   "ok": true
+  },
+  {
+   "name": "Turtle 늦음 18",
+   "value": 1.0,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Counter 늦음 18",
+   "value": 0.99853515625,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0016564122224032017,
+   "ok": true
+  },
+  {
+   "name": "Whiff 늦음 18",
+   "value": 1.0,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Heavy 늦음 18",
+   "value": 1.0,
+   "low": 0.65,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Flee 늦음 18",
+   "value": 0.9990234375,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0013527855493579918,
+   "ok": true
+  },
+  {
+   "name": "Wall 늦음 18",
+   "value": 0.998046875,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0019121923847513263,
+   "ok": true
+  },
+  {
+   "name": "Charge 늦음 18",
+   "value": 0.99853515625,
+   "low": 0.6,
+   "high": null,
+   "error": 0.0016564122224032017,
+   "ok": true
+  },
+  {
+   "name": "한 가지 봇 평균",
+   "value": 0.9993693033854166,
+   "low": 0.75,
+   "high": null,
+   "error": null,
+   "ok": true
+  },
+  {
+   "name": "Tap6 늦음 18",
+   "value": 1.0,
+   "low": 0.65,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Tap12 늦음 18",
+   "value": 1.0,
+   "low": 0.65,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "Random 늦음 18",
+   "value": 1.0,
+   "low": 0.95,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "가만히 있는 상대",
+   "value": 1.0,
+   "low": 0.95,
+   "high": null,
+   "error": 0.0,
+   "ok": true
+  },
+  {
+   "name": "예전 모델 duel/league_400m",
+   "value": 0.884521484375,
+   "low": 0.47,
+   "high": null,
+   "error": 0.013841905649088012,
+   "ok": true
+  },
+  {
+   "name": "예전 모델 duel/league_550m",
+   "value": 0.722900390625,
+   "low": 0.47,
+   "high": null,
+   "error": 0.01938421783706224,
+   "ok": true
+  },
+  {
+   "name": "셀프 플레이 시간 초과",
+   "value": 0.0,
+   "low": null,
+   "high": 0.1,
+   "error": null,
+   "ok": true
+  },
+  {
+   "name": "판단을 1틱 어긋낸 복사본",
+   "value": 0.44921875,
+   "low": 0.46,
+   "high": 0.54,
+   "error": 0.021543169893932207,
+   "ok": false
+  },
+  {
+   "name": "판단을 2틱 어긋낸 복사본",
+   "value": 0.490234375,
+   "low": 0.46,
+   "high": 0.54,
+   "error": 0.021651014388704006,
+   "ok": true
+  },
+  {
+   "name": "판단을 3틱 어긋낸 복사본",
+   "value": 0.54248046875,
+   "low": 0.46,
+   "high": 0.54,
+   "error": 0.021576846293923483,
+   "ok": false
+  },
+  {
+   "name": "자리별 승률 차이",
+   "value": 0.000537109375,
+   "low": null,
+   "high": 0.04,
+   "error": null,
+   "ok": true
+  }
+ ]
+}

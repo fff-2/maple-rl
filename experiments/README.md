@@ -4,6 +4,8 @@
 
 진 힐라를 잡는 AI를 학습시키면서 해 본 실험을 정리했습니다. 이 페이지에는 지금 성적과 요점만 있고, 실험별 내용은 [아래 목록](#3-실험)에서 찾아볼 수 있습니다. 시간 순서로 보려면 [실험 흐름](LOG.md), 참고한 논문은 [참고 문헌](REFERENCES.md)을 보세요.
 
+이 페이지의 성적과 방법은 모두 보스전입니다. 1대1 대전은 [대전 보고서](report/08-duel.md)에 따로 정리했습니다.
+
 <details>
 <summary>처음 보는 분을 위한 용어</summary>
 
@@ -162,8 +164,9 @@ MaskablePPO(sb3-contrib)를 썼습니다. 정책망과 가치망은 따로 있�
 | 3.42~3.51 | [해골 2개와 제단](report/05-two-skulls.md) | 시작 위치와 실을 무작위로 하고 처음부터 학습하자 제단을 쓰기 시작함 |
 | 3.52 | [익스트림에서 이기기](report/06-extreme.md) | 승률 90%를 넘김. 행동마다의 위험을 보여 주고 시작 상태를 섞은 효과가 컸음 |
 | 3.53~ | [낮은 배율, 아델, 예상 승률](report/07-low-damage-and-adele.md) | 아델로 이어 학습하는 데 성공. 기본 캐릭터는 1.2배까지 성공했고 1.1배는 아직 어려움 |
+| D.1~ | [1대1 대전](report/08-duel.md) | 봇은 거의 다 이김. 단순한 방법의 승률을 59~70%에서 2% 안팎으로 줄임 |
 
-절 번호는 실험 흐름과 참고 문헌에서도 똑같이 씁니다. 첫 모델이 왜 못 이겼는지 분석한 옛 4장은 [첫 학습과 보상](report/01-first-runs.md) 맨 뒤에 있습니다.
+절 번호는 실험 흐름과 참고 문헌에서도 똑같이 씁니다. D로 시작하는 번호는 1대1 대전입니다. 첫 모델이 왜 못 이겼는지 분석한 옛 4장은 [첫 학습과 보상](report/01-first-runs.md) 맨 뒤에 있습니다.
 
 ## 직접 돌려 보기
 
@@ -193,6 +196,7 @@ uv run python experiments/scripts/analyze.py late
 
 - `data/<실험>.json`: 설정, 시험 결과, 중간 평가, 학습 곡선(구간 평균 60개)
 - `data/decisions.json`: 모델을 고를 때 쓴 시험 결과. `data/collapse.json`은 3.19절 자료
+- `data/duel/`: 1대1 대전의 설정과 평가
 - `scripts/`: 보고서의 표와 그림을 만드는 스크립트
 - `probes/`: 원인을 찾으려고 만든 측정 스크립트. 저장소 맨 위에서 `PYTHONPATH=.`을 붙여 실행합니다.
 
@@ -204,3 +208,4 @@ uv run python experiments/scripts/analyze.py late
 | `probes/search/` | 몇 초 앞을 미리 돌려 보기 |
 | `probes/network/` | 신경망과 가치망 점검 |
 | `probes/rust/` | Rust로 쓴 측정 도구 |
+| `probes/duel/` | 1대1 대전 AI의 약점과 반응속도 |

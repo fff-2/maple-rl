@@ -4,6 +4,8 @@
 
 진 힐라를 잡는 AI를 강화학습으로 키우는 저장소입니다. 게임은 메이플스토리 보스전을 2D로 만든 [maple-sim](https://github.com/fff-2/maple-sim)을 쓰고, 알고리즘은 MaskablePPO입니다.
 
+1대1 대전의 AI도 여기서 학습합니다. [사용법](duel/README.md)과 [결과](experiments/report/08-duel.md)는 따로 있고, 아래 내용은 모두 보스전입니다.
+
 [![AI가 진 힐라와 싸우는 화면](https://raw.githubusercontent.com/fff-2/maple-sim/main/docs/images/battle.webp)](https://fff-2.github.io/maple-sim/)
 
 학습한 AI는 [웹](https://fff-2.github.io/maple-sim/)에서 `AI 플레이 보기`를 누르면 볼 수 있습니다.
@@ -71,6 +73,7 @@ evaluate.py       평가
 core/             환경 연결, 신경망, 좌우 뒤집기
 tools/            모델 변환 도구
 methods/          실험에서 써 본 학습 방법들
+duel/             1대1 대전 학습
 experiments/      보고서와 실험 데이터
 tests/
 sim/              maple-sim (submodule)
